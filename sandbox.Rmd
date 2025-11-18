@@ -1,0 +1,103 @@
+---
+title: "CoveR sandbox"
+author: "Thomas Chalaux-Clergue"
+date: "2025-11-16"
+output: html_document
+---
+
+# First loads
+
+```{r}
+root <- getwd()
+```
+
+
+# Relative cultivation duration
+
+```{r}
+# Crop stage date
+cultiv.CSDate <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageDate_Germany.csv", sep = "/"), sep = ",")
+```
+
+```{r, eval=FALSE}
+# definir les labels des stades
+stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")
+# definir l'ordre des labels
+order = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")
+# donner une annee de reference
+year = 2025
+
+"Feb" %in% months.eng
+which("Feb" == names(months.eng))
+
+split(cultiv.CSDate$F[1]
+
+cultiv.CSDate$F[1]
+as.Date(cultiv.CSDate, format = "%d-%m")
+
+# save a Crop stage relative duration (CSRD)
+```
+
+
+```{r}
+# Crop stage duration
+cultiv.CSDur <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageDuration_Germany.csv", sep = "/"), sep = ",")
+# Crop stage relative duration
+cultiv.CSRD <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageRelativeDuration_Germany.csv", sep = "/"), sep = ",")
+```
+
+
+Crop cultivation duration
+1. [v] Determine the crop stage duration (CSDur; in day) between each crop stage date (CSDate; calendar date)
+2. [v] Calculate each crop stage relative duration (CSRD; no unit ratio OR %) between the seeding and harvest (here SB to H/E; i.e. cultivation duration)
+3. [] From phenology maps (PHASE raste from JKI) calculate the cultivation duration between DWD 10 (seeding) and 24 (harvesting) in (day)
+4. [] From CSRD calculate the number of day from each crop stage according to the 10-24 phenology duration (day) and retrospectively for F compared to the date of DWD10
+5. [] Find the respective date for each phase
+6. [] Calculate the number of day per month for each phase over whole cultivation duration (F to H)
+7. [] Calculate the relative occupation of month for each phase - do a table
+8. [] MATRIX calculation - Calculate the c factor for each month as the sum of the relative duration of the phase during the month by the phase Soil Loiss Ratio (SLR) and month erosivity (R factor)
+9. [] Sum all months to get the crop C factor
+
+
+```{r step 1}
+root <- getwd()
+
+# test
+CoveR::PSDur(read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageDate_Germany.csv", sep = "/"), sep = ","),
+      crop.info = c("Category", "Crop"),
+      stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+      stage.skip = "n.r.",
+      unit = "days")
+
+
+dt.PSDur <- PSDur(read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageDate_Germany.csv", sep = "/"), sep = ","),
+                  crop.info = c("Category", "Crop"),
+                  stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+                  stage.total.remove = "F",
+                  stage.skip = "n.r.",
+                  unit = "days",
+                  year = 2024)
+
+dt.PSDur
+```
+
+
+```{r step 2}
+dt.PSRD <- PSRD(data = dt.PSDur,
+                crop.info = c("Category", "Crop"),
+                stages = paste(c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"), "days", sep = "_"),
+                total.duration = "Total_duration_SB_H_days", 
+                stage.skip = "n.r.", 
+                digits = 2, 
+                year = 2024, 
+                unit = "days", 
+                unit.sep = "_", 
+                # save.dir, 
+                # note,
+                # sep = ";", 
+                # fileEncoding = "latin1"
+)
+
+dt.PSRD
+```
+

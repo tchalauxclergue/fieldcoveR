@@ -1,4 +1,4 @@
-#' Calculate Crop Stage Duration
+#' Calculate Phenological Stage Duration
 #'
 #' @description
 #' Computes the duration between consecutive crop phenological stages for multiple
@@ -12,10 +12,11 @@
 #'   \code{data} to include as identifying information in the output (e.g.,
 #'   crop ID, variety, location). These columns will be prepended to the results.
 #' @param stages A character vector of column names from \code{data} representing
-#'   the chronological sequence of crop stages. Default is
-#'   \code{c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")} representing common
-#'   phenological stages (e.g., Fallow, seedbed preparation, 10\% of crop cover,
-#'   50\% of crop cover, 75\% of crop cover, Harvest).
+#'   the chronological sequence of crop stages.
+#' @param stage.total.remove A character vector of column names from \code{data}
+#'   representing the chronological sequence of crop stages which should not be
+#'   considered when calculating the cultivation duration (eg. operation before
+#'   seeding, then remove [F]allow).
 #' @param stage.skip A character string indicating the value used in \code{data}
 #'   to mark skipped or non-recorded stages. Default is \code{"n.r."} (not recorded).
 #'   When a stage is skipped, duration is calculated to the next available stage.
@@ -131,7 +132,7 @@
 #' )
 #'
 #' # Basic usage
-#' CSDur(
+#' PSDur(
 #'   data = crop_data,
 #'   crop.info = c("CropID", "Variety"),
 #'   stages = c("F", "SB", "P50PrC", "H")
@@ -144,14 +145,14 @@
 #' # C003   | Var1    | 69     | 48      | 13          | 130
 #'
 #' # With inclusive counting
-#' CSDur(
+#' PSDur(
 #'   data = crop_data,
 #'   stages = c("F", "SB", "P50PrC", "H"),
 #'   inclusive = TRUE
 #' )
 #'
 #' # Different time units
-#' CSDur(
+#' PSDur(
 #'   data = crop_data,
 #'   stages = c("F", "SB", "P50PrC", "H"),
 #'   unit = "weeks"
@@ -165,7 +166,7 @@
 #'   Stage3 = c("01/07", "15/07")
 #' )
 #'
-#' CSDur(
+#' PSDur(
 #'   data = crop_data_short,
 #'   crop.info = "ID",
 #'   stages = c("Stage1", "Stage2", "Stage3"),
@@ -175,7 +176,7 @@
 #'
 #' \dontrun{
 #' # Save results to file
-#' CSDur(
+#' PSDur(
 #'   data = crop_data,
 #'   crop.info = c("CropID", "Variety"),
 #'   stages = c("F", "SB", "P50PrC", "H"),
@@ -188,7 +189,7 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-CSDur <- function(data, crop.info, stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"), stage.skip = "n.r.", unit = "days", inclusive = FALSE, year, forced.format, date.short.format, date.long.format, save.dir, note, sep = ";", fileEncoding = "latin1") {
+PSDur <- function(data, crop.info, stages, stage.total.remove, stage.skip = "n.r.", unit = "days", inclusive = FALSE, year, forced.format, date.short.format, date.long.format, save.dir, note, sep = ";", fileEncoding = "latin1") {
 
   # Input validation
   if (!is.data.frame(data)) {
@@ -226,11 +227,11 @@ CSDur <- function(data, crop.info, stages = c("F", "SB", "P10PrC", "P50PrC", "P7
 
 
   # Create column names for duration data
-  duration_cols <- paste(stages[-length(stages)], unit, sep = "_")
+  duration_cols <- paste(stages, unit, sep = "_")
 
   # Initialize results data frame
-  CSDur.df <- data.frame(matrix(NA, nrow = nrow(data), ncol = length(duration_cols)))
-  colnames(CSDur.df) <- duration_cols
+  PSDur.df <- data.frame(matrix(NA, nrow = nrow(data), ncol = length(duration_cols)))
+  colnames(PSDur.df) <- duration_cols
 
   # Track skipped stage coordinates
   skip.coord <- list()
@@ -262,7 +263,7 @@ CSDur <- function(data, crop.info, stages = c("F", "SB", "P10PrC", "P50PrC", "P7
       if (date.start != stage.skip && date.end != stage.skip) {
         # Calculate duration with error handling
         tryCatch({
-          CSDur.df[c, j] <- CoveR::duration(
+          PSDur.df[c, j] <- CoveR::duration(
             date.start = date.start,
             date.end = date.end,
             year.end = year,
@@ -277,7 +278,7 @@ CSDur <- function(data, crop.info, stages = c("F", "SB", "P10PrC", "P50PrC", "P7
             "Error calculating duration for row %d, stage '%s' to '%s': %s",
             c, stages[j], stages[j + disc], e$message
           ))
-          CSDur.df[c, j] <<- NA
+          PSDur.df[c, j] <- NA
         })
       }
 
@@ -286,35 +287,46 @@ CSDur <- function(data, crop.info, stages = c("F", "SB", "P10PrC", "P50PrC", "P7
     }
   }
 
+  # Assign 0 value to the last stage
+  PSDur.df[[duration_cols[length(duration_cols)]]] <- 0
+
   # Calculate total duration
-  CSDur.df[[paste("Total_duration", unit, sep = "_")]] <- rowSums(CSDur.df, na.rm = TRUE)
+  if (!missing(stage.total.remove)) {
+    stg <- stages[-which(stage.total.remove %in% stages)] # allow to remove some stages
+  } else {
+    stg <- stages
+  }
+  sum.cols <- paste(stg[-length(stg)], unit, sep = "_")
+
+  PSDur.df[[paste("Total_duration", stg[1], stg[length(stg)], unit, sep = "_")]] <- rowSums(PSDur.df[sum.cols], na.rm = TRUE)
+
 
   # Mark skipped stages
   if (length(skip.coord) > 0) {
     skip.matrix <- do.call(rbind, skip.coord)
     for (i in 1:nrow(skip.matrix)) {
-      CSDur.df[skip.matrix[i, 1], skip.matrix[i, 2]] <- stage.skip
+      PSDur.df[skip.matrix[i, 1], skip.matrix[i, 2]] <- stage.skip
     }
   }
 
   # Add crop information
   if (!missing(crop.info)) {
-    CSDur.df <- cbind(data[, crop.info, drop = FALSE], CSDur.df)
+    PSDur.df <- cbind(data[, crop.info, drop = FALSE], PSDur.df)
   }
 
   # saving
   if (!missing(save.dir)) {
     # Construct filename
-    file.name <- paste("CropStageDuration", unit, year, sep = "_")
+    file.name <- paste("PhenologicalStageDuration", unit, year, sep = "_")
     if (!is.null(note)) {
       file.name <- paste(file.name, note, sep = "_")
     }
     file.path <- file.path(save.dir, paste0(file.name, ".csv"))
 
-    utils::write.table(CSDur.df, paste0(save.dir, file.name, ".csv"), sep = ";", row.names = FALSE, fileEncoding = fileEncoding)
+    utils::write.table(PSDur.df, paste0(save.dir, file.name, ".csv"), sep = ";", row.names = FALSE, fileEncoding = fileEncoding)
   }
 
-  return(CSDur.df)
+  return(PSDur.df)
 }
 
 
