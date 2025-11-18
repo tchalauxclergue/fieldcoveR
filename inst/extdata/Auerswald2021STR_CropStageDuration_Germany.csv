@@ -1,0 +1,19 @@
+﻿Category,Crop,Duration_F.SB_day,Duration_SB.P10PrC_day,Duration_P10PrC.P50PrC_day,Duration_P50PrC.P75PrC_day,Duration_P75PrC.H_day,Duration_cultivation_SB.H_day
+Fall cereals,Wheat Spelt,8,37,125,19,118,299
+Fall cereals,Rye,18,29,30,90,155,304
+Fall cereals,Barley,17,18,31,113,129,291
+Fall cereals,Triticale,14,25,30,121,121,297
+Fall cereals,Canola,30,19,39,148,131,337
+Spring cereals,Barley,167,22,10,5,90,127
+Spring cereals,Oats,170,21,10,5,93,129
+Spring cereals,Wheat Spelt,172,24,10,5,99,138
+Row crops,Maize,174,40,29,21,91,181
+Row crops,Potato,173,40,19,13,91,163
+Row crops,Sugar beet,150,55,13,12,127,207
+Row crops,Field pea,163,30,31,,61,122
+Specialty crops,Sunflower,151,76,14,45,65,200
+Specialty crops,Fava bean,151,76,14,45,65,200
+Specialty crops,Fiber hemp,151,54,29,14,71,168
+Specialty crops,Grain hemp,202,10,15,11,97,133
+Specialty crops,Sorghum,198,31,24,14,58,127
+Specialty crops,Buckwheat,202,15,26,15,77,133
