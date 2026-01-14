@@ -199,7 +199,7 @@ duration <- function(date.start, date.end, units = "days", inclusive = FALSE, ye
     parsed.end <- base::strptime(full.end, format = format.string)
 
     # Handle year transition (start date in previous year)
-    if (parsed.start > parsed.end) {
+    if (parsed.end < parsed.start) {
       full.start <- paste(date.start, year.end - 1, sep = format$separator)
       parsed.start <- base::strptime(full.start, format = format.string)
     }

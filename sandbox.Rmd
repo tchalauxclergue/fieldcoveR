@@ -16,61 +16,54 @@ root <- getwd()
 
 ```{r}
 # Crop stage date
-cultiv.CSDate <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageDate_Germany.csv", sep = "/"), sep = ",")
-```
-
-```{r, eval=FALSE}
-# definir les labels des stades
-stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")
-# definir l'ordre des labels
-order = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")
-# donner une annee de reference
-year = 2025
-
-"Feb" %in% months.eng
-which("Feb" == names(months.eng))
-
-split(cultiv.CSDate$F[1]
-
-cultiv.CSDate$F[1]
-as.Date(cultiv.CSDate, format = "%d-%m")
-
-# save a Crop stage relative duration (CSRD)
+cultiv.CSDate <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", sep = "/"), sep = ",")
 ```
 
 
-```{r}
+
+```{r eval=FALSE}
 # Crop stage duration
-cultiv.CSDur <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageDuration_Germany.csv", sep = "/"), sep = ",")
+cultiv.CSDur <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_PhenologicalStageDuration_Germany - manual.csv", sep = "/"), sep = ",")
 # Crop stage relative duration
-cultiv.CSRD <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageRelativeDuration_Germany.csv", sep = "/"), sep = ",")
+cultiv.CSRD <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_PhenologicalStageRelativeDuration_Germany - manual.csv", sep = "/"), sep = ",")
 ```
 
 
 Crop cultivation duration
 1. [v] Determine the crop stage duration (CSDur; in day) between each crop stage date (CSDate; calendar date)
 2. [v] Calculate each crop stage relative duration (CSRD; no unit ratio OR %) between the seeding and harvest (here SB to H/E; i.e. cultivation duration)
-3. [] From phenology maps (PHASE raste from JKI) calculate the cultivation duration between DWD 10 (seeding) and 24 (harvesting) in (day)
-4. [] From CSRD calculate the number of day from each crop stage according to the 10-24 phenology duration (day) and retrospectively for F compared to the date of DWD10
-5. [] Find the respective date for each phase
-6. [] Calculate the number of day per month for each phase over whole cultivation duration (F to H)
-7. [] Calculate the relative occupation of month for each phase - do a table
-8. [] MATRIX calculation - Calculate the c factor for each month as the sum of the relative duration of the phase during the month by the phase Soil Loiss Ratio (SLR) and month erosivity (R factor)
-9. [] Sum all months to get the crop C factor
+3. [v] From phenology maps (PHASE raste from JKI) calculate the cultivation duration between DWD 10 (seeding) and 24 (harvesting) in (day)
+4. [v] From CSRD calculate the number of day from each crop stage according to the 10-24 phenology duration (day) and retrospectively for F compared to the date of DWD10
+5. [v] Find the respective date for each phase
+6. [v] Calculate the number of day per month for each phase over whole cultivation duration (F to H)
+7. [v] Calculate the relative occupation of month for each phase - do a table
+9. [] MATRIX calculation - Calculate the c factor for each month as the sum of the relative duration of the phase during the month by the phase Soil Loss Ratio (SLR) and month erosivity (R factor)
+10. [] Sum all months to get the crop C factor
 
+
+## Load phenological stage dates
 
 ```{r step 1}
 root <- getwd()
+PSD <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", sep = "/"), sep = ",")
 
+PSD
+```
+
+
+## 1. [v-F] Determine the crop stage duration (CSDur; in day) between each crop stage date (CSDate; calendar date)
+
+
+```{r step 1}
 # test
-CoveR::PSDur(read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageDate_Germany.csv", sep = "/"), sep = ","),
-      crop.info = c("Category", "Crop"),
-      stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-      stage.skip = "n.r.",
-      unit = "days")
+# CoveR::PSDur(PSD,
+#       crop.info = c("Category", "Crop"),
+#       stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+#       stage.skip = "n.r.",
+#       unit = "days")
 
 
-dt.PSDur <- PSDur(read.csv(paste(root, "inst/extdata", "Auerswald2021STR_CropStageDate_Germany.csv", sep = "/"), sep = ","),
+dt.PSDur <- PSDur(PSD,
                   crop.info = c("Category", "Crop"),
                   stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
                   stage.total.remove = "F",
@@ -82,13 +75,15 @@ dt.PSDur
 ```
 
 
+## 2. [v-F] Calculate each crop stage relative duration (CSRD; no unit ratio OR %) between the seeding and harvest (here SB to H/E; i.e. cultivation duration)
+
 ```{r step 2}
 dt.PSRD <- PSRD(data = dt.PSDur,
                 crop.info = c("Category", "Crop"),
                 stages = paste(c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"), "days", sep = "_"),
                 total.duration = "Total_duration_SB_H_days", 
                 stage.skip = "n.r.", 
-                digits = 2, 
+                digits = 3, 
                 year = 2024, 
                 unit = "days", 
                 unit.sep = "_", 
@@ -99,5 +94,315 @@ dt.PSRD <- PSRD(data = dt.PSDur,
 )
 
 dt.PSRD
+```
+
+
+## 3. [v-F] From phenology maps (PHASE raste from JKI) calculate the cultivation duration between DWD 10 (seeding) and 24 (harvesting) in (day)
+
+- For each crop
+- according to the crop 10/SB is not always the same year
+
+
+```{r step 3 eval=FALSE}
+m1 <- matrix(sample(275:287, 1000 * 1000, replace = TRUE), nrow = 1000, ncol = 1000)
+m2 <- matrix(sample(210:225, 1000 * 1000, replace = TRUE), nrow = 1000, ncol = 1000)
+
+# Simple raster (Bavaria size)
+bv1 <- rast(ncols = 78000, nrows = 78000, vals = sample(284:286, 10000, replace = TRUE), resolution = c(1,1))
+terra::plot(bv1)
+bv2 <- rast(ncols = 78000, nrows = 78000, vals = sample(214:216, 10000, replace = TRUE), resolution = c(1,1))
+terra::plot(bv2)
+
+# microbenchmark(
+#    matrix = duration.DOY(m1, m2, 2024),
+#    raster = duration.DOY(bv1, bv2, 2024),
+#    turbo = duration.DOY(bv1, bv2, 2024, turbo = TRUE),
+#    file = duration.DOY(bv1, bv2, 2024, output.file = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/testopti.tif"),
+#    file.turbo = duration.DOY(bv1, bv2, 2024, turbo = TRUE, output.file = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/testopti2.tif"),
+#    times = 20
+)
+```
+
+
+Autumn crop
+
+```{r Autumn crop, eval=FALSE}
+terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/205/DOY_205-10_2000.tif"))
+terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/205/DOY_205-24_2001.tif"))
+
+r205 <- duration.DOY(t1.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/205/DOY_205-10_2000.tif"),
+                   t2.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/205/DOY_205-24_2001.tif"), 
+                   t2.year = 2001, 
+                   turbo = TRUE,
+                   output.file = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/DOY_205.duration_2001.tif")
+terra::plot(r205)
+```
+
+Spring crop
+
+```{r Spring crop, eval=FALSE}
+terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-10_2000.tif"))
+terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-24_2001.tif"))
+
+r208 <- duration.DOY(t1.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-10_2000.tif"),
+                   t2.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-24_2001.tif"),
+                   t2.year = 2001,
+                   turbo = TRUE,
+                   output.file = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/DOY_208.duration_2001.tif")
+terra::plot(r208)
+```
+
+
+```{r eval=FALSE}
+library(microbenchmark)
+
+microbenchmark(
+   # AC = duration.DOY(r1, r2, t2.year = 2001),
+   AC.file = duration.DOY(r1, r2, t2.year = 2001, output.file = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/DOY_205.duration_2001.tif", return=F),
+   # AC.turbo = duration.DOY(r1, r2, t2.year = 2001, turbo = TRUE),
+   AC.turbo.file = duration.DOY(r1, r2, t2.year = 2001, turbo = TRUE, output.file = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/DOY_205.duration_2001t.tif", return=F),
+   # SC = duration.DOY(r4, r5, t2.year = 2001),
+   SC.file = duration.DOY(r4, r5, t2.year = 2001, output.file = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/DOY_208.duration_2001.tif", return=F),
+   # SC.turbo = duration.DOY(r4, r5, t2.year = 2001, turbo = TRUE),
+   SC.turbo.file = duration.DOY(r4, r5, t2.year = 2001, turbo = TRUE, output.file = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/DOY_208.duration_2001t.tif", return=F),
+   times = 10
+)
+```
+
+
+
+## 4. [v-F] From CSRD calculate the number of day from each crop stage according to the 10-24 phenology duration (day) and retrospectively for F compared to the date of DWD10
+
+Recalculate the duration of each phenological stage based on actual duration of cultivation
+
+```{r}
+# terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/205/DOY_205-10_2000.tif"))
+# terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/205/DOY_205-24_2001.tif"))
+
+PSDurCultiv.205 <- PSDur.cultivation(crop.ID = "205",
+                                     crop.label = "Wheat Spelt",
+                                     crop.category = "Fall cereals",
+                                     year = 2001,
+                                     t1.label = "SB",
+                                     t2.label = "H",
+                                     t1.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/205/DOY_205-10_2000.tif"),
+                                     t2.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/205/DOY_205-24_2001.tif"),
+                                     # duration,
+                                     # turbo = TRUE,
+                                     # NAs = c("NaN:NaN:NA"),
+                                     PSRD.dt = dt.PSRD,
+                                     PSRD.crop.label = "Crop",
+                                     PSRD.crop.category = "Category",
+                                     floor.duration = TRUE,
+                                     save.dir = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/",
+                                     # note,
+                                     collapse.name = TRUE,
+                                     fileEncoding = "latin1")
+
+PSDurCultiv.205
+```
+
+
+```{r}
+# terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-10_2000.tif"))
+# terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-24_2001.tif"))
+
+PSDurCultiv.208 <- PSDur.cultivation(crop.ID = "208",
+                                     crop.label = "Oats",
+                                     crop.category = "Spring cereals",
+                                     year = 2001,
+                                     t1.label = "SB",
+                                     t2.label = "H",
+                                     t1.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-10_2000.tif"),
+                                     t2.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-24_2001.tif"),
+                                     # duration,
+                                     # turbo = TRUE,
+                                     # NAs = c("NaN:NaN:NA"),
+                                     PSRD.dt = dt.PSRD,
+                                     PSRD.crop.label = "Crop",
+                                     PSRD.crop.category = "Category",
+                                     floor.duration = TRUE,
+                                     save.dir = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/",
+                                     note = "CoveR",
+                                     collapse.name = TRUE,
+                                     fileEncoding = "latin1")
+
+PSDurCultiv.208
+```
+
+
+
+
+## 5-6-7 [V-F] Find the respective date for each phase ; Calculate the number of day per month for each phase over whole cultivation duration (F to H) ; Calculate the relative occupation of month for each phase - do a table
+
+```{r eval=FALSE}
+PSDur.dt <- PSDurCultiv.205
+# PSDur.dt <- PSDurCultiv.208
+
+
+# Result dataframe
+new.PSRD.2001.df <- data.frame()
+
+for (i in 1:nrow(PSDur.dt)) {
+  # Extract the respective crop relative duraction values
+  dur.cols <- PSDur.dt[i, colnames(PSDur.dt)[4:9]]
+  unit <- "days"
+  
+  
+  
+  # Initialisation
+  year <- 2001
+  start.stage <- "SB"
+  start.stage.DOY <- "SB_DOY"
+  cultiv.duration <- "Duration_days"
+  
+  start.stage.j <- grep(start.stage, names(dur.cols))
+  
+  # start stage DOY value
+  ts <- PSDur.dt[i, start.stage.DOY]
+  dur <- ts + PSDur.dt[i, cultiv.duration]
+  days.year <- as.integer(format(as.Date(paste0(year, "-12-31")), "%j"))
+  long <- (dur > days.year)
+  
+  # j <- 1
+  # j <- 2
+  # j <- 3
+  # Sequence along the phenological stages
+  for (j in seq_along(dur.cols)) {
+    
+    # find stage label
+    stage <- names(dur.cols)[j]
+    
+    previous.year <- 0
+    # Phenological stage before start stage
+    if (j < start.stage.j) {
+      # should be adapted as 
+      t0 <- ts - (sum(dur.cols[,j:start.stage.j]) - dur.cols[[start.stage.j]]) # sum the duration of all stage before the cultivation first stage (i.e. SB)
+      
+      if (t0 < 0) { # the year before
+        previous.year <- 1
+        t0 <- as.integer(format(as.Date(paste0(year - 1, "-12-31")), "%j")) + t0
+      }
+    } else if (j == start.stage.j) {
+      t0 <- ts
+    } else {
+      t0 <- t1
+    }
+    
+    t1 <- t0 + dur.cols[[j]]
+    
+    if (t1 > days.year) {
+      t1 <- t1 - days.year
+      if (long) {
+        long <- FALSE
+        previous.year <- 1
+      }
+    }
+    
+    
+    # Get DOY
+    t0.date <- as.Date(t0, origin = paste0(year - previous.year - long, "-01-01"))
+    t1.date <- as.Date(t1, origin = paste0(year - long, "-01-01"))
+    
+    
+    # All dates sequence
+    all.dates <- seq(t0.date, t1.date, by = "day")
+    
+    # Count per month
+    monthly.counts <- table(format(all.dates, "%b_%Y"))
+    monthly.counts <- monthly.counts[unique(format(all.dates, "%b_%Y"))] # not necessary
+    
+    # Count per month
+    days.months <- c(days.in.months(year - 1), days.in.months(year))
+    names(days.months) <- c(paste(names(days.in.months(year - 1)), year - 1, sep = "_"), paste(names(days.in.months(year)), year, sep = "_"))
+    
+    common_months <- intersect(names(monthly.counts), names(days.months))
+    
+    relative <- setNames(rep(0, length(days.months)), names(days.months))
+    # Calculer proportions
+    relative[common_months] <- monthly.counts[common_months] / days.months[common_months]
+    relative <- round(relative, 3)
+    
+    
+    # matrix update
+    resu <- c(
+      PSDur.dt[i, c("DWD_crop", start.stage.DOY, "Duration_days")],
+      "Phenological.order" = j,
+      "Phenological.stage" = gsub(pattern = paste0("_", unit), "", stage),
+      "PSDuration" = dur.cols[[j]],
+      relative
+    )
+    
+    new.PSRD.2001.df <- rbind(new.PSRD.2001.df, resu)
+  }
+}
+
+new.PSRD.2001.df # in 2001
+```
+
+```{r}
+
+data = PSDurCultiv.205;
+                                        year = 2011; 
+                                        stage.cols = c("F_days", "SB_days", "P10PrC_days", "P50PrC_days", "P75PrC_days", "H_days"); 
+                                        initial.stage = "SB";
+                                        initial.stage.DOY = "SB_DOY"; 
+                                        cultiv.duration = "Duration_days"; 
+                                        unit = "days";
+                                        digits = 3
+
+# Autumn crop
+PSmp.2001.205 <- PS.monthly.proportions(data = PSDurCultiv.205,
+                                        year = 2011, 
+                                        stage.cols = c("F_days", "SB_days", "P10PrC_days", "P50PrC_days", "P75PrC_days", "H_days"), 
+                                        initial.stage = "SB",
+                                        initial.stage.DOY = "SB_DOY", 
+                                        cultiv.duration = "Duration_days", 
+                                        unit = "days",
+                                        digits = 3)
+
+# Spring crop
+PSmp.2001.208 <- PS.monthly.proportions(data = PSDurCultiv.208,
+                                            year = 2011, 
+                                            stage.cols = c("F_days", "SB_days", "P10PrC_days", "P50PrC_days", "P75PrC_days", "H_days"), 
+                                            initial.stage = "SB",
+                                            initial.stage.DOY = "SB_DOY", 
+                                            cultiv.duration = "Duration_days", 
+                                            unit = "days",
+                                            digits = 3)
+
+PSmp.2001.205 ; PSmp.2001.208
+```
+
+
+## 8. [v-f] Calculate the REI from monthly EI30/R factor
+
+```{r}
+save.dir = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/"
+turbo <- TRUE
+
+files <- list()
+year <- 2001
+for (j in 1:9) {
+  files[[j]] <- terra::rast(paste0("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Processed_data/Climate_data/Precipitation/Rainfall_mm/Bavaria/Monthly/2001_2022/Deutscher_Wetterdienst_DWD/BY_Prec_Raster/",
+                                   "Precip_Raster_", year, "_0", j, ".tif"))
+}
+for (j in 10:12) {
+  files[[j]] <- terra::rast(paste0("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Processed_data/Climate_data/Precipitation/Rainfall_mm/Bavaria/Monthly/2001_2022/Deutscher_Wetterdienst_DWD/BY_Prec_Raster/",
+                                   "Precip_Raster_", year, "_", j, ".tif"))
+}
+note <- "test"
+
+```
+
+
+
+## 9. [] MATRIX calculation - Calculate the c factor for each month as the sum of the relative duration of the phase during the month by the phase Soil Loiss Ratio (SLR) and month erosivity (R factor)
+
+```{r}
+# get the DWD10 raster
+# 
+root <- getwd()
+SLR <- read.csv(paste(root, "inst/extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", sep = "/"), sep = ",")
 ```
 
