@@ -1,4 +1,4 @@
-#' Calculate Monthly Rainfall Erosivity Index (REI)
+#' Calculate monthly Rainfall Erosivity Index (REI)
 #'
 #' @description
 #' Computes monthly Rainfall Erosivity Index (REI) rasters by normalizing monthly
