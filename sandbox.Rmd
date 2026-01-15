@@ -138,8 +138,6 @@ r205 <- duration.DOY(t1.DOY = terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-
 terra::plot(r205)
 ```
 
-Spring crop
-
 ```{r Spring crop, eval=FALSE}
 terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-10_2000.tif"))
 terra::plot(terra::rast("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/208/DOY_208-24_2001.tif"))
@@ -341,35 +339,35 @@ new.PSRD.2001.df # in 2001
 ```
 
 ```{r}
-
-data = PSDurCultiv.205;
-                                        year = 2011; 
-                                        stage.cols = c("F_days", "SB_days", "P10PrC_days", "P50PrC_days", "P75PrC_days", "H_days"); 
-                                        initial.stage = "SB";
-                                        initial.stage.DOY = "SB_DOY"; 
-                                        cultiv.duration = "Duration_days"; 
-                                        unit = "days";
-                                        digits = 3
-
 # Autumn crop
 PSmp.2001.205 <- PS.monthly.proportions(data = PSDurCultiv.205,
                                         year = 2011, 
                                         stage.cols = c("F_days", "SB_days", "P10PrC_days", "P50PrC_days", "P75PrC_days", "H_days"), 
-                                        initial.stage = "SB",
-                                        initial.stage.DOY = "SB_DOY", 
-                                        cultiv.duration = "Duration_days", 
-                                        unit = "days",
-                                        digits = 3)
+                                        # col.crop.id = "Crop.ID", 
+                                        # col.crop.category = "Category", 
+                                        # col.crop.label = "Crop", 
+                                        # initial.stage = "SB", 
+                                        # t1.stage.DOY = "SB_DOY", 
+                                        # t2.stage.DOY = "H_DOY",
+                                        # cultiv.duration = "Duration_days", 
+                                        # unit = "days",
+                                        # digits = 3
+                                        )
 
 # Spring crop
 PSmp.2001.208 <- PS.monthly.proportions(data = PSDurCultiv.208,
-                                            year = 2011, 
-                                            stage.cols = c("F_days", "SB_days", "P10PrC_days", "P50PrC_days", "P75PrC_days", "H_days"), 
-                                            initial.stage = "SB",
-                                            initial.stage.DOY = "SB_DOY", 
-                                            cultiv.duration = "Duration_days", 
-                                            unit = "days",
-                                            digits = 3)
+                                        year = 2011, 
+                                        stage.cols = c("F_days", "SB_days", "P10PrC_days", "P50PrC_days", "P75PrC_days", "H_days"), 
+                                        # col.crop.id = "Crop.ID", 
+                                        # col.crop.category = "Category", 
+                                        # col.crop.label = "Crop", 
+                                        # initial.stage = "SB", 
+                                        # t1.stage.DOY = "SB_DOY", 
+                                        # t2.stage.DOY = "H_DOY",
+                                        # cultiv.duration = "Duration_days", 
+                                        # unit = "days",
+                                        # digits = 3
+                                        )
 
 PSmp.2001.205 ; PSmp.2001.208
 ```
@@ -378,21 +376,32 @@ PSmp.2001.205 ; PSmp.2001.208
 ## 8. [v-f] Calculate the REI from monthly EI30/R factor
 
 ```{r}
-save.dir = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/"
-turbo <- TRUE
-
-files <- list()
+Rfactor.files <- list()
 year <- 2001
 for (j in 1:9) {
-  files[[j]] <- terra::rast(paste0("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Processed_data/Climate_data/Precipitation/Rainfall_mm/Bavaria/Monthly/2001_2022/Deutscher_Wetterdienst_DWD/BY_Prec_Raster/",
+  Rfactor.files[[j]] <- terra::rast(paste0("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Processed_data/Climate_data/Precipitation/Rainfall_mm/Bavaria/Monthly/2001_2022/Deutscher_Wetterdienst_DWD/BY_Prec_Raster/",
                                    "Precip_Raster_", year, "_0", j, ".tif"))
 }
 for (j in 10:12) {
-  files[[j]] <- terra::rast(paste0("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Processed_data/Climate_data/Precipitation/Rainfall_mm/Bavaria/Monthly/2001_2022/Deutscher_Wetterdienst_DWD/BY_Prec_Raster/",
+  Rfactor.files[[j]] <- terra::rast(paste0("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Processed_data/Climate_data/Precipitation/Rainfall_mm/Bavaria/Monthly/2001_2022/Deutscher_Wetterdienst_DWD/BY_Prec_Raster/",
                                    "Precip_Raster_", year, "_", j, ".tif"))
 }
-note <- "test"
 
+
+REIs.2001 <- monthly.REI(all.rasters = Rfactor.files, year = 2001, turbo = TRUE, return.annual = TRUE, save.dir = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/", note = "CoveR")
+# REIs.2001 <- monthly.REI(all.rasters = Rfactor.files, year = 2001, turbo = FALSE, save.dir = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/", note = "CoveR")
+
+# cum.rei <- terra::app(
+#   terra::rast(REIs.2001[1:12]),
+#   fun = function(x) {
+#     # Somme en ignorant les NA
+#     rowSums(x, na.rm = TRUE)
+#   }
+# )
+# 
+# terra::plot(cum.rei)
+
+for(r in REIs.2001) { terra::plot(r) }
 ```
 
 

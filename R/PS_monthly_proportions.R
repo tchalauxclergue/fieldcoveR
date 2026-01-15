@@ -135,7 +135,7 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
     initial.stage.j <- grep(initial.stage, names(dur.cols))
 
     if (length(initial.stage.j) == 0) {
-      warning(sprintf("THe '%s' phenological stage was not found (row %d). Skipped", initial.stage, i))
+      warning(sprintf("The '%s' phenological stage was not found (row %d). Skipped", initial.stage, i))
       next
     }
 
