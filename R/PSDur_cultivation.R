@@ -62,7 +62,7 @@
 #' The function performs the following workflow:
 #' \enumerate{
 #'   \item Calculates cultivation duration from \code{t1.DOY} and \code{t2.DOY}
-#'     using \code{\link{duration.DOY}} (or uses pre-calculated \code{duration})
+#'     using \code{\link{cultivation.duration}} (or uses pre-calculated \code{duration})
 #'   \item Extracts all unique combinations of (t1, t2, duration) from input rasters
 #'   \item Removes NA patterns and organizes data into a data frame
 #'   \item Finds crop-specific relative stage durations in \code{PSRD.dt} using
@@ -137,7 +137,7 @@
 #' }
 #'
 #' @seealso
-#' \code{\link{duration.DOY}} for cultivation duration calculation,
+#' \code{\link{cultivation.duration}} for cultivation duration calculation,
 #' \code{\link{PSDur}} for phenological stage duration calculation,
 #' \code{\link{crop.finder}} for locating crop parameters
 #'
@@ -160,7 +160,7 @@ PSDur.cultivation <- function(crop.ID, crop.label, crop.category, year, t1.label
     }
 
     # Calculate the duration in days between t1 and t2
-    cultivation.dur <- CoveR::duration.DOY(t1.DOY = t1.DOY, t2.DOY = t2.DOY, t2.year = year, turbo = turbo, floor.days = floor.days, output.file = output.file)
+    cultivation.dur <- CoveR::cultivation.duration(t1.DOY = t1.DOY, t2.DOY = t2.DOY, t2.year = year, turbo = turbo, floor.days = floor.days, output.file = output.file)
   }
 
   # Extract and organize cultivation data

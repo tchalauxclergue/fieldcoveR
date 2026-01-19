@@ -120,18 +120,18 @@
 #' # Same year scenario
 #' t1 <- c(100, 150, 200)  # DOY values
 #' t2 <- c(120, 180, 250)
-#' duration.DOY(t1, t2, t2.year = 2024)
+#' cultivation.duration(t1, t2, t2.year = 2024)
 #' # Returns: c(20, 30, 50)
 #'
 #' # Year transition scenario
 #' t1 <- c(350, 360, 300)  # Late in year
 #' t2 <- c(10, 20, 50)     # Early next year
-#' duration.DOY(t1, t2, t2.year = 2024)
+#' cultivation.duration(t1, t2, t2.year = 2024)
 #' # Returns: c(25, 25, 115)
 #' # Calculation: (365-350)+10=25, (365-360)+20=25, (365-300)+50=115
 #'
 #' # With inclusive counting
-#' duration.DOY(c(100), c(105), t2.year = 2024, inclusive = TRUE)
+#' cultivation.duration(c(100), c(105), t2.year = 2024, inclusive = TRUE)
 #' # Returns: 6 (instead of 5)
 #'
 #' \dontrun{
@@ -143,14 +143,14 @@
 #' t2_raster <- rast(ncols=100, nrows=100, vals=sample(1:365, 10000, replace=TRUE))
 #'
 #' # Standard mode (in memory)
-#' duration_standard <- duration.DOY(
+#' duration_standard <- cultivation.duration(
 #'   t1.DOY = t1_raster,
 #'   t2.DOY = t2_raster,
 #'   t2.year = 2024
 #' )
 #'
 #' # Turbo mode (memory efficient)
-#' duration_turbo <- duration.DOY(
+#' duration_turbo <- cultivation.duration(
 #'   t1.DOY = t1_raster,
 #'   t2.DOY = t2_raster,
 #'   t2.year = 2024,
@@ -158,7 +158,7 @@
 #' )
 #'
 #' # Save to file with optimal compression
-#' duration.DOY(
+#' cultivation.duration(
 #'   t1.DOY = t1_raster,
 #'   t2.DOY = t2_raster,
 #'   t2.year = 2024,
@@ -168,14 +168,14 @@
 #' )
 #'
 #' # With alignment check
-#' duration.DOY(
+#' cultivation.duration(
 #'   t1.DOY = t1_raster,
 #'   t2.DOY = t2_raster,
 #'   t2.year = 2024
 #' )
 #'
 #' # Optimized for short durations (< 255 days)
-#' duration.DOY(
+#' cultivation.duration(
 #'   t1.DOY = t1_raster,
 #'   t2.DOY = t2_raster,
 #'   t2.year = 2024,
@@ -187,18 +187,18 @@
 #' # 2024 is a leap year, so 2023 has 365 days
 #' t1_late_year <- rast(ncols=10, nrows=10, vals=360)
 #' t2_early_year <- rast(ncols=10, nrows=10, vals=10)
-#' duration.DOY(t1_late_year, t2_early_year, t2.year = 2024)
+#' cultivation.duration(t1_late_year, t2_early_year, t2.year = 2024)
 #' # Correctly calculates: (365-360)+10 = 15 days
 #'
 #' # 2025 is not a leap year, so 2024 has 366 days
-#' duration.DOY(t1_late_year, t2_early_year, t2.year = 2025)
+#' cultivation.duration(t1_late_year, t2_early_year, t2.year = 2025)
 #' # Correctly calculates: (366-360)+10 = 16 days
 #' }
 #'
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-duration.DOY <- function(t1.DOY, t2.DOY, t2.year, inclusive = FALSE, turbo = FALSE, floor.days = TRUE, output.file, datatype = "INT2S", gdal.compression = c("COMPRESS=LZW", "PREDICTOR=2"), return = TRUE) {
+cultivation.duration <- function(t1.DOY, t2.DOY, t2.year, inclusive = FALSE, turbo = FALSE, floor.days = TRUE, output.file, datatype = "INT2S", gdal.compression = c("COMPRESS=LZW", "PREDICTOR=2"), return = TRUE) {
 
   require(terra)
 

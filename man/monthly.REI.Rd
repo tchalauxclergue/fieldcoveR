@@ -2,7 +2,7 @@
 % Please edit documentation in R/monthly_REI.R
 \name{monthly.REI}
 \alias{monthly.REI}
-\title{Calculate Monthly Rainfall Erosivity Index (REI)}
+\title{Calculate monthly Rainfall Erosivity Index (REI)}
 \usage{
 monthly.REI(
   all.rasters,

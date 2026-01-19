@@ -16,7 +16,10 @@ PS.monthly.proportions(
   t2.stage.DOY = "H_DOY",
   cultiv.duration = "Duration_days",
   unit = "days",
-  digits = 3
+  digits = 3,
+  save.dir,
+  note,
+  fileEncoding = "latin1"
 )
 }
 \arguments{

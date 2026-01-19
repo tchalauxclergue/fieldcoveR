@@ -93,7 +93,7 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.ID", col.crop.category = "Category", col.crop.label = "Crop", initial.stage = "SB", t1.stage.DOY = "SB_DOY", t2.stage.DOY = "H_DOY", cultiv.duration = "Duration_days", unit = "days", digits = 3) {
+PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.ID", col.crop.category = "Category", col.crop.label = "Crop", initial.stage = "SB", t1.stage.DOY = "SB_DOY", t2.stage.DOY = "H_DOY", cultiv.duration = "Duration_days", unit = "days", digits = 3, save.dir, note, fileEncoding = "latin1") {
 
   # Input validation
   required.cols <- c(col.crop.id, col.crop.category, col.crop.label, t1.stage.DOY, t2.stage.DOY, cultiv.duration, stage.cols)
@@ -124,6 +124,7 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
 
   result.list <- vector("list", total.rows)
   row.counter <- 0
+  group.conter <- 1
 
   # For each row (i.e. initial stage DOY and cultivation duration)
   for (i in 1:nrow(data)) {
@@ -215,6 +216,7 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
       # Built result row
       result.row <- data.frame(
         data[i, c(col.crop.id, col.crop.category, col.crop.label, t1.stage.DOY, t2.stage.DOY, cultiv.duration), drop = FALSE],
+        t1.t2.group = group.conter,
         Phenological.order = j,
         Phenological.stage = sub(paste0("_", unit, "$"), "", stage),
         PS.Duration = dur.cols[[j]],
@@ -225,6 +227,7 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
       row.counter <- row.counter + 1
       result.list[[row.counter]] <- result.row
     }
+    group.conter <- group.conter + 1
   }
 
   result.df <- do.call(rbind, result.list[1:row.counter])
@@ -239,6 +242,21 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
 
   # Reset row names
   rownames(result.df) <- NULL
+
+
+  # saving
+  if (!missing(save.dir)) {
+    # Construct filename
+    id <- result.row[[col.crop.id]][1]
+    file.name <- paste("PhenologicalStageMonthlyDuration", id, year, sep = "_")
+
+    if (!is.null(note)) {
+      file.name <- paste(file.name, note, sep = "_")
+    }
+    file.path <- file.path(save.dir, paste0(file.name, ".csv"))
+
+    utils::write.table(result.df, paste0(save.dir, file.name, ".csv"), sep = ";", row.names = FALSE, fileEncoding = fileEncoding)
+  }
 
   return(result.df)
 }
