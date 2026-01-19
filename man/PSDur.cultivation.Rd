@@ -110,7 +110,7 @@ for each unique cultivation period combination.
 The function performs the following workflow:
 \enumerate{
   \item Calculates cultivation duration from \code{t1.DOY} and \code{t2.DOY}
-    using \code{\link{duration.DOY}} (or uses pre-calculated \code{duration})
+    using \code{\link{cultivation.duration}} (or uses pre-calculated \code{duration})
   \item Extracts all unique combinations of (t1, t2, duration) from input rasters
   \item Removes NA patterns and organizes data into a data frame
   \item Finds crop-specific relative stage durations in \code{PSRD.dt} using
@@ -188,7 +188,7 @@ wheat_stages <- PSDur.cultivation(
 
 }
 \seealso{
-\code{\link{duration.DOY}} for cultivation duration calculation,
+\code{\link{cultivation.duration}} for cultivation duration calculation,
 \code{\link{PSDur}} for phenological stage duration calculation,
 \code{\link{crop.finder}} for locating crop parameters
 }

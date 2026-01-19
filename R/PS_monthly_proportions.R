@@ -125,6 +125,8 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
   result.list <- vector("list", total.rows)
   row.counter <- 0
   group.conter <- 1
+  asked <- FALSE
+  reply2 <- FALSE
 
   # For each row (i.e. initial stage DOY and cultivation duration)
   for (i in 1:nrow(data)) {
@@ -136,12 +138,12 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
     initial.stage.j <- grep(initial.stage, names(dur.cols))
 
     if (length(initial.stage.j) == 0) {
-      warning(sprintf("The '%s' phenological stage was not found (row %d). Skipped", initial.stage, i))
+      warning(sprintf("The '%s' phenological stage was not found (row %s). Skipped", initial.stage, i))
       next
     }
 
     if (length(initial.stage.j) > 1) {
-      warning(sprintf("Several '%s' phenological stage founds (row %d). First used", initial.stage, i))
+      warning(sprintf("Several '%s' phenological stage founds (row %s). First used", initial.stage, i))
       initial.stage.j <- initial.stage.j[1]
     }
 
@@ -198,6 +200,66 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
 
       t0.date <- origin.t0 + (t0 - 1)
       t1.date <- origin.t1 + (t1 - 1)
+
+      # Date error handling
+      if (t0.date > t1.date) {
+        warning(sprintf("The '%s' phenological stage was associated with the date '%s' (row %i), exceeding the following stage date '%s' ('%s').", names(dur.cols)[j], t0.date, i, t1.date, names(dur.cols)[j+1]))
+
+        if ( format(t0.date, "%d-%m") < format(t1.date, "%d-%m") ) {
+
+          if(!asked & !reply2){
+            if (!reply2) {
+              full.prompt1 <- sprintf("Correct the year to the same as the next stage? (i.e., %s -> %s) (yes/no): ", format(t0.date, "%Y"), format(t1.date, "%Y"))
+              reply1 <- base::readline(prompt = full.prompt1)
+              reply1 <- if (reply1 %in% c("yes", "y")) { TRUE } else { FALSE}
+
+              if (!asked) {
+                full.prompt2 <- sprintf("Remember choice and stop asking (i.e. %s) - this question will be asked once only - (yes/no): ", tolower(answer1))
+                reply2 <- base::readline(prompt = full.prompt2)
+                reply2 <- if (reply2 %in% c("yes", "y")) { TRUE } else { FALSE}
+
+                asked <- TRUE
+              }
+            }
+          }
+
+        } else {
+          reply1 <- FALSE
+          no.correction <- TRUE
+        }
+
+
+        if (reply1) {
+          message("'Yes' - Year corrected and calculation performed.")
+          t0.date <- as.Date(paste(format(t0.date, "%d-%m"), format(t1.date, "%Y"), sep = "-"), format = "%d-%m-%Y")
+
+        } else {
+          if (no.correction) {
+            message("No correction performed - uses NA - Skipped. Please check data.")
+          } else {
+            message("'No' - No correction uses NA - Skipped.")
+          }
+
+          relative.error <- setNames(rep(0, length(days.months)), names(days.months))
+          relative.error[relative.error == 0] <- NA
+
+          # Built result row
+          result.row <- data.frame(
+            data[i, c(col.crop.id, col.crop.category, col.crop.label, t1.stage.DOY, t2.stage.DOY, cultiv.duration), drop = FALSE],
+            t1.t2.group = group.conter,
+            Phenological.order = j,
+            Phenological.stage = sub(paste0("_", unit, "$"), "", stage),
+            PS.Duration = dur.cols[[j]],
+            t(relative.error),
+            stringsAsFactors = FALSE
+          )
+
+          row.counter <- row.counter + 1
+          result.list[[row.counter]] <- result.row
+
+          next
+        }
+      }
 
       # All the day between t0 and t1
       all.dates <- seq(t0.date, t1.date, by = "day")
