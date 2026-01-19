@@ -1,8 +1,8 @@
-﻿Code,Crop
-201,Perennial grassland
-202,Winter wheat
-204,Winter barley
-205,Winter rape
-208,Summer oats
-215,Corn
-253,Sugar beet
+﻿Code,Group,Category,Crop
+201,Grassland,Perennial grassland,Perennial grassland
+202,Small grain,Fall cereals,Wheat
+204,Small grain,Fall cereals,Barley
+205,Small grain,Fall cereals,Canola
+208,Small grain,Spring cereals,Oats
+215,Maize,Row crop,Maize
+253,Sugar beet,Row crop,Sugar beet
