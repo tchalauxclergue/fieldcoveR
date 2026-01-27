@@ -145,7 +145,30 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-PSDur.cultivation <- function(crop.ID, crop.label, crop.category, year, t1.label, t2.label, t1.DOY, t2.DOY, cultivation.dur, turbo = TRUE, NAs = c("NaN:NaN:NA"), PSRD.dt, PSRD.crop.label, PSRD.crop.category, floor.duration = TRUE, floor.days = TRUE, save.dir, note, collapse.name = TRUE, fileEncoding = "latin1") {
+PSDur.cultivation <- function(
+    crop.ID,
+    crop.label,
+    crop.category,
+    year,
+    t1.label,
+    t2.label,
+    t1.DOY,
+    t2.DOY,
+    cultivation.dur, # optional
+    force.winter = NULL,
+    winter.threshold = 180,
+    turbo = TRUE,
+    NAs = c("NaN:NaN:NA", "NaN:NaN:NaN", "NA:NA:NA", "NaN:NA:NA", "NA:NaN:NA", "NA:NA:NA", "NaN:NA:NaN", "NA:NaN:NaN"),
+    PSRD.dt,
+    PSRD.crop.label,
+    PSRD.crop.category,
+    floor.duration = TRUE,
+    floor.days = TRUE,
+    save.dir,
+    note,
+    collapse.name = TRUE,
+    fileEncoding = "latin1"
+    ) {
 
   # If cultivation.dur is not provided, calculate it from t1.DOY and t2.DOY
   if (missing(cultivation.dur)) {
@@ -160,7 +183,7 @@ PSDur.cultivation <- function(crop.ID, crop.label, crop.category, year, t1.label
     }
 
     # Calculate the duration in days between t1 and t2
-    cultivation.dur <- CoveR::cultivation.duration(t1.DOY = t1.DOY, t2.DOY = t2.DOY, t2.year = year, turbo = turbo, floor.days = floor.days, output.file = output.file)
+    cultivation.dur <- CoveR::cultivation.duration(t1.DOY = t1.DOY, t2.DOY = t2.DOY, t2.year = year, force.winter = force.winter, winter.threshold = winter.threshold, turbo = turbo, floor.days = floor.days, output.file = output.file)
   }
 
   # Extract and organize cultivation data

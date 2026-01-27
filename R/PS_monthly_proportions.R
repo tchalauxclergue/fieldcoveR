@@ -29,6 +29,12 @@
 #'   stage names). Default: \code{"days"}.
 #' @param digits Integer. Number of decimal places for monthly proportion values.
 #'   Default: \code{3}.
+#' @param save.dir Character string. Directory path to save output CSV file.
+#'   If missing, file is not saved. Optional.
+#' @param note Character string. Additional note to append to output filename.
+#'   Optional.
+#' @param fileEncoding Character string. File encoding for CSV export.
+#'   Default: \code{"latin1"}.
 #'
 #' @return
 #' Data frame with one row per phenological stage per cultivation period,
@@ -93,7 +99,23 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.ID", col.crop.category = "Category", col.crop.label = "Crop", initial.stage = "SB", t1.stage.DOY = "SB_DOY", t2.stage.DOY = "H_DOY", cultiv.duration = "Duration_days", unit = "days", digits = 3, save.dir, note, fileEncoding = "latin1") {
+PS.monthly.proportions <- function(
+    data,
+    year,
+    stage.cols,
+    col.crop.id = "Crop.ID",
+    col.crop.category = "Category",
+    col.crop.label = "Crop",
+    initial.stage = "SB",
+    t1.stage.DOY = "SB_DOY",
+    t2.stage.DOY = "H_DOY",
+    cultiv.duration = "Duration_days",
+    unit = "days",
+    digits = 3,
+    save.dir,
+    note,
+    fileEncoding = "latin1"
+) {
 
   # Input validation
   required.cols <- c(col.crop.id, col.crop.category, col.crop.label, t1.stage.DOY, t2.stage.DOY, cultiv.duration, stage.cols)
@@ -203,62 +225,26 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
 
       # Date error handling
       if (t0.date > t1.date) {
-        warning(sprintf("The '%s' phenological stage was associated with the date '%s' (row %i), exceeding the following stage date '%s' ('%s').", names(dur.cols)[j], t0.date, i, t1.date, names(dur.cols)[j+1]))
+        warning(sprintf("The date of the '%s' stage: '%s', exceed the one of the following stage ('%s' - '%s')  -  row %s was skipped\n  Please consider correcting rasters.", names(dur.cols)[j], t0.date, names(dur.cols)[j + 1], t1.date, i))
 
-        if ( format(t0.date, "%d-%m") < format(t1.date, "%d-%m") ) {
+        relative.error <- setNames(rep(0, length(days.months)), names(days.months))
+        relative.error[relative.error == 0] <- NA
 
-          if(!asked & !reply2){
-            if (!reply2) {
-              full.prompt1 <- sprintf("Correct the year to the same as the next stage? (i.e., %s -> %s) (yes/no): ", format(t0.date, "%Y"), format(t1.date, "%Y"))
-              reply1 <- base::readline(prompt = full.prompt1)
-              reply1 <- if (reply1 %in% c("yes", "y")) { TRUE } else { FALSE}
+        # Built result row
+        result.row <- data.frame(
+          data[i, c(col.crop.id, col.crop.category, col.crop.label, t1.stage.DOY, t2.stage.DOY, cultiv.duration), drop = FALSE],
+          t1.t2.group = group.conter,
+          Phenological.order = j,
+          Phenological.stage = sub(paste0("_", unit, "$"), "", stage),
+          PS.Duration = dur.cols[[j]],
+          t(relative.error),
+          stringsAsFactors = FALSE
+        )
 
-              if (!asked) {
-                full.prompt2 <- sprintf("Remember choice and stop asking (i.e. %s) - this question will be asked once only - (yes/no): ", tolower(answer1))
-                reply2 <- base::readline(prompt = full.prompt2)
-                reply2 <- if (reply2 %in% c("yes", "y")) { TRUE } else { FALSE}
+        row.counter <- row.counter + 1
+        result.list[[row.counter]] <- result.row
 
-                asked <- TRUE
-              }
-            }
-          }
-
-        } else {
-          reply1 <- FALSE
-          no.correction <- TRUE
-        }
-
-
-        if (reply1) {
-          message("'Yes' - Year corrected and calculation performed.")
-          t0.date <- as.Date(paste(format(t0.date, "%d-%m"), format(t1.date, "%Y"), sep = "-"), format = "%d-%m-%Y")
-
-        } else {
-          if (no.correction) {
-            message("No correction performed - uses NA - Skipped. Please check data.")
-          } else {
-            message("'No' - No correction uses NA - Skipped.")
-          }
-
-          relative.error <- setNames(rep(0, length(days.months)), names(days.months))
-          relative.error[relative.error == 0] <- NA
-
-          # Built result row
-          result.row <- data.frame(
-            data[i, c(col.crop.id, col.crop.category, col.crop.label, t1.stage.DOY, t2.stage.DOY, cultiv.duration), drop = FALSE],
-            t1.t2.group = group.conter,
-            Phenological.order = j,
-            Phenological.stage = sub(paste0("_", unit, "$"), "", stage),
-            PS.Duration = dur.cols[[j]],
-            t(relative.error),
-            stringsAsFactors = FALSE
-          )
-
-          row.counter <- row.counter + 1
-          result.list[[row.counter]] <- result.row
-
-          next
-        }
+        next
       }
 
       # All the day between t0 and t1
@@ -310,14 +296,14 @@ PS.monthly.proportions <- function(data, year, stage.cols, col.crop.id = "Crop.I
   if (!missing(save.dir)) {
     # Construct filename
     id <- result.row[[col.crop.id]][1]
-    file.name <- paste("PhenologicalStageMonthlyDuration", id, year, sep = "_")
+    file.name <- paste("PhenologicalStageMonthlyProportion", id, year, sep = "_")
 
     if (!is.null(note)) {
       file.name <- paste(file.name, note, sep = "_")
     }
     file.path <- file.path(save.dir, paste0(file.name, ".csv"))
 
-    utils::write.table(result.df, paste0(save.dir, file.name, ".csv"), sep = ";", row.names = FALSE, fileEncoding = fileEncoding)
+    utils::write.table(result.df, file.path, sep = ";", row.names = FALSE, fileEncoding = fileEncoding)
   }
 
   return(result.df)

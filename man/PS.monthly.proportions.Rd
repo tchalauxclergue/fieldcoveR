@@ -58,6 +58,15 @@ stage names). Default: \code{"days"}.}
 
 \item{digits}{Integer. Number of decimal places for monthly proportion values.
 Default: \code{3}.}
+
+\item{save.dir}{Character string. Directory path to save output CSV file.
+If missing, file is not saved. Optional.}
+
+\item{note}{Character string. Additional note to append to output filename.
+Optional.}
+
+\item{fileEncoding}{Character string. File encoding for CSV export.
+Default: \code{"latin1"}.}
 }
 \value{
 Data frame with one row per phenological stage per cultivation period,

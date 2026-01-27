@@ -53,7 +53,11 @@
 #' @keywords internal
 #'
 #' @export
-crop.finder <- function(data, data.cols, crop) {
+crop.finder <- function(
+    data,
+    data.cols,
+    crop
+) {
 
   row.ids <- lapply(seq_along(data.cols), function(i) {
     which(data[[data.cols[i]]] == crop[i])

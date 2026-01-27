@@ -189,7 +189,23 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-PSDur <- function(data, crop.info, stages, stage.total.remove, stage.skip = "n.r.", unit = "days", inclusive = FALSE, year, forced.format, date.short.format, date.long.format, save.dir, note, sep = ";", fileEncoding = "latin1") {
+PSDur <- function(
+    data,
+    crop.info,
+    stages,
+    stage.total.remove,
+    stage.skip = "n.r.",
+    unit = "days",
+    inclusive = FALSE,
+    year,
+    forced.format,
+    date.short.format,
+    date.long.format,
+    save.dir,
+    note,
+    sep = ";",
+    fileEncoding = "latin1"
+) {
 
   # Input validation
   if (!is.data.frame(data)) {
