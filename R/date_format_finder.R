@@ -84,7 +84,12 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-date.format.finder <- function(date, forced.format, add.short.formats, add.long.formats) {
+date.format.finder <- function(
+    date,
+    forced.format,
+    add.short.formats,
+    add.long.formats
+) {
 
   # Candidate formats
   short.formats <- c(

@@ -117,7 +117,22 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-monthly.REI <- function(all.rasters, year, turbo, round.val = TRUE, round.digits = 4, return.rasters = TRUE, return.annual = FALSE, save.dir, note, datatype = "FLT4S", gdal.compression = c("COMPRESS=LZW", "PREDICTOR=3", "TILED=YES"), overwrite = TRUE, skip.verif = FALSE) {
+monthly.REI <- function(
+    all.rasters,
+    year,
+    turbo,
+    round.val = TRUE,
+    round.digits = 4,
+    return.rasters = TRUE,
+    return.annual = FALSE,
+    save.dir,
+    note,
+    datatype = "FLT4S",
+    gdal.compression = c("COMPRESS=LZW", "PREDICTOR=3", "TILED=YES"),
+    r.na = NaN,
+    overwrite = TRUE,
+    skip.verif = FALSE
+) {
 
   require(terra)
 
@@ -211,7 +226,7 @@ monthly.REI <- function(all.rasters, year, turbo, round.val = TRUE, round.digits
         rowSums(x, na.rm = TRUE)
       }
     )
-    Rfactor.annual <- terra::ifel(Rfactor.annual == 0, NA, Rfactor.annual) # avoid division with zero
+    Rfactor.annual <- terra::ifel(Rfactor.annual == 0, r.na, Rfactor.annual) # avoid division with zero
 
 
     # REI calculation
@@ -232,7 +247,7 @@ monthly.REI <- function(all.rasters, year, turbo, round.val = TRUE, round.digits
   # Rasters labelling
   month.names <- c("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
-  names(REI.raster) <- paste0("REI_", year, "_", month.names[1:length(REI.raster)])
+  names(REI.raster) <- paste(month.names[1:length(REI.raster)], year, sep = "_")
 
   # write raster directly to file
   if (!missing(save.dir)) {
@@ -274,7 +289,8 @@ monthly.REI <- function(all.rasters, year, turbo, round.val = TRUE, round.digits
   }
   if (return.rasters) {
     if (return.annual) {
-      REI.raster[["Rfactor"]] <- Rfactor.annual
+      Rfac.name <- paste("Rfactor", year, sep = "_")
+      REI.raster[[Rfac.name]] <- Rfactor.annual
     }
     return(REI.raster)
   }

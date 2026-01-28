@@ -126,7 +126,16 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-duration <- function(date.start, date.end, units = "days", inclusive = FALSE, year.end, forced.format, short.format, long.format) {
+duration <- function(
+    date.start,
+    date.end,
+    units = "days",
+    inclusive = FALSE,
+    year.end,
+    forced.format,
+    short.format,
+    long.format
+) {
 
   # Input validation
   if (!is.character(date.start) || length(date.start) != 1) {
@@ -214,7 +223,7 @@ duration <- function(date.start, date.end, units = "days", inclusive = FALSE, ye
     stop(sprintf(
       "Date parsing failed. Please check date formats and values (date.start = '%s', date.end = '%s' -> parsed.start = '%s', parsed.end = '%s')",
       date.start, date.end, parsed.start, parsed.end
-      ))
+    ))
   }
 
   # Calculate duration

@@ -16,6 +16,7 @@ monthly.REI(
   note,
   datatype = "FLT4S",
   gdal.compression = c("COMPRESS=LZW", "PREDICTOR=3", "TILED=YES"),
+  r.na = NaN,
   overwrite = TRUE,
   skip.verif = FALSE
 )

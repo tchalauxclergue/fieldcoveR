@@ -73,7 +73,10 @@
 #'
 #' @export
 
-days.in.months <- function(year, month.label) {
+days.in.months <- function(
+    year,
+    month.label
+) {
 
   if (!is.numeric(year)) {
     stop("'year' must be numeric or integer")
