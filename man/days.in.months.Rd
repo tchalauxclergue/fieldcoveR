@@ -2,81 +2,40 @@
 % Please edit documentation in R/days_in_months.R
 \name{days.in.months}
 \alias{days.in.months}
-\title{Number of days in each month}
+\title{Number of days in each month for a given year}
 \usage{
-days.in.months(year, month.label)
+days.in.months(year, month.label, month.format = "text")
 }
 \arguments{
-\item{year}{Integer or numeric value specifying the year.}
+\item{year}{A numeric or integer value specifying the year. Used to
+determine whether the year is a leap year.}
 
-\item{month.label}{Optional. Character vector specifying each month labels.
-Default is \code{\link[base]{month.abb}} providing abbreviated English month names.
-Use \code{\link[base]{month.name}} for full month names.}
+\item{month.label}{Not yet implemented. Reserved for future use.}
+
+\item{month.format}{A single character string controlling how months are
+named in the output. Either `"text"` (default, e.g., `"Jan"`, `"Feb"`)
+or `"num"` (e.g., `1`, `2`).}
 }
 \value{
-\itemize{
-  \item If \code{year} is a single value: A named integer vector of length 12
-    with month abbreviations as names ("Jan", "Feb", ..., "Dec")
-  \item If \code{year} is a vector: A named matrix with one row per year and
-    12 columns (one per month)
-}
+A named integer vector of length 12, giving the number of days in
+  each month. February is set to 29 in leap years.
 }
 \description{
-Returns a named vector containing the number of days in each month for a
-specified year, correctly accounting for leap years.
-}
-\details{
-\strong{Leap Year Determination:}
-
-A year is a leap year (366 days) if it satisfies the following rules:
-\itemize{
-  \item Divisible by 4 AND not divisible by 100, OR
-  \item Divisible by 400
-}
-
-This follows the Gregorian calendar leap year rules:
-\itemize{
-  \item 2024: Leap year (divisible by 4, not by 100)
-  \item 2100: Not a leap year (divisible by 100, not by 400)
-  \item 2000: Leap year (divisible by 400)
-}
-
-\strong{February Days:}
-\itemize{
-  \item Regular year: 28 days
-  \item Leap year: 29 days
-}
-
-The function uses vectorized calculation: \code{28 + is.leap} where
-\code{is.leap} is a logical value (coerced to 0 or 1).
-}
-\note{
-\strong{Important Considerations:}
-\itemize{
-  \item The function uses \code{\link[base]{month.abb}} for month names,
-    providing abbreviated English month names
-  \item The function handles both integer and numeric inputs
-}
+Number of days in each month for a given year
 }
 \examples{
-# Single year - regular year
-days.in.months(2023)
-# Returns: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
-#          31  28  31  30  31  30  31  31  30  31  30  31
+# Text labels (default)
+days.in.months(year = 2024)
 
-# Single year - leap year
-days.in.months(2024)
-# Returns: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
-#          31  29  31  30  31  30  31  31  30  31  30  31
+# Numeric labels
+days.in.months(year = 2024, month.format = "num")
 
-# Access specific months
-feb_days <- days.in.months(2024)["Feb"]
-# Returns: 29
+# Non-leap year
+days.in.months(year = 2023)
 
 }
 \seealso{
-\code{\link[base]{month.abb}} for month abbreviations,
-\code{\link[base]{month.name}} for full month names,
+[base::format()], [base::as.Date()]
 }
 \author{
 Thomas Chalaux-Clergue

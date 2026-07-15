@@ -2,64 +2,52 @@
 % Please edit documentation in R/crop_finder.R
 \name{crop.finder}
 \alias{crop.finder}
-\title{Crop finder}
+\title{Find a row in a data frame based on multiple column-value pairs}
 \usage{
-crop.finder(data, data.cols, crop)
+crop.finder(data, columns, values, single.mode = TRUE, ignore.no.match = FALSE)
 }
 \arguments{
-\item{data}{A data frame containing crop information (reference table).}
+\item{data}{A data frame containing the reference table.}
 
-\item{data.cols}{Character vector of column names in \code{data} to use
-for matching. Order must correspond to \code{crop}.}
+\item{columns}{A character vector of column names to filter on.}
 
-\item{crop}{Vector of values to match against columns specified in
-\code{data.cols}. Must have same length as \code{data.cols}.}
+\item{values}{A vector of values corresponding to each column in \code{parameters}.}
+
+\item{single.mode}{A logical value indicating whether the function should
+enforce that only one row is returned. If \code{TRUE} (default), the
+function stops with an error when zero or more than one row matches the
+specified criteria. If \code{FALSE}, the function returns all matching
+rows without restriction, though it still stops if no row is found.}
+
+\item{ignore.no.match}{A logical value allowing the function to return
+\code{NULL} if no matching row was find. If \code{TRUE} (default),
+the function stops I no matching row was find.}
 }
 \value{
-Integer scalar: the row index in \code{data} that uniquely matches
-  all criteria.
+A single-row or multiple-row data frame matching all the specified column-value pairs.
 }
 \description{
-Identifies a single row in a data frame that matches specified crop
-identification criteria across multiple columns. Used internally to locate
-crop-specific parameters in reference tables.
+Find a row in a data frame based on multiple column-value pairs
 }
 \details{
-The function finds rows matching ALL specified criteria (intersection) and
-validates that exactly one row matches. Stops with an error if no match or
-multiple matches are found.
+The function performs a strict match: all column-value pairs must be satisfied
+simultaneously (logical AND). If no row or more than one row is found, the
+function stops with an informative error message.
 }
 \examples{
-# Create example crop database
-crop_db <- data.frame(
-  Category = c("Cereal", "Cereal", "Legume"),
-  Crop = c("Wheat", "Barley", "Soybean"),
-  Duration = c(180, 160, 120)
+ref.table <- data.frame(
+  Group    = c("Small grain", "Small grain", "Broad leaf"),
+  Category = c("Fall cereals", "Fall cereals", "Legume"),
+  Crop     = c("Wheat", "Barley", "Soybean")
 )
 
-# Find wheat using multiple criteria
-row_idx <- crop.finder(
-  data = crop_db,
-  data.cols = c("Category", "Crop"),
-  crop = c("Cereal", "Wheat")
+crop.finder(
+  data    = ref.table,
+  columns = c("Group", "Category", "Crop"),
+  values  = c("Small grain", "Fall cereals", "Wheat")
 )
-# Returns: 1
-
-crop_db[row_idx, "Duration"]
-# Returns: 180
-
-\dontrun{
-# Error: No match
-crop.finder(crop_db, "Crop", "Corn")
-# Error: No matching lines found ('Crop' = 'Corn')
-
-# Error: Multiple matches
-crop.finder(crop_db, "Category", "Cereal")
-# Error: Several lines found ('Category' = 'Cereal' -> 1, 2)
-}
 
 }
 \author{
 Thomas Chalaux-Clergue
 }
-\keyword{internal}
