@@ -1,17 +1,29 @@
-Package: CoveR
 Type: Package
+Package: CoveR
 Title: What the Package Does (Title Case)
 Version: 0.1.0
+DOI: 
+Date: 2026
 Authors@R: c(
-    person(
-      "Jane", "Doe",
-      email = "jane@example.com",
-      role = c("aut", "cre")
-    )
+  person("Thomas", "Chalaux-Clergue", role = c("cre", "aut", "cph"), email = "thomaschalaux@icloud.com", comment = c(ORCID = "0000-0003-3525-832X"))
   )
-Description: More about what it does (maybe more than one line).
-    Continuation lines should be indented.
-License: What license is it under?
+Maintainer:
+  Thomas Chalaux-Clergue <thomaschalaux@icloud.com>
+Description: AI tooles were used to improve code and write documentation (Mistral and Claude).
+URL:
+Zenodo:
+BugReports:
+License: CeCILL 2.1
+Depends: R (>= 4.1.0)
 Encoding: UTF-8
+Imports:
+  terra (>= 1.9-27)
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
 LazyData: true
-RoxygenNote: 7.3.3
+LazyLoad: yes
+VignetteBuilder: knitr
+RoxygenNote: 8.0.0
+Config/testthat/edition: 3

@@ -1,81 +1,34 @@
-#' Number of days in each month
+#' Number of days in each month for a given year
 #'
-#' @description
-#' Returns a named vector containing the number of days in each month for a
-#' specified year, correctly accounting for leap years.
+#' @param year A numeric or integer value specifying the year. Used to
+#'   determine whether the year is a leap year.
+#' @param month.label Not yet implemented. Reserved for future use.
+#' @param month.format A single character string controlling how months are
+#'   named in the output. Either `"text"` (default, e.g., `"Jan"`, `"Feb"`)
+#'   or `"num"` (e.g., `1`, `2`).
 #'
-#' @param year Integer or numeric value specifying the year.
-#' @param month.label Optional. Character vector specifying each month labels.
-#' Default is \code{\link[base]{month.abb}} providing abbreviated English month names.
-#' Use \code{\link[base]{month.name}} for full month names.
-#'
-#' @details
-#' \strong{Leap Year Determination:}
-#'
-#' A year is a leap year (366 days) if it satisfies the following rules:
-#' \itemize{
-#'   \item Divisible by 4 AND not divisible by 100, OR
-#'   \item Divisible by 400
-#' }
-#'
-#' This follows the Gregorian calendar leap year rules:
-#' \itemize{
-#'   \item 2024: Leap year (divisible by 4, not by 100)
-#'   \item 2100: Not a leap year (divisible by 100, not by 400)
-#'   \item 2000: Leap year (divisible by 400)
-#' }
-#'
-#' \strong{February Days:}
-#' \itemize{
-#'   \item Regular year: 28 days
-#'   \item Leap year: 29 days
-#' }
-#'
-#' The function uses vectorized calculation: \code{28 + is.leap} where
-#' \code{is.leap} is a logical value (coerced to 0 or 1).
-#'
-#' @return
-#' \itemize{
-#'   \item If \code{year} is a single value: A named integer vector of length 12
-#'     with month abbreviations as names ("Jan", "Feb", ..., "Dec")
-#'   \item If \code{year} is a vector: A named matrix with one row per year and
-#'     12 columns (one per month)
-#' }
-#'
-#' @note
-#' \strong{Important Considerations:}
-#' \itemize{
-#'   \item The function uses \code{\link[base]{month.abb}} for month names,
-#'     providing abbreviated English month names
-#'   \item The function handles both integer and numeric inputs
-#'}
-#'
-#' @seealso
-#' \code{\link[base]{month.abb}} for month abbreviations,
-#' \code{\link[base]{month.name}} for full month names,
+#' @return A named integer vector of length 12, giving the number of days in
+#'   each month. February is set to 29 in leap years.
 #'
 #' @examples
-#' # Single year - regular year
-#' days.in.months(2023)
-#' # Returns: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
-#' #          31  28  31  30  31  30  31  31  30  31  30  31
+#' # Text labels (default)
+#' days.in.months(year = 2024)
 #'
-#' # Single year - leap year
-#' days.in.months(2024)
-#' # Returns: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
-#' #          31  29  31  30  31  30  31  31  30  31  30  31
+#' # Numeric labels
+#' days.in.months(year = 2024, month.format = "num")
 #'
-#' # Access specific months
-#' feb_days <- days.in.months(2024)["Feb"]
-#' # Returns: 29
+#' # Non-leap year
+#' days.in.months(year = 2023)
+#'
+#' @seealso [base::format()], [base::as.Date()]
 #'
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-
 days.in.months <- function(
     year,
-    month.label
+    month.label,
+    month.format = "text"
 ) {
 
   if (!is.numeric(year)) {
@@ -83,12 +36,15 @@ days.in.months <- function(
   }
 
   # Check is it is a leap year
-  is.leap <- (as.integer(format(as.Date(paste0(year, "-12-31")), "%j")) == 366)
+  is.leap <- ( as.integer(format(as.Date(paste0(year, "-12-31")), "%j")) == 366 )
 
   days <- c(31, 28 + is.leap, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-  # names(days) <- c("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
   if (missing(month.label)) {
-    names(days) <- month.abb
+    if (month.format == "text") { names(days) <- month.abb }
+    if (month.format == "num")  { names(days) <- 1:12 }
+  } else {
+    names(days) <- month.label
   }
 
   return(days)
