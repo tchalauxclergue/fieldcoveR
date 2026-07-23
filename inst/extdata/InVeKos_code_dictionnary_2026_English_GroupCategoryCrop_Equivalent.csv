@@ -1,52 +1,52 @@
-Rank,Nutzung_code,Nutzung_besch,Status,Hauptfruchtart,Group,Category,Crop
-1,112,Winter durum wheat,AL,K1,Small grain,Fall cereals,Wheat
-2,113,Summer durum wheat (durum wheat),AL,K2,Small grain,Spring cereals,Wheat
-3,114,Winter spelt,AL,K197,Small grain,Fall cereals,Spelt
-4,120,Summer spelt,AL,K198,Small grain,Spring cereals,Spelt
-5,115,Winter wheat (soft wheat),AL,K1,Small grain,Fall cereals,Wheat
-6,116,Spring wheat (soft wheat),AL,K2,Small grain,Spring cereals,Wheat
-7,118,"Winter Emmer, winter Einkorn",AL,K1,Small grain,Fall cereals,Wheat
-8,119,"Summer Emmer, Summer Rinkorn",AL,K2,Small grain,Spring cereals,Wheat
-9,121,"Winter rye, winter perennial rye",AL,K3,Small grain,Fall cereals,Rye
-10,122,"Spring rye, summer perennial rye",AL,K4,Small grain,Spring cereals,Rye
-11,125,Winter cereals with wheat,AL,K43,Small grain,Fall cereals,
-12,126,Winter cereals without wheat,AL,K43,Small grain,Fall cereals,
-13,131,Winter barley,AL,K5,Small grain,Fall cereals,Barley
-14,132,Spring barley,AL,K6,Small grain,Spring cereals,Barley
-15,142,Winter oats,AL,K7,Small grain,Fall cereals,Oats
-16,143,Summer oats,AL,K8,Small grain,Spring cereals,Oats
-17,144,Summer meslin with wheat,AL,K41,Small grain,Spring cereals,
-18,145,Summer meslin cereals without wheat,AL,K41,Small grain,Spring cereals,
-19,156,Winter triticale,AL,K9,Small grain,Fall cereals,Triticale
-20,157,Summer triticale,AL,K10,Small grain,Spring cereals,Triticale
-21,171,Grain maize,AL,K11,Maize,Row crops,Maize
+Rank,Nutzung_code,Nutzung_besch,Status,Hauptfruchtart,Category,Group,Crop
+1,112,Winter durum wheat,AL,K1,Fall cereals,Small grain,Wheat
+2,113,Summer durum wheat (durum wheat),AL,K2,Spring cereals,Small grain,Wheat
+3,114,Winter spelt,AL,K197,Fall cereals,Small grain,Spelt
+4,120,Summer spelt,AL,K198,Spring cereals,Small grain,Spelt
+5,115,Winter wheat (soft wheat),AL,K1,Fall cereals,Small grain,Wheat
+6,116,Spring wheat (soft wheat),AL,K2,Spring cereals,Small grain,Wheat
+7,118,"Winter Emmer, winter Einkorn",AL,K1,Fall cereals,Small grain,Wheat
+8,119,"Summer Emmer, Summer Rinkorn",AL,K2,Spring cereals,Small grain,Wheat
+9,121,"Winter rye, winter perennial rye",AL,K3,Fall cereals,Small grain,Rye
+10,122,"Spring rye, summer perennial rye",AL,K4,Spring cereals,Small grain,Rye
+11,125,Winter cereals with wheat,AL,K43,Fall cereals,Small grain,
+12,126,Winter cereals without wheat,AL,K43,Fall cereals,Small grain,
+13,131,Winter barley,AL,K5,Fall cereals,Small grain,Barley
+14,132,Spring barley,AL,K6,Spring cereals,Small grain,Barley
+15,142,Winter oats,AL,K7,Fall cereals,Small grain,Oats
+16,143,Summer oats,AL,K8,Spring cereals,Small grain,Oats
+17,144,Summer meslin with wheat,AL,K41,Spring cereals,Small grain,
+18,145,Summer meslin cereals without wheat,AL,K41,Spring cereals,Small grain,
+19,156,Winter triticale,AL,K9,Fall cereals,Small grain,Triticale
+20,157,Summer triticale,AL,K10,Spring cereals,Small grain,Triticale
+21,171,Grain maize,AL,K11,Row crops,Maize,Maize
 22,181,"Millet (Panicum), switchgrass",AL,K12,,,
-23,182,Buckwheat,AL,K13,Buckwheat,Specialty crops,Buckwheat
-24,183,Sorghum millet (grain sorghum),AL,K37,Sorghum,Specialty crops,Sorghum
+23,182,Buckwheat,AL,K13,Speciality crop,Buckwheat,Buckwheat
+24,183,Sorghum millet (grain sorghum),AL,K37,Speciality crop,Sorghum,Sorghum
 25,186,Amaranth (foxtail),AL,K14,,,
 26,187,Quinoa (goosefoot),AL,K188,,,
 27,188,Rice in dry cultivation,AL,K201,,,
 28,189,Chia,AL,K94,,,
-29,210,Peas,AL,K18,Field pea,Row crops,Field pea
-30,220,Field beans,AL,K19,Fava bean,Specialty crops,Fava bean
+29,210,Peas,AL,K18,Row crops,Field pea,Field pea
+30,220,Field beans,AL,K19,Speciality crop,Fava bean,Fava bean
 31,221,Vetches,AL,K189,,,
 32,222,Lenses,AL,K22,,,
 33,230,Lupins,AL,K20,,,
-34,240,Mixed peas/beans,AL,K24,Field pea,Row crops,Field pea
+34,240,Mixed peas/beans,AL,K24,Row crops,Field pea,Field pea
 35,250,Legume/cereal mixture (legume predominates),AL,K24,,,
 36,330,Soybeans,AL,K30,,,
-37,311,Winter oilseed rape,AL,K25,Small grain,Fall cereals,Canola
+37,311,Winter oilseed rape,AL,K25,Fall cereals,Small grain,Canola
 38,312,Spring rape,AL,K26,,,
 39,315,Winter turnips,AL,K27,,,
 40,316,Summer turnips,AL,K28,,,
-41,320,Sunflowers,AL,K29,Sunflower,Specialty crops,Sunflower
+41,320,Sunflowers,AL,K29,Speciality crop,Sunflower,Sunflower
 42,341,"Oil flax, fiber flax",AL,K31,,,
 43,392,"Crambe, true sea kale",AL,K3,,,
 44,393,Camelina,AL,K34,,,
 45,512,Iberian scorpionfish,AL,K203,,,
-46,411,Silage maize,AL,K11,Maize,Row crops,Maize
-47,412,Mixtures with silage maize,AL,K11,Maize,Row crops,Maize
-48,413,"Beetroot, fodder beet",AL,K35,Sugar beet,Row crops,Sugar beet
+46,411,Silage maize,AL,K11,Row crops,Maize,Maize
+47,412,Mixtures with silage maize,AL,K11,Row crops,Maize,Maize
+48,413,"Beetroot, fodder beet",AL,K35,Row crops,Sugar beet,Sugar beet
 49,414,"Swedes, turnips",AL,K26,,,
 50,421,Clover,AL,K190,,,
 51,422,"Clover grass, clover/alfalfa grass mixture (grass predominates)",AL/GL,K36,,,
@@ -87,10 +87,10 @@ GAPDZV (set-aside obligation according to VO
 80,884,Fallow land with raw soil until the start of dormancy,AL,K40,,,
 81,885,Fallow land/strips with minimum activity ban (perennial),AL,K40,,,
 82,918,Fallow land/strips with sowing of perennial flower mixtures,AL,K40,,,
-83,601,Starch potatoes,AL,K38,Potato,Row crops,Potato
-84,602,Potatoes,AL,K38,Potato,Row crops,Potato
-85,603,Sugar beet,AL,K35,Sugar beet,Row crops,Sugar beet
-86,604,Jerusalem artichoke,AL,K29,Sunflower,Specialty crops,Sunflower
+83,601,Starch potatoes,AL,K38,Row crops,Potato,Potato
+84,602,Potatoes,AL,K38,Row crops,Potato,Potato
+85,603,Sugar beet,AL,K35,Row crops,Sugar beet,Sugar beet
+86,604,Jerusalem artichoke,AL,K29,Specialty crops,Sunflower,Sunflower
 87,605,Sweet potatoes,AL,K199,,,
 88,802,Silphium (Silphium),DK,,,,
 89,803,Sudan grass,AL,K37,,,
@@ -100,7 +100,7 @@ GAPDZV (set-aside obligation according to VO
 93,852,Chinese reed (Miscanthus),DK,,,,
 94,853,Giant wheatgrass (Szarvasigrass),DK,,,,
 95,854,Reed canary grass,DK,,,,
-96,866,Plant mixture with hemp,AL,K41,Fiber hemp,Specialty crops,Fiber hemp
+96,866,Plant mixture with hemp,AL,K41,Specialty crops,Fiber hemp,Fiber hemp
 97,870,Energy crops in mixed cultivation,AL,K41,,,
 98,871,Energy flower mixtures without hemp,AL,K41,,,
 99,822,Orchards (without arable land use),BK,,,,
@@ -215,7 +215,7 @@ whole-leaved endive, chicory)",AL,K76,,,
 206,685,"Angelica (medicinal angelica, true angelica)",AL,K117,,,
 207,686,Mallows (wild mallow),AL,K162,,,
 208,687,True arnica,AL,K200,,,
-209,701,Hemp,AL,K119,Fiber hemp,Specialty crops,Fiber hemp
+209,701,Hemp,AL,K119,Specialty crops,Fiber hemp,Fiber hemp
 210,702,"Turf, vegetation folders for green roofs",AL,K41,,,
 211,703,Dyer-Waid,AL,K121,,,
 212,704,Canary grass/shining grass,AL,K122,,,

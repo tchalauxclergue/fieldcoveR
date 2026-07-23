@@ -36,9 +36,7 @@
 #'   before \code{stage.start} (e.g. \code{"F"}).
 #' @param skip.format Character. Placeholder value in \code{ref.pheno.data}
 #'   indicating a stage was not recorded (e.g. \code{"n.r."}). Default
-#'   \code{"n.r."}. \emph{(Note: argument name currently contains a typo —
-#'   "fornat" instead of "format" — retained here for consistency with the
-#'   current implementation.)}
+#'   \code{"n.r."}.
 #' @param final.stage.duration Integer. Conventional duration (in days)
 #'   assigned to \code{stage.end} (e.g. harvest = 1 day). Default \code{1L}.
 #' @param digits.rel.dur Integer. Number of decimal digits used when rounding
@@ -81,17 +79,17 @@
 #'
 #' @return A one-row data frame combining:
 #' \itemize{
-#'   \item \code{pheno.columns} — identifying values from \code{pheno.values}.
-#'   \item \code{Year} — the target year.
-#'   \item \code{date.<stage.start>.obs}, \code{date.<stage.end>.obs} — observed
+#'   \item \code{pheno.columns} - identifying values from \code{pheno.values}.
+#'   \item \code{Year} - the target year.
+#'   \item \code{date.<stage.start>.obs}, \code{date.<stage.end>.obs} - observed
 #'     anchor dates (as POSIXlt).
-#'   \item \code{Cultivation.duration.obs_days} — total observed cultivation
+#'   \item \code{Cultivation.duration.obs_days} - total observed cultivation
 #'     duration (days).
-#'   \item \code{Overwintering} — logical flag indicating whether
+#'   \item \code{Overwintering} - logical flag indicating whether
 #'     \code{stage.start} occurred in \code{year - 1}.
-#'   \item \code{dur.<stage>.obs_days} — rescaled integer duration (days) for
+#'   \item \code{dur.<stage>.obs_days} - rescaled integer duration (days) for
 #'     each stage in \code{all.stages}.
-#'   \item \code{date.<stage>.obs} — reconstructed calendar date for each
+#'   \item \code{date.<stage>.obs} - reconstructed calendar date for each
 #'     stage in \code{all.stages} (\code{NA} for skipped stages).
 #' }
 #'
@@ -99,11 +97,11 @@
 #' \dontrun{
 #' adapt.pheno.dates(
 #'   ref.pheno.data = ref.data,
-#'   pheno.columns   = c("Crop", "Site"),
-#'   pheno.values    = c("Wheat", "SiteA"),
-#'   new.stage.start.date        = "15-Oct",
-#'   new.stage.end.date        = "20-Jul",
-#'   year           = 2025
+#'   pheno.columns = c("Crop", "Site"),
+#'   pheno.values = c("Wheat", "SiteA"),
+#'   new.stage.start.date = "15-Oct",
+#'   new.stage.end.date = "20-Jul",
+#'   year = 2025
 #' )
 #' }
 #'
@@ -111,6 +109,7 @@
 #'   \code{\link{crop.finder}}
 #'
 #' @author Thomas Chalaux-Clergue
+#'
 #' @export
 adapt.pheno.dates <- function(
     ref.pheno.data,
@@ -124,10 +123,11 @@ adapt.pheno.dates <- function(
     date.format          = "%d-%b",
     all.stages           = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
     crop.stages          = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+    cover.stages         = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
     prep.stages          = c("F"),
     skip.format          = "n.r.",
     final.stage.duration = 1L,
-    digits.rel.dur        = 4
+    digits.rel.dur       = 4
 ) {
 
   # ----------- INPUT VALIDATION  -----------
@@ -225,7 +225,7 @@ adapt.pheno.dates <- function(
 
 
   if (cultivation.duration.obs <= 0) {
-    stop("Observed cultivation duration is non-positive (", cultivation.duration.obs, " days) — check `new.stage.start.date`/`new.stage.end.date`/`year` inputs.")
+    stop("Observed cultivation duration is non-positive (", cultivation.duration.obs, " days) - check `new.stage.start.date`/`new.stage.end.date`/`year` inputs.")
   }
 
 
@@ -253,7 +253,7 @@ adapt.pheno.dates <- function(
   stages.duration.obs <- floor.durations
   stages.duration.obs[last.stage] <- final.stage.duration
 
-  # Sanity check — should now always pass
+  # Sanity check - should now always pass
   if (sum(stages.duration.obs[crop.stages]) != cultivation.duration.obs) {
     stop("Unexpected mismatch after largest-remainder redistribution (", sum(stages.duration.obs[crop.stages]), " != ", cultivation.duration.obs, ")")
   }
@@ -294,12 +294,14 @@ adapt.pheno.dates <- function(
   #   check.names = FALSE
   # )
 
+
   crop.row.obs <- c(
     as.list(pheno.values),
     year,
     as.list(format(observed.cultiv.dates, "%Y-%m-%d")),
     cultivation.duration.obs,
     overwintering,
+    as.list(crop.row.ref[all.stages]),
     as.list(relative.stages.duration),
     as.list(stages.duration.obs),
     as.list(format(stage.dates.obs, "%Y-%m-%d"))
@@ -307,11 +309,12 @@ adapt.pheno.dates <- function(
 
   names(crop.row.obs) <- c(
     pheno.columns,
-    "Year",
-    paste0("Date.obs_", stage.start),
-    paste0("Date.obs_", stage.end),
+    "Cultiv.year",
+    paste0("Date.new_", stage.start),
+    paste0("Date.new_", stage.end),
     "Cultiv.dur.obs_days",
     "Overwintering",
+    paste0("Date.ref_", names(crop.row.ref[all.stages])),
     paste0("Rel.dur_", names(relative.stages.duration)),
     paste0("Dur.obs_", names(stages.duration.obs), "_days"),
     paste0("Date.obs_", names(stage.dates.obs))

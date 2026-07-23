@@ -77,7 +77,7 @@ relative.by.resolution <- function(
     aggregate.FUN = sum,
     round.digits  = 2,
     na.rp         = FALSE,
-    return.vec    = TRUE
+    return.simp   = TRUE
 ){
 
   # ----- Input validation -----
@@ -85,6 +85,7 @@ relative.by.resolution <- function(
   resolution <- match.arg(resolution)
 
   if (!is.numeric(x)) stop("`x` must be a numeric vector.")
+
   if (missing(year) || length(year) != 1 || !is.numeric(year)) {
     stop("`year` must be a single numeric value.")
   }
@@ -106,8 +107,9 @@ relative.by.resolution <- function(
     type       = "label"
     )
 
-
   expected.labels.unique <- unique(expected.labels)
+
+  if (!setequal(names(x), expected.labels.unique)) { stop("Error: 'Labels from 'x' are not the expected ones (e.g. ", names(x)[1], " != ", expected.labels.unique[1], ")" ) }
 
   already.aggregated <- !is.null(names(x)) &&
     length(x) == length(expected.labels.unique) &&
@@ -147,15 +149,12 @@ relative.by.resolution <- function(
 
   # ----- Output -----
 
-  if (return.vec) {
+  if (return.simp) {
     result <- relative
   } else {
-    result <- data.frame(
-      period   = names(x.agg),
-      value    = as.numeric(x.agg),
-      relative = as.numeric(relative),
-      row.names = NULL,
-      stringsAsFactors = FALSE
+    result <- list(
+      "aggregated" = x.agg,
+      "relative"   = relative
     )
   }
 

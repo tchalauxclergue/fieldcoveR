@@ -7,7 +7,7 @@
 stage.calendar.DOY(
   stage.dates,
   year,
-  period.focus = c("start", "end"),
+  period.focus = c("harvest", "preparation"),
   stage.labels = NULL,
   stage.start = "SB",
   stage.end = "H",
@@ -25,7 +25,7 @@ as stage identifiers (unless \code{stage.labels} is supplied).}
 dates and, together with \code{period.focus}, to determine the target
 calendar year.}
 
-\item{period.focus}{Character. Either \code{"start"} or \code{"end"}
+\item{period.focus}{Character. Either \code{"preparation"} or \code{"harvest"}
 (default), indicating whether \code{year} refers to the year of the
 first or the last stage. Determines the year of the returned calendar
 when stages span an overwintering period.}
@@ -36,11 +36,11 @@ when stages span an overwintering period.}
 
 \item{stage.start}{Character. Identifier of the first stage, used to
 determine \code{focus.stage} when \code{stage.labels} is not supplied
-and \code{period.focus = "start"}.}
+and \code{period.focus = "preparation"}.}
 
 \item{stage.end}{Character. Identifier of the last stage, used to
 determine \code{focus.stage} when \code{stage.labels} is not supplied
-and \code{period.focus = "end"}.}
+and \code{period.focus = "harvest"}.}
 
 \item{date.format}{Character. Date format of \code{stage.dates}
 (default \code{"\%Y-\%m-\%d"}). Formats without year information (e.g.

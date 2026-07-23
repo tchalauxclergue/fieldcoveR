@@ -9,182 +9,223 @@ compute.field.crop.Cfactor(
   field.id,
   v.parcel,
   target.crop,
+  is.cover.crop = FALSE,
+  period.focus = c("harvest", "preparation"),
   resolution = c("day", "week", "2-week", "month", "2-month", "3-month", "4-month",
     "6-month", "year"),
-  dictionary,
-  dictionary.columns,
+  df.dictionary,
+  col.dictionary,
+  col.dictionary.is.cov = "is_cover_crop",
+  col.dictionary.is.ovwint = "Overwintering",
   ref.pheno.data,
-  pheno.columns,
+  col.ref.pheno,
   pheno.date.format = "\%d-\%b",
-  ref.new.pheno.data = NULL,
-  new.pheno.columns = NULL,
-  path.to.new.pheno = NULL,
-  new.pheno.file.format = ".tif",
-  new.pheno.labelling = NULL,
-  new.pheno.stage.codes = NULL,
-  stage.start = "SB",
-  stage.end = "H",
-  period.focus = "end",
-  all.stages,
-  crop.stages,
-  prep.stages,
-  path.erosivity.data,
-  erosivity.file.format = ".tif",
-  erosivity.resolution = NULL,
+  path.to.new.pheno,
+  new.pheno.stage.codes,
+  new.pheno.stage.pattern = NULL,
+  r.new.pheno = NULL,
+  ref.new.pheno.data,
+  col.new.pheno,
+  col.new.pheno.code,
+  path.erosivity.data = NULL,
+  r.erosivity.data = NULL,
+  resolution.erosivity = NULL,
   erosivity.pattern = NULL,
   erosivity.sep = "_",
   ref.SLR.data,
-  SLR.columns,
+  col.SLR,
   SLR.values = NULL,
+  stage.start = "SB",
+  stage.end = "H",
+  all.stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+  crop.stages = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+  cover.stages = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+  prep.stages = c("F"),
+  final.stage.duration = 1L,
   pheno.skip.format = "n.r.",
   na.rp = TRUE,
   round.digits = 2,
-  stage.end.duration = 1L,
-  digits.rel = 4,
-  round.Cfac = 2,
+  digits.rel.dur = 4,
+  digits.erosivity = 0,
+  digits.Cfac = 2,
   save.dir = NULL,
+  r.file.format = ".tif",
+  skip.validation = FALSE,
   verbose = TRUE,
   verbose.detailed = FALSE,
   verbose.inner = FALSE,
-  extensive.results = TRUE,
-  clip.method = "mask",
-  clip.snap = "in",
-  clip.touches = TRUE,
-  raster.FUN = mean
+  ...
 )
 }
 \arguments{
-\item{year}{Numeric. Calendar year for which the C-factor is computed.}
+\item{year}{Numeric. Calendar year (integer) for which the C-factor is
+computed. Must be within the range [1900, 2100].}
 
 \item{field.id}{Character. Unique parcel identifier (single string).}
 
 \item{v.parcel}{A spatial object (\code{SpatVector}, \code{sf}, or
-\code{SpatialPolygonsDataFrame}) representing the target parcel geometry.}
+\code{SpatialPolygonsDataFrame}) representing the target parcel geometry.
+Must contain exactly one feature.}
 
 \item{target.crop}{Vector identifying the crop to search for in
-\code{dictionary} (matched against \code{dictionary.columns}).}
+\code{df.dictionary} (matched against \code{col.dictionary}). Can be
+numeric (code), character (description), or mixed. Must not be empty.}
+
+\item{is.cover.crop}{Logical. If \code{TRUE}, treats the crop as a cover
+crop and applies cover-crop-specific stage logic (default \code{FALSE}).}
+
+\item{period.focus}{Character, one of \code{"preparation"} or \code{"harvest"}.
+Determines which phenological stage is used as anchor when handling
+year-shift for overwintering crops. If \code{"preparation"} and crop is
+overwintering, the previous calendar year is used (default \code{"harvest"}).}
 
 \item{resolution}{Character string, one of \code{"day"}, \code{"week"},
 \code{"2-week"}, \code{"month"}, \code{"2-month"}, \code{"3-month"},
 \code{"4-month"}, \code{"6-month"}, or \code{"year"}. Temporal resolution
 at which the C-factor is aggregated. Matched via \code{match.arg()}.}
 
-\item{dictionary}{Data frame used to identify \code{target.crop}.}
+\item{df.dictionary}{Data frame used to identify \code{target.crop}.}
 
-\item{dictionary.columns}{Character vector of column names in
-\code{dictionary} used for crop matching.}
+\item{col.dictionary}{Character vector of column names in
+\code{df.dictionary} used for crop matching.}
+
+\item{col.dictionary.is.cov}{Character. Column name in \code{df.dictionary}
+indicating cover crop status (default \code{"is_cover_crop"}).}
+
+\item{col.dictionary.is.ovwint}{Character. Column name in \code{df.dictionary}
+indicating overwintering status (default \code{"Overwintering"}).}
 
 \item{ref.pheno.data}{Data frame of reference phenological stage dates
-(e.g., Auerswald et al. 2021 STR dataset).}
+(e.g., Auerswald et al. 2021 STR dataset). Required unless crop is a
+cover crop.}
 
-\item{pheno.columns}{Character vector of column names in
+\item{col.ref.pheno}{Character vector of column names in
 \code{ref.pheno.data} used for crop matching.}
 
 \item{pheno.date.format}{Character. Date format used in phenological data
-(default \code{"\%d-\%b"}).}
+(default \code{"\%d-\%b"}, e.g., "15-May").}
+
+\item{path.to.new.pheno}{Optional path to directory containing observed
+phenology raster files. Ignored if \code{r.new.pheno} is provided.}
+
+\item{new.pheno.stage.codes}{Named numeric vector with elements \code{"preparation"}
+and \code{"harvest"}, giving the phenological stage codes used to identify
+start/end rasters (e.g., \code{c(start = 10, end = 24)}).}
+
+\item{new.pheno.stage.pattern}{Optional named character vector with elements
+\code{"preparation"} and \code{"harvest"} containing custom file name patterns for
+phenology rasters. If \code{NULL} (default), patterns are auto-generated
+from \code{new.pheno.stage.codes} and crop label.}
+
+\item{r.new.pheno}{Optional named list of SpatRaster objects with elements
+\code{"preparation"} and \code{"harvest"} containing pre-loaded phenology rasters.
+If provided, \code{path.to.new.pheno} is ignored.}
 
 \item{ref.new.pheno.data}{Optional data frame linking crops to observed
-phenology raster labels (e.g., JKI crop codes). If \code{NULL}, no
-phenology refinement is attempted.}
+phenology raster labels (e.g., JKI crop codes). Required if
+\code{path.to.new.pheno} is provided.}
 
-\item{new.pheno.columns}{Optional character vector of matching columns in
-\code{ref.new.pheno.data}.}
+\item{col.new.pheno}{Optional character vector of matching columns in
+\code{ref.new.pheno.data}. Required if \code{ref.new.pheno.data} is
+provided.}
 
-\item{path.to.new.pheno}{Optional path to the directory containing observed
-phenology raster files.}
+\item{col.new.pheno.code}{Character. Column name in \code{ref.new.pheno.data}
+identifying the crop label used in raster file names.}
 
-\item{new.pheno.file.format}{Character. File extension of phenology rasters
-(default \code{".tif"}).}
+\item{path.erosivity.data}{Path to directory containing erosivity raster files.
+Required unless \code{r.erosivity.data} is provided.}
 
-\item{new.pheno.labelling}{Character. Column name in
-\code{ref.new.pheno.data} identifying the crop label used in raster file
-names.}
+\item{r.erosivity.data}{Optional named list of SpatRaster objects containing
+pre-loaded erosivity rasters. Names must match generated erosivity patterns.
+If provided, \code{path.erosivity.data} is ignored.}
 
-\item{new.pheno.stage.codes}{Named numeric vector with elements
-\code{"start"} and \code{"end"}, giving the phenological stage codes used
-to identify start/end rasters (e.g. \code{c(start = 10, end = 24)}).}
+\item{resolution.erosivity}{Optional character string specifying the
+temporal resolution of erosivity data. Defaults to \code{resolution}
+if \code{NULL}.}
 
-\item{stage.start, stage.end}{Character. Names of the reference phenological
-stages (in \code{ref.pheno.data}) corresponding to crop start and end
-(default \code{"SB"} and \code{"H"}).}
-
-\item{period.focus}{Character, \code{"start"} or \code{"end"}. Determines
-which stage is used as anchor when handling year-shift for overwintering
-crops.}
-
-\item{all.stages, crop.stages, prep.stages}{Character vectors listing all
-phenological stage codes, those under crop cover, and those under soil
-preparation, respectively.}
-
-\item{path.erosivity.data}{Path to the directory containing erosivity
-raster files.}
-
-\item{erosivity.file.format}{Character. File extension of erosivity rasters
-(default \code{".tif"}).}
-
-\item{erosivity.resolution}{Optional character string specifying the
-temporal resolution of erosivity data. Defaults to \code{resolution} if
-\code{NULL}.}
-
-\item{erosivity.pattern}{Optional character vector of date patterns used to
-search erosivity files. Auto-generated if \code{NULL}.}
+\item{erosivity.pattern}{Optional character vector of date patterns used
+to search for erosivity files. Auto-generated if \code{NULL} based on
+\code{resolution.erosivity} and target year(s).}
 
 \item{erosivity.sep}{Character. Separator used in generated erosivity date
 patterns (default \code{"_"}).}
 
 \item{ref.SLR.data}{Data frame of reference Soil Loss Ratio (SLR) values.}
 
-\item{SLR.columns}{Character vector of column names in \code{ref.SLR.data}
-used for crop matching.}
+\item{col.SLR}{Character vector of column names in \code{ref.SLR.data}
+used for crop and management matching.}
 
 \item{SLR.values}{Optional named vector of additional SLR matching values
-(e.g., cultivation type, previous crop). Merged with phenological data if
-\code{NULL}.}
+(e.g., cultivation type, previous crop). Names must be a subset of
+\code{col.SLR}. If provided, merged with crop information from
+\code{df.dictionary}.}
+
+\item{stage.start}{Character. Name of the reference phenological stage
+in \code{ref.pheno.data} corresponding to crop start (default \code{"SB"}).}
+
+\item{stage.end}{Character. Name of the reference phenological stage
+in \code{ref.pheno.data} corresponding to crop end (default \code{"H"}).}
+
+\item{all.stages}{Character vector listing all phenological stage codes
+recognized in the workflow (default includes F, SB, P10PrC, P50PrC, P75PrC, H).}
+
+\item{crop.stages}{Character vector listing phenological stage codes
+corresponding to active crop growth (typically excludes soil preparation).}
+
+\item{cover.stages}{Character vector listing phenological stage codes
+for cover crop growth (subset of \code{all.stages}).}
+
+\item{prep.stages}{Character vector listing phenological stage codes
+corresponding to soil preparation (default \code{c("F")}).}
+
+\item{final.stage.duration}{Integer. Duration (in days) assigned to the final
+phenological stage (default \code{1L}).}
 
 \item{pheno.skip.format}{Character. Placeholder value indicating a missing
 phenological stage date (default \code{"n.r."}).}
 
-\item{na.rp}{Logical. If \code{TRUE}, replaces missing aggregated values
-(default \code{TRUE}).}
+\item{na.rp}{Logical. If \code{TRUE} (default), replaces missing aggregated
+values with appropriate defaults.}
 
 \item{round.digits}{Integer. Rounding precision for SLR aggregation
 (default \code{2}).}
 
-\item{stage.end.duration}{Integer. Duration (in days) assigned to the final
-phenological stage (default \code{1L}).}
-
-\item{digits.rel}{Integer. Rounding precision for erosivity aggregation
+\item{digits.rel.dur}{Integer. Rounding precision for erosivity aggregation
 (default \code{4}).}
 
-\item{round.Cfac}{Integer. Rounding precision for the C-factor
+\item{digits.erosivity}{Integer. Rounding precision for extracted erosivity
+values (default \code{0}).}
+
+\item{digits.Cfac}{Integer. Rounding precision for final C-factor output
 (default \code{2}).}
 
-\item{save.dir}{Optional path to a directory used for caching reprojected
-rasters (phenology and erosivity).}
+\item{save.dir}{Optional path to directory used for caching reprojected
+rasters (phenology and erosivity). If \code{NULL}, no caching is performed.}
 
-\item{verbose}{Logical. If \code{TRUE}, prints step-level progress messages
-(default \code{TRUE}).}
+\item{r.file.format}{Character. File extension of phenology rasters
+(default \code{".tif"}).}
+
+\item{verbose}{Logical. If \code{TRUE} (default), prints step-level
+progress messages.}
 
 \item{verbose.detailed}{Logical. If \code{TRUE}, prints detailed
 intermediate messages within each step (default \code{FALSE}).}
 
-\item{verbose.inner}{Logical. If \code{TRUE}, passes verbose output down to
+\item{verbose.inner}{Logical. If \code{TRUE}, passes verbose output to
 internal \code{CoveR} functions (default \code{FALSE}).}
 
-\item{extensive.results}{Logical. If \code{TRUE}, returns the full list of
-intermediate results (phenology, SLR, erosivity, C-factor by resolution)
-in addition to the summary vector; if \code{FALSE}, returns only the
-summary vector (default \code{TRUE}).}
+\item{erosivity.file.format}{Character. File extension of erosivity rasters
+(default \code{".tif"}).}
 }
 \value{
-If \code{extensive.results = FALSE}, a named vector combining parcel ID,
-crop identification, year, resolution, phenological stage dates, erosivity
-values, SLR values, and C-factor values (by resolution and annual).
-If \code{extensive.results = TRUE}, a list additionally containing the
-full intermediate outputs (\code{pheno.data.crop}, \code{stage.calendar},
-\code{SLR.calendar}, \code{SLR.resolution}, \code{REI.resolution},
-\code{Cfactor.resolution}, \code{Cfactor.annual}) alongside the erosivity
-values.
+A named vector combining parcel ID, crop identification, year, resolution,
+phenological stage dates, erosivity values, SLR values, and C-factor values
+(by resolution and annual). Vector names correspond to the parameter/output
+names. Attributes include:
+\itemize{
+  \item \code{call.time}: Elapsed computation time (in seconds).
+  \item \code{error.log}: Warnings or non-critical errors encountered.
+}
 }
 \description{
 Computes the RUSLE C-factor (Cover-Management Factor) for a single crop
@@ -196,12 +237,19 @@ resolution and annual scale.
 }
 \details{
 The function proceeds through four steps: (1) crop identification in
-\code{dictionary}; (2) retrieval of reference phenological stage dates,
+\code{df.dictionary}; (2) retrieval of reference phenological stage dates,
 optionally refined using observed phenology rasters (e.g., JKI PHASE data),
 with automatic year-shift handling for crops overwintering across the
 calendar boundary; (3) extraction and aggregation of erosivity values from
 raster time series matching the parcel and temporal resolution; (4) final
-C-factor computation via \code{\link[CoveR]{compute.Cfactor}}.
+C-factor computation via \code{\link[CoveR]{compute.crop.Cfactor}}.
+
+**Phenological adaptation:** When new phenology data is provided (via
+\code{r.new.pheno} or \code{path.to.new.pheno}), the function refines
+reference phenological stage dates with observed data. For overwintering
+crops with \code{period.focus = "preparation"}, the previous calendar year is
+automatically used to capture the full crop cycle.
+
 See the package vignette \code{vignette("Cfactor-workflow", package = "CoveR")}
 for a detailed description of each step.
 }
@@ -209,39 +257,40 @@ for a detailed description of each step.
 \dontrun{
 result <- compute.field.crop.Cfactor(
   year                  = 2022,
-  field.id                   = "DEBYLI8648000009",
+  field.id              = "DEBYLI8648000009",
   v.parcel              = v.parcel,
   target.crop           = c(115, "Winter wheat (soft wheat)"),
   resolution            = "month",
-  dictionary            = dictionary.test,
-  dictionary.columns    = c("Nutzung_code", "Nutzung_besch"),
+  df.dictionary            = df.dictionary.test,
+  col.dictionary    = c("Nutzung_code", "Nutzung_besch"),
   ref.pheno.data        = ref.pheno.data,
-  pheno.columns         = c("Group", "Category", "Crop"),
+  col.ref.pheno         = c("Group", "Category", "Crop"),
   ref.new.pheno.data    = ref.new.pheno.data,
-  new.pheno.columns     = c("Group", "Category", "Crop"),
+  col.new.pheno     = c("Group", "Category", "Crop"),
   path.to.new.pheno     = path.to.new.pheno,
-  new.pheno.labelling   = c("Code"),
+  col.new.pheno.code   = "Code",
+  new.pheno.stage.codes = c(start = 10, end = 24),
   all.stages            = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
   crop.stages           = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
   prep.stages           = c("F"),
   path.erosivity.data   = path.erosivity.data,
   ref.SLR.data          = ref.SLR.data,
-  SLR.columns           = c("Group", "Cultivation_type", "Previous_crop"),
+  col.SLR           = c("Group", "Cultivation_type", "Previous_crop"),
   SLR.values            = c("Cultivation_type" = "conventional",
                              "Previous_crop" = ""),
   save.dir              = "path/to/cache",
   verbose               = TRUE,
-  verbose.detailed      = TRUE,
-  extensive.results     = TRUE
+  verbose.detailed      = TRUE
 )
 }
 
 }
 \seealso{
-\code{\link[CoveR]{compute.Cfactor}},
+\code{\link[CoveR]{compute.crop.Cfactor}},
   \code{\link[CoveR]{crop.finder}},
   \code{\link[CoveR]{get.parcel.erosivity}},
-  \code{\link[CoveR]{get.or.cache.raster}}
+  \code{\link[CoveR]{get.or.cache.raster}},
+  \code{\link[CoveR]{get.parcel.pheno.date}}
 }
 \author{
 Thomas Chalaux-Clergue

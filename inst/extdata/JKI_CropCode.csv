@@ -1,10 +1,12 @@
-﻿Code,Group,Category,Crop
-201,Grassland,Perennial grassland,Perennial grassland
-202,Small grain,Fall cereals,Wheat
-203,Small grain,Fall cereals,Rye
-204,Small grain,Fall cereals,Barley
-205,Small grain,Fall cereals,Rape/Canola
-208,Small grain,Spring cereals,Oats
-215,Maize,Row crops,Maize
-252,Fodder beet,Row crops,Fodder beet
-253,Sugar beet,Row crops,Sugar beet
+﻿Category,Group,Crop,Code
+Grassland,Grassland,Perennial meadow,201
+Winter crop,Small grain,Wheat,202
+Winter crop,Small grain,Rye,203
+Winter crop,Small grain,Barley,204
+Winter crop,Small grain,Rapeseed,205
+Winter crop,Small grain,Canola,205
+Spring crop,Small grain,Oats,208
+Row crop,Grain maize,Grain maize,215
+Row crop,Silage maize,Silage maize,215
+Row crop,Fodder beet,Fodder beet,252
+Row crop,Sugar beet,Sugar beet,253

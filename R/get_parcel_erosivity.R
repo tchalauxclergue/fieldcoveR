@@ -62,14 +62,14 @@ get.parcel.erosivity <- function(
     r.erosivity,
     v.parcel,
     year,
-    resolution    = c("day", "week", "2-week", "month", "2-month", "3-month", "4-month", "6-month", "year"),
-    clip.method   = "mask",
-    clip.snap     = "in",
-    clip.touches  = TRUE,
-    raster.FUN    = mean,
-    raster.digits = 0,
-    skip.crs      = FALSE,
-    verbose       = TRUE
+    resolution       = c("day", "week", "2-week", "month", "2-month", "3-month", "4-month", "6-month", "year"),
+    clip.method      = "mask",
+    clip.snap        = "in",
+    clip.touches     = TRUE,
+    raster.FUN       = mean,
+    raster.digits    = 0,
+    skip.crs         = FALSE,
+    verbose          = TRUE
 ){
 
   # ----- Input validation -----
@@ -131,7 +131,7 @@ get.parcel.erosivity <- function(
   # ----- Extract all resolution-wise erosivity values -----
   val.ero <- c()
 
-  for (i in seq(1, period.length)) {
+  for (i in seq_len(period.length)) {
 
     # ---- CRS CHECK / REPROJECTION ----
     if (!skip.crs) {
@@ -146,15 +146,15 @@ get.parcel.erosivity <- function(
     }
 
     val.ero[i] <- CoveR::parcel.raster.value(
-      r.value      = r.erosivity[[i]],
-      v.parcel     = v.parcel,
-      clip.method  = clip.method,
-      clip.snap    = clip.snap,
-      clip.touches = clip.touches,
-      FUN          = raster.FUN,
-      round.digits = raster.digits,
-      skip.crs     = skip.crs,
-      verbose      = verbose
+      r.value          = r.erosivity[[i]],
+      v.parcel         = v.parcel,
+      clip.method      = clip.method,
+      clip.snap        = clip.snap,
+      clip.touches     = clip.touches,
+      FUN              = raster.FUN,
+      round.digits     = raster.digits,
+      skip.crs         = skip.crs,
+      verbose          = verbose
     )
 
   }

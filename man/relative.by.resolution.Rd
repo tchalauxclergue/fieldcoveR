@@ -12,7 +12,7 @@ relative.by.resolution(
   aggregate.FUN = sum,
   round.digits = 2,
   na.rp = FALSE,
-  return.vec = TRUE
+  return.simp = TRUE
 )
 }
 \arguments{

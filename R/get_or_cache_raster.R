@@ -82,7 +82,7 @@ get.or.cache.raster <- function(
     ref,
     epsg.code,
     save.dir           = NULL,
-    cache.subdir = "Reprojected",
+    cache.subdir       = "Reprojected",
     label              = "",
     verbose            = TRUE,
     verbose.detailed  = FALSE
@@ -112,7 +112,7 @@ get.or.cache.raster <- function(
       path.raster <- existing.reprojected.file
 
       if (verbose) {
-        message("Already reprojected '", basename(path.raster), "' was found at `save.dir` and will be used", if (nzchar(label)) paste0(" for '", label, "'"), ".")
+        message("Already reprojected '", basename(path.raster), "' was found at 'save.dir' and will be used", if (nzchar(label)) paste0(" for '", label, "'"), ".")
       }
     }
   }
@@ -139,10 +139,12 @@ get.or.cache.raster <- function(
         message("The CRS of the reference vector and the raster", if (nzchar(label)) paste0(" ('", label, "')"), " don't match. Reprojecting on the fly (not saved).")
       }
 
-      r <- SedConnectivity::r.reproject(
-        r             = r,
-        crs.to        = ref,
-        return.result = TRUE
+      r <- suppressMessages(
+        SedConnectivity::r.reproject(
+          r             = r,
+          crs.to        = ref,
+          return.result = TRUE
+        )
       )
 
     } else {
@@ -157,12 +159,14 @@ get.or.cache.raster <- function(
       file.name <- tools::file_path_sans_ext(basename(path.raster))
       file.name <- paste0(file.name, "_", epsg.code, file.format)
 
-      r <- SedConnectivity::r.reproject(
-        r             = r,
-        crs.to        = ref,
-        output.path   = output.path,
-        file.name     = file.name,
-        return.result = TRUE
+      r <- suppressMessages(
+        SedConnectivity::r.reproject(
+          r             = r,
+          crs.to        = ref,
+          output.path   = output.path,
+          file.name     = file.name,
+          return.result = TRUE
+        )
       )
     }
   }

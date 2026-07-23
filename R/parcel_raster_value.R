@@ -29,13 +29,13 @@
 parcel.raster.value <- function(
     r.value,
     v.parcel,
-    clip.method  = "mask",
-    clip.snap    = "in",
-    clip.touches = TRUE,
-    FUN          = mean,
-    round.digits = 0,
-    skip.crs     = FALSE,
-    verbose      = TRUE
+    clip.method      = "mask",
+    clip.snap        = "in",
+    clip.touches     = TRUE,
+    FUN              = mean,
+    round.digits     = 0,
+    skip.crs         = FALSE,
+    verbose          = TRUE
 ) {
 
   # ---- LOAD RASTER ----
@@ -67,16 +67,23 @@ parcel.raster.value <- function(
   }
 
   # ---- CLIP ----
-  r.parcel <- SedConnectivity::r.clipper.single(
-    r             = r.value,
-    clip.by       = v.parcel,
-    method        = clip.method,
-    snap          = clip.snap,
-    touches       = clip.touches,
-    return.result = TRUE,
-    skip.crs      = skip.crs,
-    verbose       = verbose
+  clip.result <- CoveR::clip.raster.with.fallback(
+    r              = r.value,
+    clip.by        = v.parcel,
+    method         = clip.method,
+    snap           = clip.snap,
+    touches        = clip.touches,
+    return.result  = TRUE,
+    skip.crs       = skip.crs,
+    verbose        = verbose
   )
+
+  r.parcel <- clip.result$raster
+
+  # Log which snap parameter was used (for reproducibility)
+  if (verbose && clip.result$snap.used != clip.snap) {
+    message("Note: snap parameter adjusted from '", clip.snap, "' to '", clip.result$snap.used, "'")
+  }
 
   # ---- SUMMARY VALUE ----
   parcel.value <- terra::global(r.parcel, fun = FUN, na.rm = TRUE)[[1]]

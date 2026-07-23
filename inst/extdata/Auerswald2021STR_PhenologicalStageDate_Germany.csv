@@ -1,22 +1,23 @@
-﻿Group,Category,Crop,F,SB,P10PrC,P50PrC,P75PrC,H,Row_width_m
-Small grain,Fall cereals,Wheat,01-Oct,09-Oct,15-Nov,20-Mar,08-Apr,04-Aug,0.125
-Small grain,Fall cereals,Spelt,01-Oct,09-Oct,15-Nov,20-Mar,08-Apr,04-Aug,0.125
-Small grain,Fall cereals,Rye,15-Sep,03-Oct,01-Nov,01-Dec,01-Mar,03-Aug,0.125
-Small grain,Fall cereals,Barley,10-Sep,27-Sep,15-Oct,15-Nov,08-Mar,15-Jul,0.125
-Small grain,Fall cereals,Triticale,23-Sep,07-Oct,01-Nov,01-Dec,01-Apr,31-Jul,0.125
-Small grain,Fall cereals,Canola,01-Aug,31-Aug,19-Sep,28-Oct,25-Mar,03-Aug,0.125
-Small grain,Spring cereals,Wheat,15-Oct,05-Apr,29-Apr,09-May,14-May,21-Aug,0.125
-Small grain,Spring cereals,Spelt,15-Oct,05-Apr,29-Apr,09-May,14-May,21-Aug,0.125
-Small grain,Spring cereals,Barley,15-Oct,31-Mar,22-Apr,02-May,07-May,05-Aug,0.125
-Small grain,Spring cereals,Oats,15-Oct,03-Apr,24-Apr,04-May,09-May,10-Aug,0.125
-Maize,Row crops,Maize,13-Oct,05-Apr,15-May,13-Jun,04-Jul,03-Oct,0.75
-Potato,Row crops,Potato,15-Oct,06-Apr,16-May,04-Jun,17-Jun,16-Sep,0.7
-Sugar beet,Row crops,Sugar beet,30-Oct,29-Mar,23-May,05-Jun,17-Jun,22-Oct,0.45
-Field pea,Row crops,Field pea,20-Oct,01-Apr,01-May,01-Jun,n.r.,01-Aug,0.375
-Sunflower,Specialty crops,Sunflower,15-Oct,15-Mar,30-May,13-Jun,28-Jul,01-Oct,0.125
-Fava bean,Specialty crops,Fava bean,15-Oct,15-Mar,30-May,13-Jun,28-Jul,01-Oct,0.45
-Fiber hemp,Specialty crops,Fiber hemp,15-Oct,15-Mar,08-May,06-Jun,20-Jun,30-Aug,0.135
-Grain hemp,Specialty crops,Grain hemp,15-Oct,05-May,15-May,30-May,10-Jun,15-Sep,0.125
-Sorghum,Specialty crops,Sorghum,15-Oct,01-May,01-Jun,25-Jun,09-Jul,05-Sep,0.125
-Buckwheat,Specialty crops,Buckwheat,15-Oct,05-May,20-May,15-Jun,30-Jun,15-Sep,0.125
-TEST,Spring cereals,Spelt,14-Feb,05-Apr,29-Apr,09-May,14-May,21-Aug,0.125
+﻿Category,Group,Crop,F,SB,P10PrC,P50PrC,P75PrC,H,Row_width_m,Remark
+Winter crop,Small grain,Wheat,01-Oct,09-Oct,15-Nov,20-Mar,08-Apr,04-Aug,0.125,
+Winter crop,Small grain,Spelt,01-Oct,09-Oct,15-Nov,20-Mar,08-Apr,04-Aug,0.125,
+Winter crop,Small grain,Rye,15-Sep,03-Oct,01-Nov,01-Dec,01-Mar,03-Aug,0.125,
+Winter crop,Small grain,Barley,10-Sep,27-Sep,15-Oct,15-Nov,08-Mar,15-Jul,0.125,
+Winter crop,Small grain,Triticale,23-Sep,07-Oct,01-Nov,01-Dec,01-Apr,31-Jul,0.125,
+Winter crop,Small grain,Rapeseed,01-Aug,31-Aug,19-Sep,28-Oct,25-Mar,03-Aug,0.125,
+Spring crop,Small grain,Wheat,15-Oct,05-Apr,29-Apr,09-May,14-May,21-Aug,0.125,
+Spring crop,Small grain,Spelt,15-Oct,05-Apr,29-Apr,09-May,14-May,21-Aug,0.125,
+Spring crop,Small grain,Barley,15-Oct,31-Mar,22-Apr,02-May,07-May,05-Aug,0.125,
+Spring crop,Small grain,Oats,15-Oct,03-Apr,24-Apr,04-May,09-May,10-Aug,0.125,
+Row crop,Grain maize,Grain maize,13-Oct,05-Apr,15-May,13-Jun,04-Jul,03-Oct,0.75,to verify
+Row crop,Silage maize,Silage maize,13-Oct,05-Apr,15-May,13-Jun,04-Jul,03-Oct,0.75,to verify
+Row crop,Potato,Potato,15-Oct,06-Apr,16-May,04-Jun,17-Jun,16-Sep,0.7,
+Row crop,Sugar beet,Sugar beet,30-Oct,29-Mar,23-May,05-Jun,17-Jun,22-Oct,0.45,to verify
+Row crop,Fodder beet,Fodder beet,30-Oct,29-Mar,23-May,05-Jun,17-Jun,22-Oct,0.45,to verify
+Row crop,Field pea,Field pea,20-Oct,01-Apr,01-May,01-Jun,n.r.,01-Aug,0.375,
+Speciality crop,Sunflower,Sunflower,15-Oct,15-Mar,30-May,13-Jun,28-Jul,01-Oct,0.125,
+Speciality crop,Fava bean,Fava bean,15-Oct,15-Mar,30-May,13-Jun,28-Jul,01-Oct,0.45,
+Speciality crop,Fiber hemp,Fiber hemp,15-Oct,15-Mar,08-May,06-Jun,20-Jun,30-Aug,0.135,
+Speciality crop,Grain hemp,Grain hemp,15-Oct,05-May,15-May,30-May,10-Jun,15-Sep,0.125,
+Speciality crop,Sorghum,Sorghum,15-Oct,01-May,01-Jun,25-Jun,09-Jul,05-Sep,0.125,
+Speciality crop,Buckwheat,Buckwheat,15-Oct,05-May,20-May,15-Jun,30-Jun,15-Sep,0.125,
