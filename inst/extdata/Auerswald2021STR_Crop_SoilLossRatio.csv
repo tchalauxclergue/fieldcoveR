@@ -1,4 +1,4 @@
-﻿Group,Cultivation_type,Previous_crop,F,SB,P10PrC,P50PrC,P75PrC,H,Remark
+﻿Cultivation_group,Cultivation_type,Previous_crop,F,SB,P10PrC,P50PrC,P75PrC,H,Remark
 Small grain,conventional,,32,46,38,3,1,2,
 Small grain,conventional,root crops,45,60,42,3,1,3,
 Silage maize,conventional,,32,94,45,15,8.5,44,
@@ -23,9 +23,10 @@ Grain hemp,conventional,,32,50,40,4,1,35,
 Sorghum,conventional,,32,85,42,5,4,3,
 Meadow,direct seeding,small grain,32,85,40,3,1,0.4,manual
 Sod crops,direct seeding,small grain,32,85,40,3,1,0.4,
-Cover crop,molboard plow,small grain,NA,42,38,2,1,NA,
-Cover crop,cultivator,small grain,NA,11,7,2,1,NA,
+Cover crop,molboard plow,small grain,,42,38,2,1,,
+Cover crop,cultivator,small grain,,11,7,2,1,,
 Any,any,Sod crops 1 year,25,40,40,45,50,60,
 Fall cereals,any,Sod crops 2 years,60,60,60,70,85,95,
 Spring cereals,any,Sod crops 2 years,70,75,75,80,85,95,
 Row crops,any,Sod crops 2 years,70,80,80,85,90,95,
+Trees,Trees,,,,,,,0.1,

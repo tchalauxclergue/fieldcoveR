@@ -1,3 +1,7 @@
+# In-memory cache of rasters resolved by get.or.cache.raster(), for the
+# lifetime of the current R session (internal, not exported).
+.coveR.raster.cache <- new.env(parent = emptyenv())
+
 #' Load a Raster, Reprojecting and Caching it if Needed
 #'
 #' Finds a raster file matching \code{patterns} under \code{path.to.raw} and
@@ -27,6 +31,12 @@
 #'   cache hits and reprojection.
 #' @param verbose.detailed Logical. If \code{TRUE}, passes verbose output to
 #'   \code{\link{find.my.file}} (default \code{FALSE}).
+#' @param use.memory.cache Logical. If \code{TRUE} (default), keeps an
+#'   in-memory cache (for the current R session) of rasters already loaded,
+#'   keyed by \code{patterns}/\code{path.to.raw}/\code{epsg.code}/
+#'   \code{save.dir}. Repeated calls for the same raster (e.g. the same crop's
+#'   phenology raster, requested for many fields) are then served from memory
+#'   instead of re-doing file lookup, loading and CRS reprojection each time.
 #'
 #' @return A \code{SpatRaster}, in the CRS of \code{ref}.
 #'
@@ -45,7 +55,8 @@ get.or.cache.raster <- function(
     cache.subdir       = "Reprojected",
     label              = "",
     verbose            = TRUE,
-    verbose.detailed  = FALSE
+    verbose.detailed  = FALSE,
+    use.memory.cache   = TRUE
 ) {
 
   path.raster <- NULL
@@ -54,6 +65,23 @@ get.or.cache.raster <- function(
   if (missing(epsg.code)) {
     info      <- terra::crs(ref, describe = TRUE)
     epsg.code <- paste0(info$authority, info$code)
+  }
+
+  # ----- In-memory cache: skip file lookup/loading/reprojection entirely
+  # ----- if this exact raster was already resolved earlier this session -----
+  if (use.memory.cache) {
+    cache.key <- paste(
+      paste(patterns, collapse = "|"), file.format, epsg.code,
+      path.to.raw, save.dir, cache.subdir,
+      sep = "::"
+    )
+
+    if (exists(cache.key, envir = .coveR.raster.cache, inherits = FALSE)) {
+      if (verbose.detailed) {
+        message("Using in-memory cached raster", if (nzchar(label)) paste0(" for '", label, "'"), ".")
+      }
+      return(get(cache.key, envir = .coveR.raster.cache, inherits = FALSE))
+    }
   }
 
   # ----- Look for an already reprojected file in save.dir -----
@@ -129,6 +157,10 @@ get.or.cache.raster <- function(
         )
       )
     }
+  }
+
+  if (use.memory.cache) {
+    assign(cache.key, r, envir = .coveR.raster.cache)
   }
 
   return(r)

@@ -17,6 +17,7 @@ compute.field.crop.Cfactor(
   col.dictionary,
   col.dictionary.is.cov = "is_cover_crop",
   col.dictionary.is.ovwint = "Overwintering",
+  target.info = NULL,
   ref.Cfactor,
   col.ref.Cfactor,
   col.ref.Cfactor.val = "Cfactor",
@@ -32,6 +33,7 @@ compute.field.crop.Cfactor(
   col.new.pheno.val,
   path.erosivity.data = NULL,
   r.erosivity.data = NULL,
+  erosivity.values = NULL,
   resolution.erosivity = NULL,
   erosivity.pattern = NULL,
   erosivity.sep = "_",
@@ -96,6 +98,12 @@ giving cover-crop status (default \code{"is_cover_crop"}).}
 \item{col.dictionary.is.ovwint}{Character. Column in \code{df.dictionary}
 giving overwintering status (default \code{"Overwintering"}).}
 
+\item{target.info}{Optional named vector: the crop's already-matched row
+in \code{df.dictionary} (as returned by \code{\link{crop.finder}}). If
+supplied, the \code{df.dictionary} lookup is skipped entirely - useful
+when the caller has already looked up the same crop (e.g. to prepare
+\code{SLR.values}) and wants to avoid matching it twice.}
+
 \item{ref.Cfactor}{data.frame of reference annual C-factor values,
 used as a fallback when the crop has no phenological data.}
 
@@ -144,6 +152,14 @@ Required unless \code{r.erosivity.data} is supplied.}
 
 \item{r.erosivity.data}{Optional named list of pre-loaded erosivity
 \code{SpatRaster} objects, named by the erosivity date patterns.}
+
+\item{erosivity.values}{Optional named numeric vector of already-extracted
+period-wise erosivity values for this parcel (as returned by
+\code{\link{get.parcel.erosivity}}). If supplied, erosivity raster
+loading/extraction (raster loading, clipping, summarising) is skipped
+entirely - useful when calling this function repeatedly for multiple
+crops on the same parcel, since erosivity only depends on the parcel,
+not the crop.}
 
 \item{resolution.erosivity}{Character or \code{NULL}. Temporal resolution
 of the erosivity data; defaults to \code{resolution} if \code{NULL}.}

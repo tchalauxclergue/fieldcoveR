@@ -422,6 +422,13 @@ compute.fields.Cfactor <- function(
     nm = erosivity.pattern)
   }
 
+  # Resolve the erosivity resolution/year once (mirrors the logic in
+  # compute.field.crop.Cfactor): needed below to extract erosivity per field.
+  if (is.null(resolution.erosivity)) {
+    resolution.erosivity <- resolution
+  }
+  erosivity.year.focus <- if (period.focus == "preparation") { as.integer(year.focus - 1L) } else { as.integer(year.focus) }
+
 
 
   # ===========================================================================
@@ -440,6 +447,8 @@ compute.fields.Cfactor <- function(
   total.fields <- length(all.fids.obs)
   start.time <- Sys.time()
   n.zero <- paste0("%0", nchar(total.fields), "d")
+  next.print.time <- start.time # throttle the progress bar (see below)
+  print.interval <- 0.2 # seconds
 
   # crop index
   j <- 1
@@ -457,6 +466,28 @@ compute.fields.Cfactor <- function(
       verbose     = FALSE
     )
 
+    # Erosivity depends only on the field geometry, not the crop: extract it
+    # once per field and reuse it for every crop grown on this field, instead
+    # of re-extracting (clip/mask/summarise) it once per crop.
+    field.erosivity.error <- NULL
+    field.erosivity.values <- tryCatch(
+      expr = {
+        CoveR::get.parcel.erosivity(
+          r.erosivity   = r.erosivity.data,
+          v.parcel      = v.parcel,
+          year          = erosivity.year.focus,
+          resolution    = resolution.erosivity,
+          raster.digits = digits.erosivity,
+          skip.crs      = TRUE,
+          verbose       = FALSE
+        )
+      },
+      error = function(e) {
+        field.erosivity.error <<- conditionMessage(e)
+        NULL
+      }
+    )
+
     # Extract field crop(s) information
     idx <- which(all.crop.info[[col.df.crops.id]] == fid)
     f.crop.info <- all.crop.info[idx, ] # retain only this crop information
@@ -469,31 +500,42 @@ compute.fields.Cfactor <- function(
       names(target.surf) <- col.df.crops.surf
 
       # ~~~ message bar ~~~
-      elapsed <- as.numeric(difftime(Sys.time(), start.time, units = "secs"))
-      rate <- i / elapsed
-      remaining <- (n.crops - i) / rate
-      pct <- round(100 * i / total.fields)
-      filled <- round(bar.width * i / total.fields)
-      bar <- paste0(strrep("=", filled), strrep(" ", bar.width - filled))
-      # ~~~
-      crop.info.msg <- sprintf(
-        "[Field: '%s' | %d (focused to '%s' in %d by '%s') | Crop: '%s']",
-        fid,
-        year.focus,
-        period.focus,
-        year,
-        resolution,
-        paste(target.crop, collapse = " - ")
-      )
-      # ~~~
-      cat(
-        "\r  Processing fields [", bar, "] ", sprintf(n.zero, i), "/", total.fields, " (", pct, "%) | ",
-        sprintf("%02d:%02d:%02d", floor(elapsed / 3600), floor((elapsed %% 3600) / 60), round(elapsed %% 60)), " | EAT: ",
-        sprintf("%02d:%02d:%02d", floor(remaining / 3600), floor((remaining %% 3600) / 60), round(remaining %% 60)),
-        "\t", crop.info.msg, "\033[K",
-        sep = ""
-      )
-      flush.console()
+      # Throttled: printing (and flush.console()) on every single crop is a
+      # real cost at thousands of iterations, so update at most every
+      # 'print.interval' seconds (always print the very last one).
+      now <- Sys.time()
+      is.last.crop <- (i == total.fields) && (k == nrow(f.crop.info))
+
+      if (now >= next.print.time || is.last.crop) {
+
+        next.print.time <- now + print.interval
+
+        elapsed <- as.numeric(difftime(now, start.time, units = "secs"))
+        rate <- i / elapsed
+        remaining <- (n.crops - i) / rate
+        pct <- round(100 * i / total.fields)
+        filled <- round(bar.width * i / total.fields)
+        bar <- paste0(strrep("=", filled), strrep(" ", bar.width - filled))
+        # ~~~
+        crop.info.msg <- sprintf(
+          "[Field: '%s' | %d (focused to '%s' in %d by '%s') | Crop: '%s']",
+          fid,
+          year.focus,
+          period.focus,
+          year,
+          resolution,
+          paste(target.crop, collapse = " - ")
+        )
+        # ~~~
+        cat(
+          "\r  Processing fields [", bar, "] ", sprintf(n.zero, i), "/", total.fields, " (", pct, "%) | ",
+          sprintf("%02d:%02d:%02d", floor(elapsed / 3600), floor((elapsed %% 3600) / 60), round(elapsed %% 60)), " | EAT: ",
+          sprintf("%02d:%02d:%02d", floor(remaining / 3600), floor((remaining %% 3600) / 60), round(remaining %% 60)),
+          "\t", crop.info.msg, "\033[K",
+          sep = ""
+        )
+        flush.console()
+      }
       # ~~~ message bar ~~~
 
 
@@ -507,6 +549,11 @@ compute.fields.Cfactor <- function(
       # aborting the whole batch.
       target.Cfac <- tryCatch(
         expr = {
+
+          if (!is.null(field.erosivity.error)) {
+            stop("Failed to extract erosivity for field '", fid, "'. Error: ", field.erosivity.error)
+          }
+
           crop.info <- unlist(CoveR::crop.finder(
             data    = df.dictionary,
             columns = col.dictionary,
@@ -522,11 +569,12 @@ compute.fields.Cfactor <- function(
             target.crop              = target.crop,
             period.focus             = period.focus,
             resolution               = resolution,
-            # dictionary
+            # dictionary (already matched above: skips the internal lookup)
             df.dictionary            = df.dictionary,
             col.dictionary           = col.dictionary,
             col.dictionary.is.ovwint = col.dictionary.is.ovwint,
             col.dictionary.is.cov    = col.dictionary.is.cov,
+            target.info              = crop.info,
             # Reference C-factor
             ref.Cfactor              = ref.Cfactor,
             col.ref.Cfactor          = col.ref.Cfactor,
@@ -545,8 +593,9 @@ compute.fields.Cfactor <- function(
             ref.SLR.data             = ref.SLR.data,
             col.SLR                  = col.SLR,
             SLR.values               = SLR.values,
-            # erosivity
+            # erosivity (already extracted once per field, above)
             r.erosivity.data         = r.erosivity.data,
+            erosivity.values         = field.erosivity.values,
             # phenoligical stages
             all.stages               = all.stages,
             crop.stages              = crop.stages,

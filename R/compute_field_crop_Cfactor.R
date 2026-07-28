@@ -37,6 +37,11 @@
 #'   giving cover-crop status (default \code{"is_cover_crop"}).
 #' @param col.dictionary.is.ovwint Character. Column in \code{df.dictionary}
 #'   giving overwintering status (default \code{"Overwintering"}).
+#' @param target.info Optional named vector: the crop's already-matched row
+#'   in \code{df.dictionary} (as returned by \code{\link{crop.finder}}). If
+#'   supplied, the \code{df.dictionary} lookup is skipped entirely - useful
+#'   when the caller has already looked up the same crop (e.g. to prepare
+#'   \code{SLR.values}) and wants to avoid matching it twice.
 #' @param ref.Cfactor data.frame of reference annual C-factor values,
 #'   used as a fallback when the crop has no phenological data.
 #' @param col.ref.Cfactor Character. Column name in \code{df.dictionary}
@@ -71,6 +76,13 @@
 #'   Required unless \code{r.erosivity.data} is supplied.
 #' @param r.erosivity.data Optional named list of pre-loaded erosivity
 #'   \code{SpatRaster} objects, named by the erosivity date patterns.
+#' @param erosivity.values Optional named numeric vector of already-extracted
+#'   period-wise erosivity values for this parcel (as returned by
+#'   \code{\link{get.parcel.erosivity}}). If supplied, erosivity raster
+#'   loading/extraction (raster loading, clipping, summarising) is skipped
+#'   entirely - useful when calling this function repeatedly for multiple
+#'   crops on the same parcel, since erosivity only depends on the parcel,
+#'   not the crop.
 #' @param resolution.erosivity Character or \code{NULL}. Temporal resolution
 #'   of the erosivity data; defaults to \code{resolution} if \code{NULL}.
 #' @param erosivity.pattern Character vector of date patterns used to find
@@ -174,6 +186,7 @@ compute.field.crop.Cfactor <- function(
     col.dictionary,
     col.dictionary.is.cov    = "is_cover_crop",
     col.dictionary.is.ovwint = "Overwintering",
+    target.info              = NULL,
     # Reference C-factor
     ref.Cfactor,
     col.ref.Cfactor,
@@ -193,6 +206,7 @@ compute.field.crop.Cfactor <- function(
     # Erosivity
     path.erosivity.data      = NULL,
     r.erosivity.data         = NULL,
+    erosivity.values         = NULL,
     resolution.erosivity     = NULL,
     erosivity.pattern        = NULL,
     erosivity.sep            = "_",
@@ -241,23 +255,32 @@ compute.field.crop.Cfactor <- function(
   # SECTION 2: STEP 1 - REFERENCE CROP INFORMATION
   # ═══════════════════════════════════════════════════════════════════════════
 
-  if (verbose) {
-    message("\n[STEP 1] Looking for crop in df.dictionary")
-  }
+  if (!is.null(target.info)) {
 
-  target.info <- tryCatch(
-    expr = {
-      unlist(CoveR::crop.finder(
-        data    = df.dictionary,
-        columns = col.dictionary,
-        values  = target.crop
-      ))
-    },
-    error = function(e) {
-      stop("Crop '", paste(target.crop, collapse = " - "), "' not found in df.dictionary. ",
-           "Error: ", conditionMessage(e))
+    if (verbose) {
+      message("\n[STEP 1] Using pre-matched crop information (df.dictionary lookup skipped)")
     }
-  )
+
+  } else {
+
+    if (verbose) {
+      message("\n[STEP 1] Looking for crop in df.dictionary")
+    }
+
+    target.info <- tryCatch(
+      expr = {
+        unlist(CoveR::crop.finder(
+          data    = df.dictionary,
+          columns = col.dictionary,
+          values  = target.crop
+        ))
+      },
+      error = function(e) {
+        stop("Crop '", paste(target.crop, collapse = " - "), "' not found in df.dictionary. ",
+             "Error: ", conditionMessage(e))
+      }
+    )
+  }
 
   # Extract cover crop and overwintering status
   is.cover.crop <- as.logical(target.info[[col.dictionary.is.cov]])
@@ -510,121 +533,132 @@ compute.field.crop.Cfactor <- function(
     if (verbose.detailed) { message("   ...'harvest' focus: using '", year.focus, "' for erosivity") }
   }
 
-  # Determine erosivity temporal resolution
-  if (is.null(resolution.erosivity)) {
-    resolution.erosivity <- resolution
-    if (verbose.detailed) { message("   <!> No 'resolution.erosivity' provided. Using 'resolution' = '", resolution, "'") }
-  }
+  if (!is.null(erosivity.values)) {
 
-  # Generate erosivity date patterns
-  if (is.null(erosivity.pattern)) {
-
+    # Erosivity already extracted by the caller (e.g. once per field, reused
+    # across crops) - skip raster loading/extraction entirely.
     if (verbose.detailed) {
-      message("   ...generating date patterns for erosivity resolution '",
-              resolution.erosivity, "'...")
-    }
-
-    erosivity.pattern <- tryCatch(
-      expr = {
-        unlist(generate.date.patterns(
-          year       = year.focus,
-          resolution = resolution.erosivity,
-          verbose    = verbose.detailed
-        ))
-      },
-      error = function(e) {
-        stop("Failed to generate erosivity date patterns. Error: ", conditionMessage(e))
-      }
-    )
-
-    if (verbose.detailed) {
-      message("   ...generated ", length(unlist(erosivity.pattern)),
-              " date patterns")
-    }
-  }
-
-  # Load or validate erosivity rasters
-  if (is.null(r.erosivity.data)) {
-
-    if (verbose.detailed) {
-      message("   ...loading erosivity rasters from path: ", path.erosivity.data)
-    }
-
-    # Pre-allocate named list for erosivity rasters
-
-    r.erosivity.data <- setNames(
-      object = vector("list", length(erosivity.pattern)),
-      nm     = erosivity.pattern
-    )
-
-    # Load each erosivity raster
-    for (ep in erosivity.pattern) {
-
-      r.erosivity.data[[ep]] <- tryCatch(
-        expr = {suppressMessages(
-          CoveR::get.or.cache.raster(
-            patterns         = ep,
-            path.to.raw      = path.erosivity.data,
-            file.format      = r.file.format,
-            ref              = v.parcel,
-            epsg.code        = ref.epsg.code,
-            save.dir         = save.dir,
-            cache.subdir     = "CoveR/Erosivity",
-            label            = ep,
-            verbose          = verbose,
-            verbose.detailed = verbose.inner
-          )
-        )},
-        error = function(e) {
-          warning("Could not retrieve erosivity raster for pattern '", ep, "'. Error: ", conditionMessage(e), call. = FALSE)
-          return(NULL)
-        }
-      )
-    }
-
-    if (verbose.detailed) {
-      message("   ...erosivity rasters loaded")
+      message("   ...using pre-computed erosivity values (n = ", length(erosivity.values), ")")
     }
 
   } else {
 
-    # Validate provided erosivity data
-    if (length(r.erosivity.data) != length(erosivity.pattern)) {
-      stop("Length mismatch: 'r.erosivity.data' has ", length(r.erosivity.data),
-           " elements but expected ", length(erosivity.pattern),
-           " for resolution '", resolution.erosivity, "'")
+    # Determine erosivity temporal resolution
+    if (is.null(resolution.erosivity)) {
+      resolution.erosivity <- resolution
+      if (verbose.detailed) { message("   <!> No 'resolution.erosivity' provided. Using 'resolution' = '", resolution, "'") }
     }
 
-    missing.names <- setdiff(erosivity.pattern, names(r.erosivity.data))
+    # Generate erosivity date patterns
+    if (is.null(erosivity.pattern)) {
 
-    if (length(missing.names) > 0) {
-      stop("'r.erosivity.data' is missing expected names: ", paste(missing.names, collapse = ", "))
-    }
+      if (verbose.detailed) {
+        message("   ...generating date patterns for erosivity resolution '",
+                resolution.erosivity, "'...")
+      }
 
-    if (verbose.detailed) { message("   ...provided erosivity data validated") }
-  }
-
-  # Extract erosivity values from rasters
-  erosivity.values <- tryCatch(
-    expr = {
-      CoveR::get.parcel.erosivity(
-        r.erosivity      = r.erosivity.data,
-        v.parcel         = v.parcel,
-        year             = year.focus,
-        resolution       = resolution.erosivity,
-        raster.digits    = digits.erosivity,
-        skip.crs         = TRUE,
-        verbose          = verbose.inner,
-        ...
+      erosivity.pattern <- tryCatch(
+        expr = {
+          unlist(generate.date.patterns(
+            year       = year.focus,
+            resolution = resolution.erosivity,
+            verbose    = verbose.detailed
+          ))
+        },
+        error = function(e) {
+          stop("Failed to generate erosivity date patterns. Error: ", conditionMessage(e))
+        }
       )
-    },
-    error = function(e) {
-      stop("Failed to extract erosivity values. Error: ", conditionMessage(e))
-    }
-  )
 
-  if (verbose.detailed) {
-    message("   ...erosivity values extracted (n = ", length(erosivity.values), ")")
+      if (verbose.detailed) {
+        message("   ...generated ", length(unlist(erosivity.pattern)),
+                " date patterns")
+      }
+    }
+
+    # Load or validate erosivity rasters
+    if (is.null(r.erosivity.data)) {
+
+      if (verbose.detailed) {
+        message("   ...loading erosivity rasters from path: ", path.erosivity.data)
+      }
+
+      # Pre-allocate named list for erosivity rasters
+
+      r.erosivity.data <- setNames(
+        object = vector("list", length(erosivity.pattern)),
+        nm     = erosivity.pattern
+      )
+
+      # Load each erosivity raster
+      for (ep in erosivity.pattern) {
+
+        r.erosivity.data[[ep]] <- tryCatch(
+          expr = {suppressMessages(
+            CoveR::get.or.cache.raster(
+              patterns         = ep,
+              path.to.raw      = path.erosivity.data,
+              file.format      = r.file.format,
+              ref              = v.parcel,
+              epsg.code        = ref.epsg.code,
+              save.dir         = save.dir,
+              cache.subdir     = "CoveR/Erosivity",
+              label            = ep,
+              verbose          = verbose,
+              verbose.detailed = verbose.inner
+            )
+          )},
+          error = function(e) {
+            warning("Could not retrieve erosivity raster for pattern '", ep, "'. Error: ", conditionMessage(e), call. = FALSE)
+            return(NULL)
+          }
+        )
+      }
+
+      if (verbose.detailed) {
+        message("   ...erosivity rasters loaded")
+      }
+
+    } else {
+
+      # Validate provided erosivity data
+      if (length(r.erosivity.data) != length(erosivity.pattern)) {
+        stop("Length mismatch: 'r.erosivity.data' has ", length(r.erosivity.data),
+             " elements but expected ", length(erosivity.pattern),
+             " for resolution '", resolution.erosivity, "'")
+      }
+
+      missing.names <- setdiff(erosivity.pattern, names(r.erosivity.data))
+
+      if (length(missing.names) > 0) {
+        stop("'r.erosivity.data' is missing expected names: ", paste(missing.names, collapse = ", "))
+      }
+
+      if (verbose.detailed) { message("   ...provided erosivity data validated") }
+    }
+
+    # Extract erosivity values from rasters
+    erosivity.values <- tryCatch(
+      expr = {
+        CoveR::get.parcel.erosivity(
+          r.erosivity      = r.erosivity.data,
+          v.parcel         = v.parcel,
+          year             = year.focus,
+          resolution       = resolution.erosivity,
+          raster.digits    = digits.erosivity,
+          skip.crs         = TRUE,
+          verbose          = verbose.inner,
+          ...
+        )
+      },
+      error = function(e) {
+        stop("Failed to extract erosivity values. Error: ", conditionMessage(e))
+      }
+    )
+
+    if (verbose.detailed) {
+      message("   ...erosivity values extracted (n = ", length(erosivity.values), ")")
+    }
   }
 
 

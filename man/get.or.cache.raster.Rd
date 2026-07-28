@@ -14,7 +14,8 @@ get.or.cache.raster(
   cache.subdir = "Reprojected",
   label = "",
   verbose = TRUE,
-  verbose.detailed = FALSE
+  verbose.detailed = FALSE,
+  use.memory.cache = TRUE
 )
 }
 \arguments{
@@ -47,6 +48,13 @@ cache hits and reprojection.}
 
 \item{verbose.detailed}{Logical. If \code{TRUE}, passes verbose output to
 \code{\link{find.my.file}} (default \code{FALSE}).}
+
+\item{use.memory.cache}{Logical. If \code{TRUE} (default), keeps an
+in-memory cache (for the current R session) of rasters already loaded,
+keyed by \code{patterns}/\code{path.to.raw}/\code{epsg.code}/
+\code{save.dir}. Repeated calls for the same raster (e.g. the same crop's
+phenology raster, requested for many fields) are then served from memory
+instead of re-doing file lookup, loading and CRS reprojection each time.}
 }
 \value{
 A \code{SpatRaster}, in the CRS of \code{ref}.
