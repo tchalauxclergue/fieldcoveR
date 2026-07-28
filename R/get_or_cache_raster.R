@@ -1,76 +1,36 @@
-#' Find, Load, and Cache a Reprojected Raster Matching a Reference CRS
+#' Load a Raster, Reprojecting and Caching it if Needed
 #'
-#' @description
-#' Locates a raster file matching given patterns, either from a cache of
-#' previously reprojected rasters (\code{save.dir}) or from a raw data
-#' directory (\code{path.to.raw}), loads it, and reprojects it to match the
-#' CRS of a reference object if needed. When reprojection occurs and
-#' \code{save.dir} is provided, the reprojected raster is cached to disk for
-#' reuse in subsequent calls, avoiding redundant reprojection.
+#' Finds a raster file matching \code{patterns} under \code{path.to.raw} and
+#' loads it, reusing a previously-reprojected copy from
+#' \code{save.dir/cache.subdir} if one exists. If the raster's CRS does not
+#' match \code{ref}, it is reprojected on the fly (and cached to
+#' \code{save.dir/cache.subdir} for future calls, if \code{save.dir} is
+#' supplied).
 #'
-#' @details
-#' The function proceeds as follows:
-#' \enumerate{
-#'   \item Determines the EPSG code of \code{ref}.
-#'   \item If \code{save.dir} is provided, searches
-#'     \code{file.path(save.dir, cache.subdir)} for a raster file already
-#'     matching \code{patterns} and the EPSG code (i.e. a previously cached,
-#'     correctly reprojected raster).
-#'   \item If no cached file is found, searches \code{path.to.raw} for a raw
-#'     raster file matching \code{patterns}.
-#'   \item Loads the located raster and compares its CRS to \code{ref}.
-#'   \item If the CRS differs, reprojects the raster via
-#'     \code{\link[SedConnectivity]{r.reproject}}. If \code{save.dir} is
-#'     \code{NULL}, the reprojection is performed on the fly and not saved.
-#'     Otherwise, the reprojected raster is written to
-#'     \code{file.path(save.dir, cache.subdir)} with the EPSG code appended
-#'     to its file name, and reused on subsequent calls.
-#' }
+#' @param patterns Character vector of patterns identifying the raw raster
+#'   file, passed to \code{\link{find.my.file}}.
+#' @param path.to.raw Character. Directory containing the raw raster files.
+#' @param file.format Character. Raster file extension (e.g. \code{".tif"}).
+#' @param ref A spatial object (e.g. \code{SpatVector}) whose CRS the raster
+#'   must match.
+#' @param epsg.code Character. EPSG code (e.g. \code{"EPSG:25832"}) used to
+#'   name/find the cached reprojected file. If missing, derived from
+#'   \code{ref}'s CRS.
+#' @param save.dir Character or \code{NULL}. Directory under which
+#'   reprojected rasters are cached (and looked up first). If \code{NULL},
+#'   no caching is used and reprojection (if needed) happens on the fly only.
+#' @param cache.subdir Character. Sub-directory of \code{save.dir} used for
+#'   this raster's cache (default \code{"Reprojected"}).
+#' @param label Character. Optional label used only in progress messages
+#'   (default \code{""}).
+#' @param verbose Logical. If \code{TRUE} (default), prints messages about
+#'   cache hits and reprojection.
+#' @param verbose.detailed Logical. If \code{TRUE}, passes verbose output to
+#'   \code{\link{find.my.file}} (default \code{FALSE}).
 #'
-#' @param patterns Character vector. Pattern(s) used to identify the target
-#'   file, passed to \code{\link[CoveR]{find.my.file}}.
-#' @param path.to.raw Character. Path to the directory containing the raw
-#'   (non-reprojected) raster files.
-#' @param file.format Character. File extension of the raster (e.g.
-#'   \code{".tif"}), passed to \code{\link[CoveR]{find.my.file}}.
-#' @param ref A \code{SpatVector} or \code{SpatRaster} used as the CRS
-#'   reference for reprojection.
-#' @param save.dir Character or \code{NULL}. Root directory used to look for
-#'   and store cached reprojected rasters. If \code{NULL}, no caching is
-#'   performed and reprojection (if needed) is done on the fly. Default is
-#'   \code{NULL}.
-#' @param cache.subdir Character. Subdirectory (relative to \code{save.dir})
-#'   used to store and retrieve reprojected rasters. Default is
-#'   \code{"Reprojected"}.
-#' @param label Character. Optional label used in progress/status messages to
-#'   identify the raster (e.g. the associated crop or variable name). Default
-#'   is \code{""} (no label).
-#' @param verbose Logical. If \code{TRUE}, prints high-level progress messages
-#'   (file found, reprojection performed, etc.). Default is \code{TRUE}.
-#' @param verbose.detailed Logical. If \code{TRUE}, prints detailed messages
-#'   from \code{\link[CoveR]{find.my.file}} during file search. Default is
-#'   \code{FALSE}.
+#' @return A \code{SpatRaster}, in the CRS of \code{ref}.
 #'
-#' @return A \code{SpatRaster}, loaded from either the cached reprojected
-#'   file or the raw file, and reprojected to match the CRS of \code{ref} if
-#'   necessary.
-#'
-#' @seealso \code{\link[CoveR]{find.my.file}},
-#'   \code{\link[SedConnectivity]{r.reproject}}
-#'
-#' @examples
-#' \dontrun{
-#' r <- get.or.cache.raster(
-#'   patterns     = c("erosivity", "2022"),
-#'   path.to.raw  = "path/to/raw/rasters",
-#'   file.format  = ".tif",
-#'   ref          = v.parcel,
-#'   save.dir     = "path/to/cache",
-#'   cache.subdir = "CoveR/Erosivity",
-#'   label        = "erosivity",
-#'   verbose      = TRUE
-#' )
-#' }
+#' @seealso \code{\link{find.my.file}}
 #'
 #' @author Thomas Chalaux-Clergue
 #'

@@ -32,6 +32,9 @@
 #' @param crop.stages Character vector giving the ordered crop-cycle stages
 #'   (excluding preparation stages), starting with \code{stage.start} and
 #'   ending with \code{stage.end}.
+#' @param cover.stages Character vector giving the ordered cover-crop stages,
+#'   used in place of \code{crop.stages}/\code{all.stages} when
+#'   \code{is.cover.crop = TRUE}.
 #' @param prep.stages Character vector of preparation stage(s) occurring
 #'   before \code{stage.start} (e.g. \code{"F"}).
 #' @param skip.format Character. Placeholder value in \code{ref.pheno.data}
@@ -41,6 +44,10 @@
 #'   assigned to \code{stage.end} (e.g. harvest = 1 day). Default \code{1L}.
 #' @param digits.rel.dur Integer. Number of decimal digits used when rounding
 #'   relative stage durations. Default \code{4}.
+#' @param is.cover.crop Logical. If \code{TRUE}, treats the crop as a cover
+#'   crop: \code{cover.stages} is used in place of \code{crop.stages}, and the
+#'   largest-remainder sanity check on cultivation duration is skipped.
+#'   Default \code{FALSE}.
 #'
 #' @details
 #' The function proceeds in the following stages:
@@ -127,7 +134,8 @@ adapt.pheno.dates <- function(
     prep.stages          = c("F"),
     skip.format          = "n.r.",
     final.stage.duration = 1L,
-    digits.rel.dur       = 4
+    digits.rel.dur       = 4,
+    is.cover.crop        = FALSE
 ) {
 
   # ----------- INPUT VALIDATION  -----------
@@ -221,8 +229,6 @@ adapt.pheno.dates <- function(
 
   # Observed cultivation duration
   cultivation.duration.obs <- as.integer(observed.cultiv.dates[2] - observed.cultiv.dates[1]) + final.stage.duration
-  # cultivation.duration.obs <- as.integer(observed.cultiv.dates[2] - observed.cultiv.dates[1] + overwintering)
-
 
   if (cultivation.duration.obs <= 0) {
     stop("Observed cultivation duration is non-positive (", cultivation.duration.obs, " days) - check `new.stage.start.date`/`new.stage.end.date`/`year` inputs.")
@@ -252,14 +258,20 @@ adapt.pheno.dates <- function(
 
   stages.duration.obs <- floor.durations
   stages.duration.obs[last.stage] <- final.stage.duration
+  # protect to empty
+  stages.duration.obs <- stages.duration.obs[all.stages]
 
   # Sanity check - should now always pass
-  if (sum(stages.duration.obs[crop.stages]) != cultivation.duration.obs) {
+  if (!is.cover.crop && sum(stages.duration.obs[crop.stages]) != cultivation.duration.obs) {
     stop("Unexpected mismatch after largest-remainder redistribution (", sum(stages.duration.obs[crop.stages]), " != ", cultivation.duration.obs, ")")
   }
 
 
   # ----------- Step 7: Convert duration to DOY -----------
+
+  if (is.cover.crop) {
+    all.stages <- union(prep.stages, crop.stages)
+  }
 
   # use the date from new.stage.start.date and fit with new.stage.end.date
   stage.dates.obs <- CoveR::duration.to.DOY(
@@ -280,20 +292,6 @@ adapt.pheno.dates <- function(
   stage.dates.obs[skipped.stages] <- NA
 
   # ----------- Step 8: Return adapted phenological stages dates complete informations -----------
-
-  # crop.row.obs <- c(
-  #   as.list(pheno.values),
-  #   Year = year,
-  #   as.list(format(observed.cultiv.dates, "%Y-%m-%d")),
-  #   Cultivation.duration.obs_days = cultivation.duration.obs,
-  #   Overwintering = overwintering,
-  #   as.list(relative.stages.duration),
-  #   as.list(stages.duration.obs),
-  #   as.list(format(stage.dates.obs, "%Y-%m-%d")),
-  #   stringsAsFactors = FALSE,
-  #   check.names = FALSE
-  # )
-
 
   crop.row.obs <- c(
     as.list(pheno.values),

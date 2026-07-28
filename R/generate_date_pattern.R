@@ -1,3 +1,30 @@
+#' Generate Date-Pattern Labels for a Year at a Given Temporal Resolution
+#'
+#' @description
+#' Builds the set of date-pattern strings (e.g. \code{"2018_01"} for January)
+#' spanning a full calendar \code{year} at the requested \code{resolution}.
+#' Used to generate the file-name patterns and column-name suffixes searched
+#' for/produced across the package (erosivity rasters, phenology rasters,
+#' C-factor output columns).
+#'
+#' @param year Numeric. Calendar year to generate patterns for.
+#' @param resolution Character. Temporal resolution, one of \code{"day"},
+#'   \code{"week"}, \code{"2-week"}, \code{"month"}, \code{"2-month"},
+#'   \code{"3-month"}, \code{"4-month"}, \code{"6-month"}, or \code{"year"}.
+#'   Matched via \code{match.arg()}.
+#' @param sep Character. Separator between the year and the period label
+#'   (default \code{"_"}).
+#' @param verbose Logical. Currently unused (reserved for future progress
+#'   messages, default \code{TRUE}).
+#'
+#' @return
+#'   Character vector of date-pattern labels, e.g. \code{"2018_01", "2018_02", ...}
+#'   for \code{resolution = "month"}, or the numeric \code{year} unchanged for
+#'   \code{resolution = "year"}.
+#'
+#' @author Thomas Chalaux-Clergue
+#'
+#' @export
 generate.date.patterns <- function(
     year,
     resolution = c("day", "week", "2-week", "month", "2-month", "3-month", "4-month", "6-month", "year"),

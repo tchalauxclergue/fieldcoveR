@@ -1,44 +1,35 @@
-#' Aggregate a Daily Vector resolution Time resolution
+#' Aggregate a Daily Series to a Coarser Temporal Resolution
 #'
-#' Aggregates a numeric vector indexed resolution day-of-year (DOY) into coarser
-#' time periods (e.g. week, month, year), applying a user-defined summary
-#' function to each period.
+#' Groups a full-year daily vector \code{x} into periods of the requested
+#' \code{resolution} (e.g. weeks, months) and aggregates each period with
+#' \code{FUN}.
 #'
-#' @param x A numeric vector of daily values, of length equal to the number
-#'   of days in \code{year}(365 or 366), ordered resolution DOY (day 1 = Jan 1st).
-#' @param year A single numeric value giving the year, used to determine the
-#'   number of days and x month boundaries (accounts for leap years).
-#' @param resolution Character. The aggregation period: one of \code{"day"},
-#'   \code{"week"}, \code{"2-week"}, \code{"month"}, \code{"2-month"}, \code{"4-month"}, \code{"6-month"},
-#'   \code{"year"}. \code{"week"}/\code{"2-week"} use fixed 7/14-day blocks (the last block
-#'   of the year may be shorter). Month-based resolutions use actual
-#'   x months.
-#' @param FUN The summary function applied within each period (default
-#'   \code{mean}). Must accept an \code{na.rm}argument.
-#' @param round.digits Integer. Number of decimal digits to round aggregated
-#'   values to. Default \code{2}.
-#' @param na.rp Logical. If \code{TRUE}(default), \code{NA} values in \code{x} are
-#'   replaced resolution \code{0}before aggregation (so they contribute to, rather than
-#'   being excluded from, the summary). If \code{FALSE}, \code{NA}s are left as-is.
-#' @param return.vec Logical. If \code{TRUE} (default), returns a named vector
-#'   according to the selected resolution. If \code{FALSE}, returns a data frame
-#'   with one row per period and columns as: period, start.DOY, end. DOY, and
-#'   value.
+#' @param x Numeric vector of daily values, one entry per day of \code{year}
+#'   (length must equal the number of days in \code{year}).
+#' @param year Single numeric. Year that \code{x} spans (determines the
+#'   expected length and leap-year handling).
+#' @param resolution Character. Target temporal resolution, one of
+#'   \code{"day"}, \code{"week"}, \code{"2-week"}, \code{"month"},
+#'   \code{"2-month"}, \code{"4-month"}, \code{"6-month"}, or \code{"year"}.
+#'   Matched via \code{match.arg()}.
+#' @param FUN Function used to aggregate values within each period (default
+#'   \code{mean}).
+#' @param round.digits Integer. Decimal places to round aggregated values to
+#'   (default \code{2}).
+#' @param na.rp Logical. If \code{TRUE} (default), \code{NA} values in
+#'   \code{x} are replaced with \code{0} before aggregating.
+#' @param return.vec Logical. If \code{TRUE} (default), returns a named
+#'   numeric vector; if \code{FALSE}, returns a data.frame with period
+#'   boundaries.
 #'
-#' @return A named numeric vector of resolution wise values. Or a data frame
-#'   with one row per period, and columns:
-#'   \describe{
-#'     \item{period}{Label of the period (e.g. DOY index, week number,
-#'       \code{"YYYY-MM"}).}
-#'     \item{start.DOY}{First DOY included in the period.}
-#'     \item{end.DOY}{Last DOY included in the period.}
-#'     \item{value}{Aggregated value for the period.}
-#'   }
+#' @return
+#'   If \code{return.vec = TRUE}: a named numeric vector of aggregated values,
+#'   one per period, in chronological order.
 #'
-#' @examples
-#' x <- rep(1:12, length.out = 365)
-#' aggregate.by.resolution(x, year = 2015, resolution = "month")
-#' aggregate.by.resolution(x, year = 2015, resolution = "2-week", FUN = max)
+#'   If \code{return.vec = FALSE}: a data.frame with columns \code{period},
+#'   \code{start.DOY}, \code{end.DOY} and \code{value}.
+#'
+#' @seealso \code{\link{period.labeller}}
 #'
 #' @author Thomas Chalaux-Clergue
 #'

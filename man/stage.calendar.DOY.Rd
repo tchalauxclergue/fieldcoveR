@@ -2,7 +2,7 @@
 % Please edit documentation in R/stage_calendar_DOY.R
 \name{stage.calendar.DOY}
 \alias{stage.calendar.DOY}
-\title{Build a Day-of-Year Phenological Stage Calendar}
+\title{Build a Daily Calendar of Phenological Stage Labels for a Year}
 \usage{
 stage.calendar.DOY(
   stage.dates,
@@ -17,62 +17,53 @@ stage.calendar.DOY(
 )
 }
 \arguments{
-\item{stage.dates}{A named vector of dates (character or \code{Date}),
-giving the transition date for each phenological stage. Names are used
-as stage identifiers (unless \code{stage.labels} is supplied).}
+\item{stage.dates}{Named vector of stage dates. Names are stage
+identifiers; values are date strings (see \code{date.format}).}
 
-\item{year}{Numeric. Single reference year used to anchor the stage
-dates and, together with \code{period.focus}, to determine the target
-calendar year.}
+\item{year}{Single numeric. Reference year used to resolve stage dates
+when \code{date.format} does not itself encode a year.}
 
-\item{period.focus}{Character. Either \code{"preparation"} or \code{"harvest"}
-(default), indicating whether \code{year} refers to the year of the
-first or the last stage. Determines the year of the returned calendar
-when stages span an overwintering period.}
+\item{period.focus}{Character. Either \code{"harvest"} (default; the
+calendar year is anchored to the last stage) or \code{"preparation"}
+(anchored to the first stage).}
 
-\item{stage.labels}{Optional character vector of the same length as
-\code{stage.dates}, giving custom stage labels. If \code{NULL}
-(default), the names of \code{stage.dates} are used.}
+\item{stage.labels}{Character vector of stage labels matching
+\code{stage.dates} in order. Defaults to \code{names(stage.dates)}.}
 
-\item{stage.start}{Character. Identifier of the first stage, used to
-determine \code{focus.stage} when \code{stage.labels} is not supplied
-and \code{period.focus = "preparation"}.}
+\item{stage.start}{Character. Name of the first stage, used as a fallback
+focus stage when \code{stage.labels} is \code{NULL} and
+\code{period.focus = "preparation"} (default \code{"SB"}).}
 
-\item{stage.end}{Character. Identifier of the last stage, used to
-determine \code{focus.stage} when \code{stage.labels} is not supplied
-and \code{period.focus = "harvest"}.}
+\item{stage.end}{Character. Name of the last stage, used as a fallback
+focus stage when \code{stage.labels} is \code{NULL} and
+\code{period.focus = "harvest"} (default \code{"H"}).}
 
-\item{date.format}{Character. Date format of \code{stage.dates}
-(default \code{"\%Y-\%m-\%d"}). Formats without year information (e.g.
-\code{"\%d-\%b"}) are supported: years are reconstructed assuming stages
-are supplied in chronological order, with at most one year boundary
-(overwintering) allowed.}
+\item{date.format}{Character. Format of \code{stage.dates}. If it contains
+\code{\%Y}/\code{\%y}, dates are parsed as-is; otherwise \code{year} is
+appended and at most one year-boundary crossing is detected and corrected
+(default \code{"\%Y-\%m-\%d"}).}
 
-\item{return.year}{Logical. If \code{TRUE}, returns a list containing
-both the calendar and the resolved target year. Default \code{FALSE}.}
+\item{return.year}{Logical. If \code{TRUE}, also returns the resolved
+target year (default \code{FALSE}).}
 
 \item{verbose}{Logical. If \code{TRUE} (default), prints informative
-messages about year reconstruction and focus stage resolution.}
+messages about date parsing and year resolution.}
 }
 \value{
-If \code{return.year = FALSE} (default), a character vector of
-  length 365 or 366 (depending on the target year), giving the stage
-  label for each day of the year (\code{NA} before the first stage). If
-  \code{return.year = TRUE}, a list with elements \code{"calendar"} (the
-  same vector) and \code{"year"} (the resolved target year).
+If \code{return.year = FALSE} (default): a character vector of length
+  365/366, the stage label for each day of the target year (\code{NA}
+  before the first stage date).
+
+  If \code{return.year = TRUE}: a list with \code{calendar} (as above) and
+  \code{year} (the resolved target year).
 }
 \description{
-Assigns a phenological stage label to each day of a target year, based on
-a set of named stage transition dates. Supports dates without explicit
-year information (e.g. \code{"\%d-\%b"}), automatically reconstructing
-years and handling a single overwintering boundary (i.e. stages spanning
-two calendar years).
-}
-\details{
-At most one year boundary (i.e. a decrease in date when parsed without
-year information) is allowed among \code{stage.dates}; more than one
-triggers an error, as this would indicate an ambiguous or invalid
-phenological sequence.
+Given a set of phenological stage dates, builds a day-by-day calendar
+spanning the target calendar year, where each day is labelled with the
+stage active on that day (the last stage whose date is on or before it).
+Handles crops that overwinter (stage dates spanning a year boundary) by
+anchoring the target year to whichever end of the cycle \code{period.focus}
+points to.
 }
 \author{
 Thomas Chalaux-Clergue

@@ -2,37 +2,34 @@
 % Please edit documentation in R/crop_finder.R
 \name{crop.finder}
 \alias{crop.finder}
-\title{Find a row in a data frame based on multiple column-value pairs}
+\title{Find Row(s) in a Reference Table Matching a Set of Column-Value Pairs}
 \usage{
 crop.finder(data, columns, values, single.mode = TRUE, ignore.no.match = FALSE)
 }
 \arguments{
-\item{data}{A data frame containing the reference table.}
+\item{data}{A data.frame containing the reference table.}
 
-\item{columns}{A character vector of column names to filter on.}
+\item{columns}{Character vector of column names in \code{data} to filter on.}
 
-\item{values}{A vector of values corresponding to each column in \code{parameters}.}
+\item{values}{Vector of values to match, one per entry in \code{columns}
+(same order).}
 
-\item{single.mode}{A logical value indicating whether the function should
-enforce that only one row is returned. If \code{TRUE} (default), the
-function stops with an error when zero or more than one row matches the
-specified criteria. If \code{FALSE}, the function returns all matching
-rows without restriction, though it still stops if no row is found.}
+\item{single.mode}{Logical. If \code{TRUE} (default), stops with an error
+when more than one row matches. If \code{FALSE}, all matching rows are
+returned.}
 
-\item{ignore.no.match}{A logical value allowing the function to return
-\code{NULL} if no matching row was find. If \code{TRUE} (default),
-the function stops I no matching row was find.}
+\item{ignore.no.match}{Logical. If \code{FALSE} (default), stops with an
+error when no row matches. If \code{TRUE}, returns \code{NULL} instead.}
 }
 \value{
-A single-row or multiple-row data frame matching all the specified column-value pairs.
+A data.frame of the matching row(s), or \code{NULL} if no row
+  matches and \code{ignore.no.match = TRUE}.
 }
 \description{
-Find a row in a data frame based on multiple column-value pairs
-}
-\details{
-The function performs a strict match: all column-value pairs must be satisfied
-simultaneously (logical AND). If no row or more than one row is found, the
-function stops with an informative error message.
+Filters \code{data} to the row(s) where every column in \code{columns}
+equals its corresponding entry in \code{values} (logical AND across all
+pairs). Used throughout the package to look up a crop's reference row in
+dictionary/phenology/SLR/C-factor tables.
 }
 \examples{
 ref.table <- data.frame(

@@ -1,3 +1,32 @@
+#' Find a Single File Matching a Set of Patterns
+#'
+#' @description
+#' Searches \code{path} for a file whose name matches all of \code{patterns}
+#' (and, optionally, \code{extension}). If \code{path} contains sub-folders,
+#' the first element of \code{patterns} is first used to narrow down to a
+#' single matching sub-folder before searching for the file itself.
+#'
+#' @param path Character. Directory to search in.
+#' @param patterns Character vector. Patterns that must all appear (in any
+#'   order across the file name) for a file to match. If \code{path} contains
+#'   sub-folders, \code{patterns[1]} is used to select the sub-folder first.
+#' @param extension Character or \code{NULL}. Optional file extension
+#'   (e.g. \code{".tif"}) required at the end of the matched file name.
+#'   Default \code{NULL} (no extension constraint).
+#' @param verbose Logical. If \code{TRUE} (default), prints progress messages
+#'   about the sub-folder/file search.
+#'
+#' @return
+#'   Character. The full path to the matching file, or \code{NULL} if no file
+#'   matches.
+#'
+#' @details
+#'   Stops with an error if more than one sub-folder matches
+#'   \code{patterns[1]}, or if more than one file matches the full pattern.
+#'
+#' @author Thomas Chalaux-Clergue
+#'
+#' @export
 find.my.file <- function(
     path,
     patterns,

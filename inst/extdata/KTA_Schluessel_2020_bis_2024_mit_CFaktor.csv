@@ -1,0 +1,375 @@
+﻿Nutzung_code,Fruchtart,Fruchart_eng,NGR,Cfactor
+1,"Ackerland aus der Erzeugung genommen, mit Einsaat einer jährlichen Blühmischung","Arable land taken out of production, sown with an annual wildflower mix",AL,0.1
+2,Verstoß gegen ÖVF-Auflagen,Violation of ecological focus areas requirements,AL,
+22,etablierte Brache,Established fallow land,XYZ,0.4
+41,AUKM Wiesen neu (Grünlandneueinsaat 1. bis 5. Jahr),"AUKM new grassland (new grassland sowing, years 1 to 5)",AL,0.04
+42,AUKM Mähweiden neu (Grünlandneueinsaat 1. bis 5. Jahr),"AUKM newly mown pastures (newly sown grassland, years 1 to 5)",AL,0.04
+43,AUKM Weiden neu (Grünlandneueinsaat 1. bis 5. Jahr),"AUKM new pastures (newly sown grassland, years 1 to 5)",AL,0.04
+44,"Hutung, Umwandlung AUKM","Grazing land, conversion under the Agri-Environment and Climate Measures (AUKM) scheme",GL,0.004
+48,"Streuobstwiese, Umwandlung AUKM","Mixed orchard meadow, conversion to agri-environment and climate measures (AUKM)",SO,0.004
+50,Mischkulturen mit Saatgutmischung,Mixed crops with seed mixture,AL,0.1
+52,Zwischenfrucht (NC LBD Slg-Dopplung),Cover crop (NC LBD collection duplication),AL,0.1
+53,Untersaat (NC LBD Slg-Dopplung),Undersown crop (NC LBD collection duplication),AL,0.1
+54,Streifen am Waldrand (ohne Produktion) ÖVF,Strip at the forest edge (non-productive) (Ecological Focus Areas),AL,0.1
+55,Ufervegetation (Pufferstreifen) ÖVF,Riparian vegetation (buffer strip) (Ecological Focus Areas),AL,0.03
+56,Pufferstreifen ÖVF AL,Buffer strip (Ecological Focus Areas) AL,AL,0.1
+57,Pufferstreifen ÖVF GL,Buffer strip (Ecological Focus Areas) GL,AL,0.03
+58,Feldrand ÖVF,Field margin (Ecological Focus Areas),AL,0.1
+59,KUP ÖVF,Short-rotation plantations (KUP) Ecological Focus Areas,AL,0.03
+60,Leguminosen ÖVF,Legumes (Ecological Focus Areas),AL,0.2
+61,Aufforstungsflächen ÖVF,Afforestation areas (Ecological Focus Areas),AL,0.03
+62,Brachen ohne Erzeugung ÖVF,Fallow land without cultivation (Ecological Focus Areas),AL,0.35
+63,Miscanthus ÖVF,Miscanthus (Ecological Focus Areas),AL,0.35
+64,Durchwachsene Silphie ÖVF,Silphium maritimum (Ecological Focus Areas),AL,0.35
+65,"Brachen mit Honigpflanzen ÖVF, einjährig","Fallow land with honey plants (Ecological Focus Areas), annuals",AL,0.35
+66,"Brachen mit Honigpflanzen ÖVF, mehrjährig","Fallow land with honey plants (Ecological Focus Areas), perennial",AL,0.35
+83,Agroforststreifen ohne ÖR,Agroforestry strips without Eco-Regulation,AL,0.1
+88,ÖR 1a Brache (Selbstbegrünung),Eco-regulation 1a Fallow land (self-seeding),AL,0.35
+99,Die Kulturart ist nicht eindeutig identifizierbar,The crop type cannot be clearly identified,AL,
+112,Winterhartweizen/Durum,Winter durum wheat,AL,0.12
+113,Sommerhartweizen/Durum,Spring durum wheat,AL,0.14
+114,Dinkel,Winter spelt,AL,0.12
+115,Winterweichweizen,Winter soft wheat,AL,0.12
+116,Sommerweichweizen,Spring soft wheat,AL,0.14
+118,Winter-Emmer/-Einkorn,Winter emmer/einkorn,AL,0.12
+119,Sommer-Emmer/-Einkorn,Spring emmer/einkorn,AL,0.14
+120,Sommer-Dinkel,Summer spelt,AL,0.14
+121,Winterroggen,Winter rye,AL,0.08
+122,Sommerroggen,Spring rye,AL,0.14
+125,Wintermenggetreide,Winter mixed cereals,AL,0.1
+126,Wintermenggetreide ohne Weizen,Winter mixed cereals (excluding wheat),AL,0.1
+131,Wintergerste,Winter barley,AL,0.07
+132,Sommergerste,Spring barley,AL,0.15
+142,Winterhafer,Winter oats,AL,0.12
+143,Sommerhafer,Spring oats,AL,0.15
+144,Sommermenggetreide,Spring mixed cereals,AL,0.14
+145,Sommermenggetreide ohne Weizen,Spring mixed cereals excluding wheat,AL,0.14
+150,Gemenge Getreide/Leguminose (Getreide überwiegt),Mixed cereals and legumes (predominantly cereals),AL,0.14
+156,Wintertriticale,Winter triticale,AL,0.12
+157,Sommertriticale,Spring triticale,AL,0.14
+171,Mais,Maize,AL,0.35
+177,Mais mit Blüh- und Bejagungsschneisen,Maize with flowering and hunting corridors,AL,0.35
+181,Rispenhirse (Panicum),Panicle millet (Panicum),AL,0.2
+182,Buchweizen,Buckwheat,AL,0.15
+183,Sorghumhirse (Körnersorghum),Sorghum (grain sorghum),AL,0.35
+184,Kolbenhirse,Cob millet,AL,0.35
+186,Amarant (Amarant/Fuchsschwanz),Amaranth (amaranth/foxtail),AL,0.2
+187,Quinoa,Quinoa,AL,0.2
+188,Reis im Trockenanbau,Rainfed rice,AL,0.2
+190,"Getreide einer Gattung/Art, die in der aktuellen Liste nicht aufgeführt ist",Cereals of a genus/species not included in the current list,AL,0.13
+210,"Erbsen (Erbse, Gemüse-Erbse, Markerbse, Schalerbse, Zuckererbse)","Peas (pea, garden pea, marrowfat pea, shelling pea, sugar pea)",AL,0.2
+211,Gemüseerbse,Garden pea,AL,0.2
+212,Platterbse,Flat pea,AL,0.2
+220,Ackerbohne/Puffbohne/Pferdebohne/Dicke Bohne,Field bean/broad bean/horse bean/fava bean,AL,0.3
+221,"Wicken (Pannonische, Zottelwicke, Saatwicke)","Vetches (Pannonian vetch, hairy vetch, seed vetch)",AL,0.2
+222,Linsen,Lentils,AL,0.2
+230,"Lupinen (Süßlupine, weiße Lupine, blaue/schmalblättrige Lupine, gelbe Lupine)","Lupins (sweet lupin, white lupin, blue/narrow-leaved lupin, yellow lupin)",AL,0.3
+240,Erbsen/Bohnen,Peas/beans,AL,0.25
+250,Gemenge Erbsen / Getreide,Pea/cereal mixture,AL,0.1
+290,"Hülsenfrucht einer Gattung/Art, die in der aktuellen Liste nicht aufgeführt ist",Legume of a genus/species not included in the current list,AL,0.2
+292,Linsen (Speise-Linse),Lentils (edible lentils),AL,0.2
+311,Winterraps,Winter rapeseed,AL,0.1
+312,Sommerraps,Spring rapeseed,AL,0.15
+315,"Winterrübsen (Rübsen, Rübsamen, Rübsaat)","Winter turnip (turnip, turnip seed, turnip seed)",AL,0.1
+316,"Sommerrübsen  (Rübsen, Rübsamen, Rübsaat)","Spring turnip (turnip, turnip seed, turnip seed)",AL,0.15
+317,Ölrettich,Oil radish,AL,0.1
+320,Sonnenblumen,Sunflowers,AL,0.35
+330,Sojabohnen,Soya beans,AL,0.3
+341,Öllein/ Faserflachs,Oil flax/fibre flax,AL,0.215
+390,"Ölfrucht einer Gattung/Art, die in der aktuellen Liste nicht aufgeführt ist",Oilseed of a genus/species not listed in the current list,AL,0.1
+392,Krambe/ Meerkohl (Echter Meerkohl),Sea kale (true sea kale),AL,0.25
+393,Leindotter,Cameline,AL,0.25
+410,Mais mit Leguminosen,Maize with legumes,AL,0.3
+411,Silomais (als Hauptfutter),Silage maize (as the main feed),AL,0.35
+412,wahrscheinlich Ackerfutter (Gld),Probably arable forage (Gld),AL,0.3
+413,Futterrübe/Runkelrübe,Fodder beet/sugar beet,AL,0.32
+421,Klee,Clover,AL,0.03
+422,Kleegras,Clover-grass,AL,0.03
+423,Luzerne,Alfalfa,AL,0.03
+424,Ackergras,Arable grass,AL,0.03
+425,Klee-Luzerne-Gemisch,Clover-alfalfa mixture,AL,0.03
+426,"Bockshornklee, Schabzieger Klee","Fenugreek, goat's rue clover",AL,0.03
+427,"Hornklee, Hornschotenklee","Horned clover, horned pod clover",AL,0.03
+429,"Futterpflanze einer Gattung/Art, die in der aktuellen Liste nicht aufgeführt ist",Fodder plant of a genus/species not listed in the current list,AL,0.03
+430,Serradella,Serradella,AL,0.03
+431,Steinklee,Melilot,AL,0.03
+432,"Kleemischung aus NC 421,427,431","Clover mixture comprising NC 421, 427, 431",AL,0.03
+433,Luzerne-Gras Mischung,Alfalfa-grass mixture,AL,0.03
+434,Gras-Leguminosen Gemisch (Leguminosen überwiegt),Grass-legume mixture (predominantly legumes),AL,0.2
+441,Wiesen (Grünlandneueinsaat 1. bis inkl. 5. Jahr),"Meadows (newly sown grassland, years 1 to 5 inclusive)",GL,0.04
+442,Mähweiden (Grünlandneueinsaat 1. bis inkl. 5. Jahr),"Hay pastures (newly sown grassland, years 1 to 5 inclusive)",GL,0.04
+443,Weiden (Grünlandneueinsaat 1 bis inkl. 5. Jahr),"Pastures (newly sown grassland, years 1 to 5 inclusive)",GL,0.04
+450,"Dauergrünland, Neueinsaat","Permanent grassland, new sowing",GL,0.04
+451,Wiesen,Meadows,GL,0.004
+452,Mähweiden,Hay pastures,GL,0.004
+453,Weiden und Almen,Pastures and alpine pastures,GL,0.004
+454,Hutungen,Grazing land,GL,0.004
+470,"Grünland, Zielfläche für ganzjährige Weide","Grassland, target area for year-round grazing",GL,0.004
+480,Streuobstwiese,Mixed orchard meadow,SO,0.004
+492,Heideflächen,Heathland,GL,0.004
+510,Goldrute (Solidago),Goldenrod (Solidago),AL,0.1
+511,Streptocarpus/Drehfrucht,Streptocarpus/spinning flower,AL,0.1
+512,Iberischer Drachenknopf,Lallemantia iberica,AL,0.1
+513,Braunellen,Brown-leaved speedwell,AL,0.1
+514,Hauswurz (Sempervivum),Houseleek (Sempervivum),AL,0.1
+515,Mühlenbeckia/Drahtsträucher,Muehlenbeckia,AL,0.1
+516,Knöterich (Persicaria),Knotweed (Persicaria),AL,0.1
+517,Garten-Petunie,Garden petunia,AL,0.1
+518,Polygonum,Polygonum,AL,0.1
+519,Köcherblümchen (Cuphea),Cuphea,AL,0.1
+520,Silberbrandschopf,Celosia argentea,AL,0.1
+545,Stilllegung nach FELEG/GAL/ALG,Set-aside in accordance with FELEG/GAL/ALG,AL,0.04
+555,ökologische Stilllegung (10- u. 20-jährig),Ecological set-aside (10- and 20-year),AL,0.04
+556,Erstaufforstung,Initial afforestation,AL,0.05
+573,Gewässerrandstreifen,Riparian strip,GL,0.004
+582,Grünbrache 2-jährig,Green fallow (2-year),GL,0.03
+590,Ackerbrache mit jährlicher Einsaat von Blühmischungen,Fallow land with annual sowing of flower mixtures,AL,0.1
+591,Ackerland aus der Erzeugung genommen iSd. Art. 4 Abs. 1 Buchst. c) ii) VO 1307/2013 (nicht Code 001),Arable land set aside from production within the meaning of Article 4(1)(c)(ii) of Regulation (EU) No 1307/2013 (not code 001),AL,0.1
+592,Dauergrünland aus der Erzeugung genommen iSd. Art. 4 Abs. 1 Buchst. c) ii) VO 1307/2013,Permanent grassland taken out of production within the meaning of Article 4(1)(c)(ii) of Regulation (EU) No 1307/2013,AL,0.004
+593,Dauerkultur aus der Erzeugung genommen iSd. Art.4 Abs. 1 Buchst. c) ii) VO 1307/2013,Permanent crops taken out of production within the meaning of Article 4(1)(c)(ii) of Regulation (EU) No 1307/2013,AL,0.1
+594,Einjährige Brache mit Honigpflanzen,Annual fallow land with honey plants,AL,0.1
+595,Mehrjährige Brache mit Honigpflanzen,Perennial fallow land with honey plants,AL,0.1
+601,Stärkekartoffeln,Starch potatoes,AL,0.29
+602,Kartoffeln,Potatoes,AL,0.29
+603,Zuckerrüben,Sugar beet,AL,0.32
+604,Topinambur,Jerusalem artichokes,AL,0.29
+605,Süßkartoffeln,Sweet potatoes,AL,0.25
+606,Pflanzkartoffeln,Seed potatoes,AL,0.29
+610,beetweise Anbaz von Gemüse ab 5 Kulturen,"Vegetables grown in beds, from 5 varieties upwards",AL,0.32
+612,"Gemüserübsen (Stoppelrübe, Weiße Rübe, Bayerische Rübe, Mairübe)","Vegetable turnips (stubble turnip, white turnip, Bavarian turnip, May turnip)",AL,0.32
+613,"Gemüsekohl (Kopfkohl, Wirsing, Rot-/Weißkohl, Spitzkohl, Grünkohl, Kohlrabi)","Vegetable cabbages (head cabbage, savoy cabbage, red/white cabbage, pointed cabbage, kale, kohlrabi)",AL,0.32
+614,Brauner Senf (Brauner Senf/Sareptasenf),Brown mustard (brown mustard/Sarepta mustard),AL,0.15
+615,Echte Brunnenkresse,True watercress,AL,0.15
+616,"Senfrauke (Garten-Senfrauke, Rucola)","Mustard rocket (garden mustard rocket, rocket)",AL,0.15
+617,Gartenkresse,Garden cress,AL,0.1
+618,"Gartenrettiche (Weiße/rote Rettiche, schwarzer Winterrettich, Ölrettich, Radieschen)","Garden radishes (white/red radishes, black winter radish, oil radish, radish)",AL,0.15
+619,Weißer Senf,White mustard,AL,0.15
+620,"Gemüseraps (Raps, Steckrübe, Kohlrübe)","Vegetable turnip (turnip, swede, cabbage turnip)",AL,0.15
+622,Tomaten,Tomatoes,AL,0.2
+623,Auberginen,Aubergines,AL,0.2
+624,"Spanischer Pfeffer (Paprika, Chilli, Peperoni)","Spanish peppers (paprika, chillies, peperoni)",AL,0.1
+625,Schwarze Tollkirsche,Black nightshade,AL,0.1
+627,"Salatgurke (Gurke, Salatgurke, Einlegegurke)","Cucumber (cucumber, salad cucumber, gherkin)",AL,0.1
+628,Zuckermelone (cucumis melo),Sugar melon (Cucumis melo),AL,0.32
+629,"Riesenkürbis (Risenkürbis, Hokkaidokürbis)","Giant pumpkin (Risen pumpkin, Hokkaido pumpkin)",AL,0.32
+630,Gartenkürbis (cucurbita pepo),Garden pumpkin (Cucurbita pepo),AL,0.32
+631,Melone (Wassermelone),Melon (watermelon),AL,0.32
+632,Andere Gemüsearten,Other vegetable varieties,AL,0.2
+633,"Zwiebel (Speise-Zwiebel, Schalotte, Lauch, Knoblauch, Schnittlauch, Winterheckenzwiebel, Bärlauch)","Onion (edible onion, shallot, leek, garlic, chives, winter onion, wild garlic)",AL,0.2
+634,"Möhre (Möhre/Karotte, Futtermöhre)","Carrot (carrot, fodder carrot)",AL,0.3
+635,"Gartenbohne (Gartenbohne/Buschbohne/Stangenbohne, Feuerbohne/Prunkbohne)","Garden bean (garden bean/bush bean/runner bean, runner bean/ornamental bean)",AL,0.2
+636,Feldsalate (Feldsalat/Ackersalat/ Rapunzel),Lamb's lettuce (lamb's lettuce/field lettuce/Rapunzel),AL,0.2
+637,"Lattich (Garten-Salat/Lattich, Lollo Rosso, Romana-Salat/Römischer Salat)","Lettuce (garden lettuce, Lollo Rosso, romaine lettuce)",AL,0.2
+638,Spinat,Spinach,AL,0.2
+639,"Mangold, Rote Beete/Rote Rübe","Swiss chard, beetroot",AL,0.1
+640,Melde (Garten-Melde),Orache (garden orache),AL,0.2
+641,"Sellerie (Knollen-Sellerie, Bleich-Sellerie, Stangen-Sellerie)","Celery (celeriac, white celery, stalwart celery)",AL,0.2
+642,Ampfer (Wiesen-Sauerampfer),Sorrel (meadow sorrel),AL,0.2
+643,Pastinaken,Parsnips,AL,0.2
+644,"Zichorien/Wegwarten (Chicoree, Radiccio, krausblättrige Endivie, ganzblättrige Endivie, Zichorie)","Chicory (chicory, radicchio, curly-leaved endive, whole-leaved endive, chicory)",AL,0.2
+645,Kichererbsen,Chickpeas,AL,0.2
+646,Meerettich,Horseradish,AL,0.2
+647,Schwarzwurzeln,Black salsify,AL,0.2
+648,"Fenchel (Gemüsefenchel,/Körnerfenchel)","Fennel (vegetable fennel, seed fennel)",AL,0.2
+649,"Gemüserübsen (z.B. Stoppel-,Weiße-, Bayerische-, Herbst- und Mairübe, Chinakohl, Pak-Choi)","Vegetable turnips (e.g. stubble turnip, white turnip, Bavarian turnip, autumn turnip and May turnip, Chinese cabbage, pak choi)",AL,0.15
+650,beetweiser Anbau von Kräuter/Gewürzpflanzen (ab 5 Kulturen),Cultivation of herbs and spice plants in beds (5 or more varieties),AL,0.2
+651,"Anethum (Dill, Gurkenkraut)","Anethum (dill, cucumber herb)",AL,0.2
+652,"Kerbel (Kerbel/echter Kerbel, Wiesenkerbel)","Chervil (chervil/true chervil, meadow chervil)",AL,0.2
+653,Bibernellen (Anis),Bibernelle (anise),AL,0.2
+654,Kümmel (Echter Kümmel),Caraway (true caraway),AL,0.2
+655,Kreuzkümmel (Echter Kreuzkümmel),Cumin (true cumin),AL,0.2
+656,"Schwarzkümmel (Echter Schwarzkümmel, Jungfer im Grünen)","Black cumin (true black cumin, ‘maiden in the green')",AL,0.2
+657,Koriander,Coriander,AL,0.2
+658,Liebstöckel/Maggikraut,Lovage,AL,0.2
+659,Petroselinum (Petersilie),Petroselinum (parsley),AL,0.2
+660,Basilikum,Basil,AL,0.2
+661,Rosmarin,Rosemary,AL,0.2
+662,"Salbei (Küchen-/Heilsalbei, Buntschopf-Salbei)","Sage (culinary/medicinal sage, variegated sage)",AL,0.2
+663,Borretsch,Borage,AL,0.2
+664,"Oregano (Echter Majoran, Oregano/Dost/Wilder Majoran)","Oregano (true marjoram, oregano/dost/wild marjoram)",AL,0.2
+665,Bohnenkräuter,Bean herbs,AL,0.2
+666,Hyssopus (Ysop/Eisenkraut),Hyssop (hyssop/vervain),AL,0.2
+667,Verbenen (Echtes Eisenkraut),Verbena (true verbena),AL,0.2
+668,"Lavendel (Echter Lavendel, Speik-Lavendel, Hybrid-Lavendel)","Lavender (true lavender, Speik lavender, hybrid lavender)",AL,0.2
+669,"Thymiane (Thymian, Gartenthymian, Echter Thymian)","Thyme (thyme, garden thyme, true thyme)",AL,0.2
+670,Melissen (Zitronenmelisse),Lemon balm (lemon balm),AL,0.2
+671,Enziane,Gentian,AL,0.2
+672,"Minzen (Pfefferminze, Grüne Minze)","Mints (peppermint, spearmint)",AL,0.2
+673,"Artemisia (Wermut, Estragon, Beifuß)","Artemisia (wormwood, tarragon, mugwort)",AL,0.2
+674,Ringelblumen (Garten-Ringelblume),Marigolds (Calendula officinalis),AL,0.2
+675,"Sonnenhut (Schmalblättriger Sonnenhut, Purpur-Sonnenhut)","Echinacea (narrow-leaved echinacea, purple coneflower)",AL,0.2
+676,Wegeriche (Spitzwegerich),Plantain (Plantago),AL,0.2
+677,Kamillen (Echte Kamille),Camomile (Matricaria chamomilla),AL,0.2
+678,Schafgarben (Gelbe Schafgarbe),Yarrow (Achillea tomentosa),AL,0.2
+679,Baldriane (Echter Baldrian),Valerian (Valeriana officinalis),AL,0.2
+680,Johanniskräuter (Echtes Johanniskraut),Hypericum (Hypericum perforatum),AL,0.2
+681,Frauenmantel,Lady's mantle (Alchemilla),AL,0.2
+682,Mariendisteln,Milk Thistle (Silybum),AL,0.2
+683,Galega (Geißraute),Goat’s Rue (Galega officinalis),AL,0.2
+684,Löwenzahn,Dandelion,AL,0.2
+685,"Engelwurzen (Arznei-Engelwurz, Echter Engelwurz)","Angelica (Medicinal Angelica, True Angelica)",AL,0.2
+686,Malven (Wilde Malve),Mallow (Malva sylvestris),AL,0.2
+687,echte Arnika,True arnica (Arnica montana),AL,0.2
+701,Hanf,Hemp,AL,0.26
+702,Rollrasen,Turf,AL,0.004
+703,Färber-Waid,Dye woad (Isatis tinctoria),AL,0.2
+704,Glanzgräser (Kanariensaat/Echtes Glanzgras),Canary grass (Canary seed/True canary grass),AL,0.2
+705,Virginischer Tabak,Virginia tobacco,AL,0.32
+706,"Mohn (Schlafmohn, Backmohn)","Poppy (Sleeping poppy, baking poppy)",AL,0.2
+707,Erdbeeren,Strawberries,AL,0.212
+708,Färberdisteln,Distaff thistles (Distaff thistles),AL,0.2
+709,Brennnesseln (Große Brennnessel),Stinging nettles (Urtica),AL,0.2
+710,Färberkrapp (Rubia tinctorum),Madder (Rubia tinctorum),AL,0.2
+720,beetweise Anbau von Zierpflanzen (ab 5 Kulturen),Cultivation of ornamental plants in beds (5 or more varieties),AL,0.2
+721,Goldlack,Wallflowers (Erysimum cheiri),AL,0.2
+722,Einjähriges Silberblatt,Annual honesty (Lunaria annua),AL,0.2
+723,Garten-/ Sommerlevkoje,Garden/summer stock,AL,0.2
+724,Kugelamarant (Echter Kugelamarant),Globe amaranth (true globe amaranth),AL,0.2
+725,Taglilien (Essbare Taglilie),Daylilies (edible daylily),AL,0.2
+726,Lilien (Türkenbund),Lilies (Turkish lily),AL,0.2
+727,Narzissen / Osterglocken,Daffodils / Easter daffodils (Narcissus),AL,0.2
+728,Knorpelmöhren (Bischofskraut),Toothpickweed (Visnaga daucoides),AL,0.2
+729,Hasenohren (rundblättriges Hasenohr),Hare’s-ear (Bupleurum rotundifolium),AL,0.2
+730,Seidenpflanzen (Indianer-Seidenpflanze),Tropical milkweed (Asclepias curassavica),AL,0.2
+731,Hyazinthe (Garten-Hyazinthe),Hyacinth (Hyacinthus orientalis),AL,0.2
+732,Milchstern (Kap-Milchstern),Star-of-Bethlehem (Ornithogalum),AL,0.2
+733,Astern (Sommeraster),Annual aster (Callistephus),AL,0.2
+734,"Chrysanthemen (Garten-Chrysantheme, Winteraster)","Chrysanthemums (garden chrysanthemum, winter aster)",AL,0.2
+735,Strohblumen (Garten-Strohblume),Golden everlasting (Xerochrysum bracteatum),AL,0.2
+736,Edelweiß (Alpen-Edelweiß),Edelweiss (Leontopodium nivale),AL,0.2
+737,Margeriten,Daisies (Leucanthemum),AL,0.2
+738,"Rudbeckien (Schwarzäugige Rudbeckie/Sonnenhut, Leuchtender Sonnenhut, Schlitzblättriger Sonnenhut)","Rudbeckia (Rudbeckia hirta ; black-eyed Susan, bright-eyed rudbeckia, slotted-leaved rudbeckia)",AL,0.2
+739,"Tagetes (Aufrechte Studentenblume, Tagetes patula, Tagetes Tenuifolia)","Marigolds (Upright marigold, Tagetes patula, Tagetes tenuifolia)",AL,0.2
+740,Wucherblumen (Mutterkraut),Tansies (Tanacetum),AL,0.2
+741,Strandflieder (Geflügelter Strandflieder),Sea lavender (Winged sea lavender),AL,0.2
+742,Spreublumen (Einjährige Papierblume),Chickweed (Annual paper flower),AL,0.2
+743,Zinnien,Zinnias,AL,0.2
+744,Taubnesseln (Weiße Taubnessel),Deadnettles (White deadnettle),AL,0.2
+745,Gladiolen (Gartengladiole),Gladioli (Garden gladioli),AL,0.2
+746,Tulpen (Garten-Tulpe),Tulips (Garden tulips),AL,0.2
+747,Christophskräuter (Trauben-Silberkerze),Black cohosh (Grape black cohosh),AL,0.2
+748,Feldrittersporne (Gewöhnlicher Feldrittersporn),Field larkspur (Common field larkspur),AL,0.2
+749,"Scabiosen (Samt-Skabiose, Kugel-Skabiose)","Scabious (Velvet scabious, Globe scabious)",AL,0.2
+750,Dahlien (Garten-Dahlie),Dahlias (Garden dahlias),AL,0.2
+751,Rodiola (Rosenwurz),Rhodiola (Rhodiola),AL,0.2
+752,"Krokusse (Safran, Garten-Krokus)","Crocuses (Saffron, garden crocus)",AL,0.2
+753,Hibiskus (Chinesischer Roseneibisch),Hibiscus (Chinese rose mallow),AL,0.2
+754,Strauch-/Bechermalven (Bechermalve),Shrub/cup mallows (cup mallow),AL,0.2
+755,Wolfsmilch (Weißrand-Wolfsmilch),Euphorbia (white-edged spurge),AL,0.2
+756,Löwenmäulchen (Großes Löwenmaul),Snapdragons (great snapdragon),AL,0.2
+757,Montbretien (Garten-Montbretie),Canna lilies (garden canna),AL,0.2
+758,Halskräuter (Blaues Halskraut),Throatweeds (Blue Throatweed),AL,0.2
+759,Gipskräuter (Schleierkraut),Gypsophila (Baby’s Breath),AL,0.2
+760,Pampasgräser (Amerikanisches Pampasgras),Pampas grasses (American Pampas Grass),AL,0.2
+761,Kosmeen (Gemeines Schmuckkörbchen),Cosmos (Common Cosmos),AL,0.2
+762,Nachtkerzen (Diptam),Evening primroses (Diptam),AL,0.2
+763,Oenothera/Nachtkerzen (Gewöhnliche Nachtkerze),Oenothera/Evening primroses (Common Evening Primrose),AL,0.2
+764,Königskerzen (Großblütige Königskerze),Mulleins (Large-flowered mullein),AL,0.2
+765,Kapuzinerkressen (Große Kapuzinerkresse),Nasturtiums (Large nasturtium),AL,0.2
+766,"Pfingstrosen/Päonien (Gemeine Pfingstrose, Strauch-Pfingstrose)","Peonies (Common peony, tree peony)",AL,0.2
+767,Schwertlilien (Deutsche Schwertlilie),Irises (German iris),AL,0.2
+768,"Wiesenknopf (Kleiner Wiesenknopf, Pimpinelle)",Pimpinella (Small pimpinella),AL,0.2
+769,Zieste (Deutscher Ziest),Ziest (German ziest),AL,0.2
+770,Vergissmeinnicht (Wald-Vergissmeinnicht),Forget-me-nots (Wood forget-me-not),AL,0.2
+771,Portulak,Purslane,AL,0.2
+772,"Nelken (Bartnelke, Land-/Edelnelke)","Carnations (Bearded carnation, country carnation, noble carnation)",AL,0.2
+773,Ageratum (Gewöhnlicher Leberbalsam),Ageratum (Common liverwort),AL,0.2
+774,Lonas (Gelber Leberbalsam),Lonas (Yellow liverwort),AL,0.2
+775,Kornblumen,Cornflowers,AL,0.2
+776,"Veilchen (Horn-Veilchen, Garten-Stiefmütterchen, Wildes Stiefmütterchen)","Violets (Horned violet, garden pansy, wild pansy)",AL,0.2
+777,Phacelie (als Hauptkultur z.B. Saatgutvermehrung),"Phacelia (as a main crop, e.g. for seed propagation)",AL,0.15
+778,Alpendistel,Alpine thistle,AL,0.2
+779,Amacrinum,Amacrinum,AL,0.2
+780,Begonien,Begonias,AL,0.2
+781,Calla/Drachenwurz,Calla lily,AL,0.2
+782,Glockenblumen (Campanula),Bellflowers (Campanula),AL,0.2
+783,Schildblume (Chelone),Tortoise-shell flower (Chelone),AL,0.2
+784,"Christ-, Schnee-, Weihnachtsrose, Korischer Nieswurz","Christmas rose, snow rose, Christmas lily, Corsican hellebore",AL,0.2
+785,Eukalyptus,Eucalyptus,AL,0.2
+786,Fingerhut,Foxglove,AL,0.2
+787,Fuchsien,Fuchsias,AL,0.2
+788,Geranien,Geraniums,AL,0.2
+789,Veronica/Hebe/Ehrenpreis,Veronica/Hebe/speedwell,AL,0.2
+790,"Anemonen (Herbstanemone,Japanische Anemone)","Anemones (autumn anemone, Japanese anemone)",AL,0.2
+791,Knollenbegonien,Tuberous begonias,AL,0.2
+792,Kornrade,Corn cockle (Agrostemma githago),AL,0.2
+793,Leimkraut/Taubenkropf-Leimkraut,Sticky catchfly/pigeon’s-crop,AL,0.2
+794,Orchideen,Orchids,AL,0.2
+795,Pelargonien,Geraniums,AL,0.2
+796,"Fetthenne,Mauerpfeffer (Sedum)",Stonecrop (Sedum),AL,0.2
+797,Rhizinus,Castor oil plant,AL,0.2
+798,Ramtillkraut,Ramtill,AL,0.2
+799,Husarenknopf (Sanvitalia),Hussar’s button (Sanvitalia),AL,0.2
+801,"Energiepflanze einer Gattung/Art, die in der aktuellen Liste nicht aufgeführt ist",Energy crop of a genus/species not listed in the current list,AL,0.2
+802,Silphium (Durchwachsene Silphie),Silphium (common silphium),AL,0.2
+803,Sudangras,Sudan grass,AL,0.35
+804,Sida (Virginiamalve),Ripariosida hermaphrodita (Virginia mallow),AL,0.2
+805,Igniscum,Igniscum (Fallopia),AL,0.2
+821,Kern-und Steinobst,Pome and stone fruit,AL,0.03
+825,"Kernobst z.B. Äpfel, Birnen","Pome fruit (e.g. apples, pears)",AL,0.03
+826,"Steinobst z.B. Kirschen, Pflaumen","Stone fruit (e.g. cherries, plums)",AL,0.03
+827,"Beerenobst z.B. Johannis-, Stachel-, Himbeere","Berry fruit (e.g. blackcurrants, gooseberries, raspberries)",AL,0.03
+829,"Sonstige Obstanlage z.B. Holunder, Sanddorn","Other fruit crops, e.g. elderberries, sea buckthorn",AL,0.03
+833,Haselnüsse,Hazelnuts,AL,0.03
+834,Walnüsse,Walnuts,AL,0.03
+835,Sonstige Schalenfrüchte,Other nuts,AL,0.03
+838,Baumschulen (nicht für Beerenobst),Tree nurseries (not for soft fruit),AL,0.03
+839,Baumschulen (für Beerenobst),Tree nurseries (for soft fruit),AL,0.03
+841,KUP lt. Direktzahlendurchführungsverordnung (kein ÖVF),KUP in accordance with the Direct Payments Implementation Regulation (no Ecological Focus Areas),AL,0.1
+843,bestockte Rebfläche,Vineyard with vines,WB,0.31
+844,unbestockte Rebfläche,Vineyard without vines,WB,0.35
+845,Rebschulfläche,Vine nursery,WB,0.31
+846,Unterlagsrebfläche,Rootstock vineyard,WB,0.31
+848,Tafeltrauben,Table grapes,WB,0.31
+849,Weinbergsbrache,Fallow vineyard,WB,0.1
+850,sonstige Dauerkulturen,Other permanent crops,AL,0.1
+851,Rhabarber,Rhubarb,AL,0.4
+852,Chinaschilf/Miscanthus,Chinese silver grass/Miscanthus,AL,0.13
+853,Riesenweizengras/Szarvasi-Gras,Giant wheatgrass/Szarvasi grass,AL,0.13
+854,Rohrglanzgras,Reed canary grass,AL,0.004
+855,"Dauerkultur einer Gattung/Art, die in der aktuellen Liste nicht aufgeführt ist",Permanent crop of a genus/species not listed in the current list,AL,0.1
+856,Hopfen,Hops,AL,0.49
+859,Hopfen vorübergehend stillgelegt (Gerüst steht noch),Hops temporarily set aside (trellis still in place),AL,0.35
+860,Spargel,Asparagus,AL,0.35
+861,Artischocke,Artichoke,AL,0.2
+862,Heidekraut,Heather (Erica),AL,0.1
+863,"Rosen (Baumschulen), Schnittrosen","Roses (nurseries), cut roses",AL,0.2
+864,Rhododendron,Rhododendrons,AL,0.2
+865,"Trüffel (in Symbiose mit bestimmten Sträuchern/Bäumen, z.B.Haselnuss)","Truffles (in symbiosis with certain shrubs/trees, e.g. hazelnut)",AL,0.03
+871,Wildpflanzenmischung zur Energieerzeugung,Wild plant mixture for energy production,AL,0.1
+910,Wildäsungsfläche,Wild forage areas,AL,0.1
+911,(Beta-)Rübensamenvermehrung,(Beta) beet seed propagation,AL,0.32
+912,Grassamenvermehrung,Grass seed propagation,AL,0.03
+913,Klee- oder Luzernesamenvermehrung,Clover or lucerne seed propagation,AL,0.03
+914,Versuchsflächen mit mehreren beihilfefähigen Kulturarten,Experimental plots with several eligible crop types,AL,0.15
+915,Ackerrandstreifen,Field margins,AL,0.1
+917,Mischkulturen,Mixed cropping,AL,0.15
+920,Haus- und Nutzgärten,Home and kitchen gardens,AL,0.4
+928,Saum- und Bandstrukturen,Edge and strip structures,AL,0.1
+930,Bewirtschaftete Gewässer/Teichflächen,Managed water bodies/ponds,AL,
+940,Unbewirtschaftetes Gewässer,Unmanaged water bodies,XYZ,0
+941,Gründüngung im Hauptfruchtanbau,Green manure in main crop cultivation,AL,0.15
+960,Dämme und Deiche,Embankments and dykes,AL,0.004
+980,Pilzbett- und Gemüseflächen in Gebäuden (nicht im Gewächshaus),Mushroom bed and vegetable plots in buildings (not in greenhouses),AL,
+981,"Hof-, Wege- und Gebäudefläche","Farmyard, path and building areas",AL,
+982,Abbau-/Öd-/Un-/Geringstland,"Mined, barren, uncultivated or marginal land",AL,0.004
+983,Weihnachtsbäume,Christmas trees,AL,0.13
+990,alle anderen Flächen (keine LF),All other areas (not arable land),AL,0.2
+991,Nichtlandwirtschaftliche Flächen,Non-agricultural land,XYZ,0
+994,"Unbefestigte Mieten-, Stroh-, Futter und Dunglagerplätze auf DGL zur vorübergehenden Nutzung","Unpaved storage areas for hay, straw, fodder and manure on DGL for temporary use",AL,0.2
+995,sonstige Forstflächen,Other forest areas,AL,0.1
+996,"Unbefestigte Mieten-, Stroh-, Futter und Dunglagerplätze auf AL zur vorübergehenden Nutzung","Unpaved storage areas for hay, straw, fodder and manure on AL for temporary use",AL,0.4
+999,"Ackerkultur einer Gattung/Art, die in der aktuellen Liste nicht aufgeführt ist",Arable crops of a genus/species not listed in the current list,AL,0.15
+1010,Ackerland,Arable land,,
+1011,Streuobstacker,Scattered orchard,SO,0.03
+1012,Hopfen,Hops,AL,0.49
+1013,Spargel,Asparagus,AL,0.35
+1020,Grünland,Grassland,GL,0.004
+1021,Streuobstwiese,Scattered orchard meadow,SO,0.004
+1030,Gartenland,Garden area,GTL,0.4
+1031,Baumschule,Tree nursery,SO,0.03
+1040,Weingarten,Vineyard,WB,0.31
+1050,Obstplantage,Fruit orchard,SO,0.03
+1051,Obstbaumplantage,Fruit tree plantation,SO,0.03
+1052,Obststrauchplantage,Fruit shrub plantation,SO,0.03
+1200,Brachland,Fallow land,XYZ,0.4

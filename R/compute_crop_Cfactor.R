@@ -1,123 +1,139 @@
-#' Compute the crop C-factor from Phenological Stages, SLR and erosivity Data
+#' Compute a Crop's C-Factor from Phenology, SLR and Erosivity
 #'
-#' Computes the annual and resolution-wise soil loss ratio (SLR)-weighted
-#' C-factor (RUSLE-type cover-management factor) for a given crop and year,
-#' by combining phenological stage dates, reference SLR values per stage,
-#' and rainfall erosivity.values data. Phenological dates can either be used as-is
-#' from the reference data or adapted to new start/end dates via
-#' \code{\link{adapt.pheno.dates}}.
+#' @description
+#' Computes the RUSLE cover-management factor (C-factor) for a single crop
+#' over one year, at a given temporal resolution. For each period, the
+#' C-factor is \code{(SLR / 100) * REI}, where \code{SLR} is the soil loss
+#' ratio for the phenological stage(s) active in that period, and \code{REI}
+#' is the period's share of the year's total rainfall erosivity. The annual
+#' C-factor is the sum of all period-wise values.
 #'
-#' @param ref.pheno.data A data frame containing reference phenological
-#'   stage dates for one or more crops/conditions.
-#' @param col.ref.pheno,pheno.values Column names and corresponding values
-#'   used by \code{\link[CoveR]{crop.finder}} to select the relevant row(s)
-#'   in \code{ref.pheno.data}.
-#' @param new.stage.start.date,new.stage.end.date Optional new dates for
-#'   \code{stage.start} and \code{stage.end}. If both are supplied, the
-#'   phenological calendar is rescaled via
-#'   \code{\link[CoveR]{adapt.pheno.dates}}; if either is \code{NULL}
-#'   (default), the reference dates are used unmodified.
-#' @param stage.start,stage.end Character. Identifiers of the first and
-#'   last phenological stages (default \code{"SB"} and \code{"H"}), used
-#'   both for adapting dates and as focus stages in the stage calendar.
-#' @param year Numeric. Reference year used to anchor phenological dates
-#'   and to resolve the target calendar year (see
-#'   \code{\link[CoveR]{stage.calendar.DOY}}).
-#' @param period.focus Character. Either \code{"preparation"} or \code{"end"},
-#'   indicating whether \code{year} refers to the first or the last stage.
-#'   Passed to \code{\link[CoveR]{stage.calendar.DOY}}.
-#' @param pheno.date.format Character. Date format of the phenological
-#'   information).
-#' @param ref.SLR.data A data frame containing reference SLR (%) values
-#'   per phenological stage.
-#' @param SLR.cols,SLR.values Column names and corresponding values
-#'   used by \code{\link[CoveR]{crop.finder}} to select the relevant row(s)
-#'   in \code{ref.SLR.data}.
-#' @param erosivity.values A numeric vector of daily rainfall erosivity values for
-#'   \code{focus.year}. The number of value should fit with \code{resolution}.
-#' @param resolution Character. Temporal resolution used to aggregate SLR,
-#'   erosivity.values and C-factor (one of \code{"day"}, \code{"week"},
+#' If the crop has no phenological data (and is not a cover crop), the
+#' function falls back to a reference annual C-factor from \code{ref.Cfactor}
+#' instead of computing one from phenology/SLR/erosivity.
+#'
+#' @param year Numeric. Reference year phenological dates are anchored to.
+#' @param ref.pheno.data data.frame of reference phenological stage dates for
+#'   one or more crops.
+#' @param col.ref.pheno,pheno.values Column names and matching values used by
+#'   \code{\link{crop.finder}} to select the crop's row in \code{ref.pheno.data}.
+#' @param new.stage.start.date,new.stage.end.date Optional observed dates for
+#'   \code{stage.start}/\code{stage.end}. If both are supplied, the reference
+#'   phenological calendar is rescaled to them via
+#'   \code{\link{adapt.pheno.dates}}; if either is \code{NULL} (default), the
+#'   reference dates are used as-is.
+#' @param stage.start,stage.end Character. Identifiers of the first and last
+#'   phenological stages (default \code{"SB"} and \code{"H"}).
+#' @param period.focus Character, \code{"harvest"} or \code{"preparation"}:
+#'   which end of the cycle \code{year} anchors to (passed to
+#'   \code{\link{stage.calendar.DOY}}).
+#' @param pheno.date.format Character. Date format used in
+#'   \code{ref.pheno.data} (default \code{"\%d-\%b"}).
+#' @param ref.Cfactor data.frame of reference annual C-factor values per crop,
+#'   used as a fallback when there is no phenological data.
+#' @param col.ref.Cfactor Column name(s) in \code{ref.Cfactor} used to match the
+#'   crop (via \code{crop.Cfac.value}).
+#' @param crop.Cfac.value Value(s) identifying the crop's row in
+#'   \code{ref.Cfactor} (matched against \code{col.ref.Cfactor}).
+#' @param col.ref.Cfactor.val Character. Column name in \code{ref.Cfactor}
+#'   holding the annual C-factor value (default \code{"Cfactor"}).
+#' @param ref.SLR.data data.frame of reference SLR (\%) values per
+#'   phenological stage.
+#' @param SLR.cols,SLR.values Column names and matching values used by
+#'   \code{\link{crop.finder}} to select the crop's row in \code{ref.SLR.data}.
+#' @param erosivity.values Named numeric vector of daily rainfall erosivity
+#'   values for the target year.
+#' @param ref.annual.Cfactor Currently unused.
+#' @param resolution Character. Temporal resolution for aggregating SLR,
+#'   erosivity and C-factor: one of \code{"day"}, \code{"week"},
 #'   \code{"2-week"}, \code{"month"}, \code{"2-month"}, \code{"3-month"},
-#'   \code{"4-month"}, \code{"6-month"}, \code{"year"}).
+#'   \code{"4-month"}, \code{"6-month"}, \code{"year"}.
 #' @param aggregate.FUN Function used to aggregate SLR values within each
 #'   resolution period (default \code{mean}).
-#' @param na.rp Logical. Whether to handle/replace missing values during
-#'   aggregation (passed to the underlying aggregation functions). Default
-#'   \code{TRUE}.
-#' @param round.digits Integer. Number of decimal digits used when
-#'   rounding intermediate aggregated SLR values. Default \code{2}.
-#' @param all.stages Character vector of all phenological stage
-#'   identifiers, in chronological order (default \code{c("F", "SB",
-#'   "P10PrC", "P50PrC", "P75PrC", "H")}).
-#' @param crop.stages Character vector of stage identifiers belonging to
-#'   the cropping period (used by \code{adapt.pheno.dates} when new dates
-#'   are supplied).
-#' @param prep.stages Character vector of stage identifiers belonging to
-#'   the soil preparation period (used by \code{adapt.pheno.dates} when new
-#'   dates are supplied).
-#' @param pheno.skip.format Character. Placeholder value indicating a
-#'   skipped/unobserved stage in phenological data (default \code{"n.r."}).
+#' @param na.rp Logical. Whether missing values are replaced (with \code{0})
+#'   during aggregation (default \code{TRUE}).
+#' @param round.digits Integer. Decimal places for intermediate SLR rounding
+#'   (default \code{2}).
+#' @param all.stages Character vector of all phenological stage identifiers,
+#'   in chronological order (default \code{c("F", "SB", "P10PrC", "P50PrC",
+#'   "P75PrC", "H")}).
+#' @param crop.stages Character vector of stage identifiers making up the
+#'   cropping period (used when adapting phenological dates).
+#' @param cover.stages Character vector of stage identifiers used for cover
+#'   crops without phenological data (in place of \code{crop.stages}/
+#'   \code{all.stages}).
+#' @param prep.stages Character vector of stage identifiers making up the
+#'   soil-preparation period.
+#' @param pheno.skip.format Character. Placeholder for a skipped/unobserved
+#'   stage in \code{ref.pheno.data} (default \code{"n.r."}).
+#' @param is.cover.crop Logical. If \code{TRUE}, the crop is treated as a
+#'   cover crop: when no phenological data is available, full-year cover is
+#'   assumed instead of falling back to \code{ref.Cfactor} (default
+#'   \code{FALSE}).
 #' @param final.stage.duration Integer. Duration (in days) assigned to the
-#'   final stage when adapting phenological dates. Default \code{1L}.
-#' @param digits.rel.dur Integer. Number of decimal digits used for relative
-#'   erosivity (REI) aggregation and for relative stage duration
-#'   adjustments. Default \code{4}.
-#' @param digits.Cfac Integer. Number of decimal digits used to round the
-#'   resolution-wise and annual C-factor. Default \code{2}.
-#' @param verbose Logical. If \code{TRUE} (default), prints informative
-#'   messages at each processing step.
-#' @param extensive.results Logical. If \code{TRUE}, returns all
-#'   intermediate results (phenological dates, calendars, SLR/REI/C-factor
-#'   series). If \code{FALSE} (default), only the resolution-wise and
-#'   annual C-factor are returned.
+#'   final stage when adapting phenological dates (default \code{1L}).
+#' @param digits.rel.dur Integer. Decimal places for the relative erosivity
+#'   (REI) values (default \code{4}).
+#' @param digits.Cfac Integer. Decimal places for the resolution-wise and
+#'   annual C-factor (default \code{2}).
+#' @param return.format Character. Shape of the returned value: one of
+#'   \code{"extensive"} (default; all intermediate results), \code{"compiled"}
+#'   (a single named vector), or \code{"simple"} (just the C-factor values).
+#' @param verbose Logical. If \code{TRUE} (default), prints progress messages
+#'   for each step.
+#' @param verbose.detailed Currently unused.
+#' @param extensive.results Currently unused (superseded by
+#'   \code{return.format}).
+#' @param ... Currently unused.
 #'
-#' @return A list. If \code{extensive.results = FALSE} (default):
-#' \describe{
-#'   \item{Cfactor.resolution}{Named numeric vector of C-factor values per
-#'     resolution period.}
-#'   \item{Cfactor.annual}{Single numeric value, the annual C-factor
-#'     (sum of \code{Cfactor.resolution}).}
-#' }
-#' If \code{extensive.results = TRUE}, additionally includes
-#' \code{pheno.stage.dates}, \code{stage.calendar}, \code{SLR.calendar},
-#' \code{SLR.resolution} and \code{REI.resolution}.
+#' @return
+#'   Depends on \code{return.format}:
+#'   \itemize{
+#'     \item \code{"simple"}: a list with \code{Cfactor.resolution} (named
+#'       numeric vector, one value per period) and \code{Cfactor.annual}
+#'       (single numeric value).
+#'     \item \code{"compiled"}: the same information flattened into a single
+#'       named numeric vector.
+#'     \item \code{"extensive"} (default): a list additionally including the
+#'       phenological stage dates/calendar and the SLR/erosivity intermediate
+#'       series.
+#'   }
 #'
-#' @details
-#' The C-factor is computed period-by-period as
-#' \code{(SLR / 100) * REI}, where \code{SLR} is aggregated (e.g. averaged)
-#' per resolution period and \code{REI} is the relative (normalized)
-#' erosivity.values summed per period. The annual C-factor is the sum of all
-#' period-wise C-factor values.
-#'
-#' At most one year boundary (overwintering) is supported in the
-#' phenological stage dates; more than one triggers an error.
-#'
-#' @seealso \code{\link[CoveR]{adapt.pheno.dates}},
-#'   \code{\link[CoveR]{stage.calendar.DOY}},
-#'   \code{\link[CoveR]{fill.in.calendar}},
-#'   \code{\link[CoveR]{aggregate.by.resolution}},
-#'   \code{\link[CoveR]{relative.by.resolution}},
-#'   \code{\link[CoveR]{multiply.by.resolution}}
+#' @seealso \code{\link{adapt.pheno.dates}}, \code{\link{stage.calendar.DOY}},
+#'   \code{\link{fill.in.calendar}}, \code{\link{aggregate.by.resolution}},
+#'   \code{\link{relative.by.resolution}}, \code{\link{multiply.by.resolution}},
+#'   \code{\link{crop.finder}}
 #'
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
 compute.crop.Cfactor <- function(
     year,
+    # Phenology
     ref.pheno.data,
     col.ref.pheno,
     pheno.values,
+    # Adaptation phenology
     new.stage.start.date = NULL,
     new.stage.end.date   = NULL,
     stage.start          = "SB",
     stage.end            = "H",
     period.focus         = c("harvest", "preparation"),
     pheno.date.format    = "%d-%b",
+    # Reference C factor
+    ref.Cfactor,
+    col.ref.Cfactor,
+    crop.Cfac.value,
+    col.ref.Cfactor.val  = "Cfactor",
+    # Soil loss ratio
     ref.SLR.data,
     SLR.cols,
     SLR.values,
+    # Erosivity
     erosivity.values,
+    ref.annual.Cfactor, # a dataframe
     resolution           = c("day", "week", "2-week", "month", "2-month", "3-month", "4-month", "6-month", "year"),
+    # Other arguments
     aggregate.FUN        = mean,
     na.rp                = TRUE,
     round.digits         = 2,
@@ -138,6 +154,7 @@ compute.crop.Cfactor <- function(
 ) {
 
   # ----- Input validation -----
+  has.information.crop <- TRUE
 
   return.format <- match.arg(return.format, choices = c("extensive", "compiled", "simple"))
   resolution <- match.arg(resolution)
@@ -147,6 +164,9 @@ compute.crop.Cfactor <- function(
 
   if (missing(ref.pheno.data) || missing(col.ref.pheno) || missing(pheno.values)) {
     stop("'ref.pheno.data', 'col.ref.pheno' and 'pheno.values' must all be supplied.")
+  }
+  if (missing(ref.Cfactor) || missing(col.ref.Cfactor) || missing(col.ref.Cfactor.val)) {
+    stop("'ref.Cfactor', 'col.ref.Cfactor' and 'col.ref.Cfactor.val' must all be supplied.")
   }
   if (missing(ref.SLR.data) || missing(SLR.cols) || missing(SLR.values)) {
     stop("'ref.SLR.data', 'SLR.cols' and 'SLR.values' must all be supplied.")
@@ -160,22 +180,28 @@ compute.crop.Cfactor <- function(
 
   # ----- Step 1: Phenological stage dates (adapt, reference or cover crop) -----
 
-  if (is.cover.crop && period.focus == "preparation") {
-    year <- year - 1L
-  }
+  # if (is.cover.crop && period.focus == "preparation") {
+  #   year <- year - 1L
+  # }
 
   no.new.dates <- is.null(new.stage.start.date) || is.null(new.stage.end.date)
 
-  pheno.data.crop <- CoveR::crop.finder(
-    data            = ref.pheno.data,
-    columns         = col.ref.pheno,
-    values          = pheno.values,
-    ignore.no.match = TRUE
+  pheno.data.crop <- tryCatch(
+    expr = {
+      CoveR::crop.finder(
+        data            = ref.pheno.data,
+        columns         = col.ref.pheno,
+        values          = pheno.values,
+        ignore.no.match = TRUE
+      )
+    },
+    error = function(e) {
+      stop("Failed to find reference phenological data with 'CoveR::ref.pheno.data'. Error: ", conditionMessage(e))
+    }
   )
-  # keep only relevant information
-  pheno.data.crop <- pheno.data.crop[c(col.ref.pheno, all.stages)]
 
-  # Extract stage dates for verification
+  # keep phenological stages
+  pheno.data.crop <- pheno.data.crop[c(col.ref.pheno, all.stages)]
   pheno.dates <- pheno.data.crop[all.stages]
 
   if (is.null(pheno.data.crop) || all(pheno.dates == "") || all(is.na(pheno.dates))) {
@@ -184,8 +210,16 @@ compute.crop.Cfactor <- function(
     has.no.pheno.dates <- FALSE
   }
 
-  # if it is a cover.crop without phenological data
-  if (is.cover.crop && has.no.pheno.dates) {
+
+  if (!is.cover.crop && has.no.pheno.dates) {
+    # no phenological data and not a cover crop
+
+    has.information.crop <- FALSE
+    if (verbose) message(" > No phenological information found for this crop...")
+
+
+  } else if (is.cover.crop && has.no.pheno.dates) {
+    # if it is a cover.crop without phenological data
 
     if (verbose) { message("[STEP 1] Processing cover crop without phenological data") }
 
@@ -206,9 +240,9 @@ compute.crop.Cfactor <- function(
 
     all.stages <- stage.end
 
-    # the function is currently not able to automatically adapt cover crop without any dates
 
-  } else { # there is phenological data
+  } else {
+    # there is phenological data
 
     if (verbose) message("[STEP 1] Processing crop with phenological data")
 
@@ -258,118 +292,171 @@ compute.crop.Cfactor <- function(
 
       if (is.cover.crop) {
         crop.stages <- cover.stages
+        stage.end <- cover.stages[length(cover.stages)]
       }
 
-      pheno.data.crop <- CoveR::adapt.pheno.dates(
-        ref.pheno.data       = ref.pheno.data,
-        pheno.columns        = col.ref.pheno,
-        pheno.values         = pheno.values,
-        new.stage.start.date = new.stage.start.date,
-        new.stage.end.date   = new.stage.end.date,
-        stage.start          = stage.start,
-        stage.end            = stage.end,
-        year                 = year,
-        date.format          = pheno.date.format,
-        all.stages           = all.stages,
-        crop.stages          = crop.stages,
-        prep.stages          = prep.stages,
-        skip.format          = pheno.skip.format,
-        final.stage.duration = final.stage.duration,
-        digits.rel.dur       = digits.rel.dur
+      pheno.data.crop <- tryCatch(
+        expr = {
+          CoveR::adapt.pheno.dates(
+            ref.pheno.data       = ref.pheno.data,
+            pheno.columns        = col.ref.pheno,
+            pheno.values         = pheno.values,
+            new.stage.start.date = new.stage.start.date,
+            new.stage.end.date   = new.stage.end.date,
+            stage.start          = stage.start,
+            stage.end            = stage.end,
+            year                 = year,
+            date.format          = pheno.date.format,
+            all.stages           = all.stages,
+            crop.stages          = crop.stages,
+            prep.stages          = prep.stages,
+            skip.format          = pheno.skip.format,
+            final.stage.duration = final.stage.duration,
+            digits.rel.dur       = digits.rel.dur,
+            is.cover.crop        = is.cover.crop
+          )
+        },
+        error = function(e) {
+          stop("Failed to adapt phenological stage with 'CoveR::adapt.pheno.dates'. Error: ", conditionMessage(e))
+        }
       )
 
       # Select only the new phenological dates
       adapted.stages <- paste0("Date.obs_", all.stages)
       pheno.stage.dates <- pheno.data.crop[adapted.stages]
       names(pheno.stage.dates) <- all.stages
-
     }
   }
 
-  # we need the correct year for
 
   # ----- Step 2: Build stage calendar (DOY) -----
 
-  if (verbose) message("[STEP 2] Building the daily calendar of stages...")
+  if (has.information.crop) {
 
-  stage.calendar <- CoveR::stage.calendar.DOY(
-    stage.dates   = pheno.stage.dates,
-    year          = year,
-    period.focus  = period.focus,
-    stage.labels  = all.stages,
-    stage.start   = stage.start,
-    stage.end     = stage.end,
-    date.format   = "%Y-%m-%d",
-    return.year   = TRUE,
-    verbose       = verbose
-  )
+    if (verbose) message("[STEP 2] Building the daily calendar of stages...")
 
-  calendar.stage <- stage.calendar$calendar
-  focus.year <- stage.calendar$year
-  stage.calendar <- NULL
+    stage.calendar <- tryCatch(
+      expr = {
+        CoveR::stage.calendar.DOY(
+          stage.dates   = pheno.stage.dates,
+          year          = year,
+          period.focus  = period.focus,
+          stage.labels  = all.stages,
+          stage.start   = stage.start,
+          stage.end     = stage.end,
+          date.format   = "%Y-%m-%d",
+          return.year   = TRUE,
+          verbose       = verbose
+        )
+      },
+      error = function(e) {
+        stop("Failed to generate calendar phenological stages with 'CoveR::stage.calendar.DOY'. Error: ", conditionMessage(e))
+      }
+    )
 
-  # Empty the calendar if the focus is to the previous year for Cover Crop
-  if (is.cover.crop && period.focus == "preparation") {
-    calendar.stage[calendar.stage == stage.end] <- NA
-  }
+    calendar.stage <- stage.calendar$calendar
+    focus.year <- stage.calendar$year
+    stage.calendar <- NULL # save memory
 
-  # ----- Step 3: Fill calendar with SLR values -----
-
-  if (verbose) message("[STEP 3] Building calendar of SLR...")
-
-  # Extract SLR information from reference
-  crop.SLR.ref <- tryCatch(
-    expr = {
-      CoveR::crop.finder(
-        data    = ref.SLR.data,
-        columns = SLR.cols,
-        values  = SLR.values
-      )
-    },
-    error = function(e) {
-      stop("Soil loss ratio information not found in 'ref.SLR.data'. Error: ", conditionMessage(e))
+    # Empty the calendar if the focus is to the previous year for Cover Crop
+    if (is.cover.crop && period.focus == "preparation") {
+      calendar.stage[calendar.stage == stage.end] <- NA
     }
-  )
-
-  crop.SLR <- crop.SLR.ref[all.stages]
-  crop.SLR <- unlist(crop.SLR)
-
-  calendar.SLR <- CoveR::fill.in.calendar(
-    stage.calendar  = calendar.stage,
-    filling.stages  = crop.SLR,
-    unnamed         = TRUE,
-    integer.val     = TRUE,
-    strict          = TRUE
-  )
 
 
-  # ----- Step 4: Aggregate SLR by resolution -----
+    # ----- Step 3: Fill calendar with SLR values -----
 
-  if (verbose) message("[STEP 4] Aggregating ", resolution, " SLR values...")
+    if (verbose) message("[STEP 3] Building calendar of SLR...")
 
-  aggr.SLR <- CoveR::aggregate.by.resolution(
-    x            = calendar.SLR,
-    year         = focus.year,
-    resolution   = resolution,
-    FUN          = aggregate.FUN,
-    round.digits = 0,
-    na.rp        = na.rp,
-    return.vec   = TRUE
-  )
+    # Extract SLR information from reference
+    crop.SLR.ref <- tryCatch(
+      expr = {
+        CoveR::crop.finder(
+          data    = ref.SLR.data,
+          columns = SLR.cols,
+          values  = SLR.values,
+          ignore.no.match = FALSE,
+        )
+      },
+      error = function(e) {
+        stop("Failed to find soil loss ratio information not found in 'ref.SLR.data'. Error: ", conditionMessage(e))
+      }
+    )
+
+    # Extract stages SLR values
+    crop.SLR <- unlist(crop.SLR.ref[all.stages])
+
+    calendar.SLR <- tryCatch(
+      expr = {
+        CoveR::fill.in.calendar(
+          stage.calendar  = calendar.stage,
+          filling.stages  = crop.SLR,
+          unnamed         = TRUE,
+          integer.val     = TRUE,
+          strict          = TRUE
+        )
+      },
+      error = function(e) {
+        stop("Failed to built SLR calendar with 'CoveR::fill.in.calendar'. Error: ", conditionMessage(e))
+      }
+    )
+
+    # ----- Step 4: Aggregate SLR by resolution -----
+
+    if (verbose) message("[STEP 4] Aggregating ", resolution, " SLR values...")
+
+    aggr.SLR <- tryCatch(
+      expr = {
+        CoveR::aggregate.by.resolution(
+          x            = calendar.SLR,
+          year         = focus.year,
+          resolution   = resolution,
+          FUN          = aggregate.FUN,
+          round.digits = 0,
+          na.rp        = na.rp,
+          return.vec   = TRUE
+        )
+      },
+      error = function(e) {
+        stop("Failed to aggregate SLR calendar with 'CoveR::aggregate.by.resolution'. Error: ", conditionMessage(e))
+      }
+    )
+
+    # test the SLR value to know if it is a ratio or percentage
+    if (any(aggr.SLR >= 1)) {
+      SLR.ratio <- 100
+    } else {
+      SLR.ratio <- 1
+    }
+
+  } else {
+    if (verbose) message(" ...there is no data phenological and SLR data for this crop. Skipping SLR calendar building and calculation...")
+    focus.year <- year - if (period.focus == "preparation") {1L} else {0L}
+  }
 
 
   # ----- Step 5: Relative erosivity.values (REI) by resolution -----
+  if (!has.information.crop) {
+    if (verbose) message("[STEP 2] Aggregating and calculating ", resolution, " REI...")
+  } else {
+    if (verbose) message("[STEP 5] Aggregating and calculating ", resolution, " REI...")
+  }
 
-  if (verbose) message("[STEP 5] Aggregating and calculating ", resolution, " REI...")
-
-  aggr.REI <- CoveR::relative.by.resolution(
-    x             = erosivity.values,
-    year          = focus.year,
-    resolution    = resolution,
-    aggregate.FUN = sum,
-    round.digits  = digits.rel.dur,
-    na.rp         = na.rp,
-    return.simp   = FALSE
+  aggr.REI <- tryCatch(
+    expr = {
+      CoveR::relative.by.resolution(
+        x             = erosivity.values,
+        year          = focus.year,
+        resolution    = resolution,
+        aggregate.FUN = sum,
+        round.digits  = digits.rel.dur,
+        na.rp         = na.rp,
+        return.simp   = FALSE
+      )
+    },
+    error = function(e) {
+      stop("Failed to aggregate erosivity and calculate REI data with 'CoveR::relative.by.resolution'. Error: ", conditionMessage(e))
+    }
   )
 
   aggr.Ero <- aggr.REI$aggregated
@@ -377,68 +464,141 @@ compute.crop.Cfactor <- function(
 
 
   # ----- Step 6: C-factor (resolution-wise and annual) -----
+  if (has.information.crop) {
+    if (verbose) message("[STEP 5] Calculating ", resolution, " SLR x REI...")
 
-  if (verbose) message("[STEP 5] Calculating ", resolution, " SLR*REI...")
+    aggr.Cfac <- tryCatch(
+      expr = {
+        CoveR::multiply.by.resolution(
+          x            = aggr.SLR / SLR.ratio,
+          y            = aggr.REI,
+          resolution   = resolution,
+          year         = focus.year,
+          round.digits = digits.Cfac,
+          na.rp        = na.rp
+        )
+      },
+      error = function(e) {
+        stop("Failed to calculate '", resolution,"' SLR x REI with 'CoveR::multiply.by.resolution'. Error: ", conditionMessage(e))
+      }
+    )
 
-  aggr.Cfac <- CoveR::multiply.by.resolution(
-    x            = aggr.SLR / 100,
-    y            = aggr.REI,
-    resolution   = resolution,
-    year         = focus.year,
-    round.digits = digits.Cfac,
-    na.rp        = na.rp
-  )
+    if (verbose) message("[STEP 6] Calculating annual C-factor...")
 
-  if (verbose) message("[STEP 6] Calculating annual C-factor...")
+    Cfactor.annual <- round(sum(aggr.Cfac, na.rm = FALSE), digits.Cfac)
 
-  Cfactor.annual <- round(sum(aggr.Cfac, na.rm = FALSE), digits.Cfac)
+  } else {
+
+    if (verbose) message("[STEP 3] Looking for reference annual C-factor...")
+
+    if (!missing(ref.Cfactor)) {
+
+      Cfactor.annual.crop <- tryCatch(
+        expr = {
+          unlist(CoveR::crop.finder(
+            data            = ref.Cfactor,
+            columns         = col.ref.Cfactor,
+            values          = crop.Cfac.value, # should be extracted from crop information
+            ignore.no.match = TRUE
+          ))
+        },
+        error = function(e) {
+          stop("Failed to find reference C-factor with 'CoveR::crop.finder'. Error: ", conditionMessage(e))
+        }
+      )
+      Cfactor.annual <- Cfactor.annual.crop[col.ref.Cfactor.val]
+
+      if (is.null(Cfactor.annual.crop)) {
+        if (verbose) {message("...no reference annual C-factor found")}
+        Cfactor.annual <- NA
+      }
+    } else {
+      if (verbose) message(" ...no reference annual C-factor provided. Skipped")
+    }
+  }
+
 
   if (verbose) message("...calculation completed")
 
-
   # ----- Output -----
+  if (has.information.crop) {
 
-  if (return.format %in% c("extensive", "compiled")) {
+    if (return.format %in% c("extensive", "compiled")) {
 
-    information <- c(
-      pheno.data.crop,
-      aggr.SLR,
-      aggr.Ero,
-      aggr.REI,
-      aggr.Cfac,
-      Cfactor.annual
+      information <- unlist(c(
+        pheno.data.crop,
+        crop.Cfac.value,
+        aggr.SLR,
+        aggr.Ero,
+        aggr.REI,
+        aggr.Cfac,
+        Cfactor.annual
+      ))
+
+      names(information) <- c(
+        names(pheno.data.crop),
+        names(crop.Cfac.value),
+        paste0("SLR_", names(aggr.SLR)),
+        paste0("Ero_", names(aggr.Ero)),
+        paste0("REI_", names(aggr.REI)),
+        paste0("Cfac.", resolution, "_", names(aggr.Cfac)),
+        paste0("Cfac.annual_", focus.year)
+      )
+    }
+
+    to.return <- switch(
+      return.format,
+      "extensive" = list(
+        information        = information,
+        Ref.pheno.dates    = pheno.stage.dates,
+        calendar.stage     = calendar.stage,
+        calendar.SLR       = calendar.SLR,
+        SLR.resolution     = aggr.SLR,
+        Ero.resolution     = aggr.Ero,
+        REI.resolution     = aggr.REI,
+        Cfactor.resolution = aggr.Cfac,
+        Cfactor.annual     = Cfactor.annual
+      ),
+      "compiled" = information,
+      "simple" = list(
+        Cfactor.resolution = aggr.Cfac,
+        Cfactor.annual     = Cfactor.annual
+      )
     )
-    information <- unlist(information)
+  } else {
 
-    names(information) <- c(
-      names(pheno.data.crop),
-      paste0("SLR_", names(aggr.SLR)),
-      paste0("Ero_", names(aggr.Ero)),
-      paste0("REI_", names(aggr.REI)),
-      paste0("Cfac.", resolution, "_", names(aggr.Cfac)),
-      paste0("Cfac.annual_", focus.year)
+    if (return.format %in% c("extensive", "compiled")) {
+        # Without phenology adaptation and annual C-factor
+        information <- unlist(c(
+          crop.Cfac.value,
+          aggr.Ero,
+          aggr.REI,
+          Cfactor.annual
+        ))
+
+        names(information) <- c(
+          names(crop.Cfac.value),
+          paste0("Ero_", names(aggr.Ero)),
+          paste0("REI_", names(aggr.REI)),
+          paste0("Cfac.annual_", focus.year)
+        )
+    }
+
+    to.return <- switch(
+      return.format,
+      "extensive" = list(
+        information        = information,
+        Crop               = crop.Cfac.value,
+        Ero.resolution     = aggr.Ero,
+        REI.resolution     = aggr.REI,
+        Cfactor.annual     = Cfactor.annual
+      ),
+      "compiled" = information,
+      "simple" = list(
+        Cfactor.annual     = Cfactor.annual
+      )
     )
   }
-
-  to.return <- switch(
-    return.format,
-    "extensive" = list(
-      information        = information,
-      Ref.pheno.dates    = pheno.stage.dates,
-      calendar.stage     = calendar.stage,
-      calendar.SLR       = calendar.SLR,
-      SLR.resolution     = aggr.SLR,
-      Ero.resolution     = aggr.Ero,
-      REI.resolution     = aggr.REI,
-      Cfactor.resolution = aggr.Cfac,
-      Cfactor.annual     = Cfactor.annual
-    ),
-    "compiled" = information,
-    "simple" = list(
-      Cfactor.resolution = aggr.Cfac,
-      Cfactor.annual     = Cfactor.annual
-    )
-  )
 
   return(to.return)
 }

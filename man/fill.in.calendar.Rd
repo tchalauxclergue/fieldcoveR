@@ -2,7 +2,7 @@
 % Please edit documentation in R/fill_in_calendar.R
 \name{fill.in.calendar}
 \alias{fill.in.calendar}
-\title{Fill a Stage Calendar with Custom Values}
+\title{Fill a Stage Calendar with Values per Stage}
 \usage{
 fill.in.calendar(
   stage.calendar,
@@ -13,46 +13,30 @@ fill.in.calendar(
 )
 }
 \arguments{
-\item{stage.calendar}{A vector of stage labels (character), typically the
-output of [stage.calendar.DOY()]. May contain `NA` (e.g. days before the
-first stage), which propagate as `NA` in the output.}
+\item{stage.calendar}{Character vector of per-day stage labels.}
 
-\item{filling.stages}{A named vector giving the replacement value for each
-stage label. Names must match the labels used in `stage.calendar`.}
+\item{filling.stages}{Named numeric (or coercible) vector giving the value
+to use for each stage label. Names must match the labels used in
+\code{stage.calendar}.}
 
-\item{unnamed}{Logical. If `TRUE`, strips names from the output. Default
-`FALSE`.}
+\item{unnamed}{Logical. If \code{TRUE}, strips names from the result
+(default \code{FALSE}).}
 
-\item{integer.val}{Logical. If `TRUE`, coerces the output to integer.
-Default `FALSE`.}
+\item{integer.val}{Logical. If \code{TRUE}, coerces the result to integer
+(default \code{FALSE}).}
 
-\item{strict}{Logical. If `TRUE` (default), an error is raised if some
-labels in `stage.calendar` are missing from `filling.stages`. If `FALSE`,
-missing labels are allowed and filled as `NA` (a message lists which
-labels were left unmatched). Use with caution: setting `strict = FALSE`
-disables the safeguard against typos or incomplete `filling.stages`.}
+\item{strict}{Logical. If \code{TRUE} (default), stops with an error when
+\code{stage.calendar} contains a label not found in \code{filling.stages}.
+If \code{FALSE}, such days are filled with \code{NA} instead.}
 }
 \value{
-A vector of the same length as `stage.calendar`, with labels
-  replaced by their corresponding values from `filling.stages`.
+A vector the same length as \code{stage.calendar}, with each day's stage
+  label replaced by its corresponding value from \code{filling.stages}.
 }
 \description{
-Replaces stage labels in a calendar (e.g. as produced by
-[stage.calendar.DOY()]) with corresponding values supplied in
-`filling.stages`, matched by name.
-}
-\examples{
-stage.calendar <- c("F", "F", "SB", "SB", "H", NA)
-filling.stages <- c(F = 1, SB = 2, H = 3)
-fill.in.calendar(stage.calendar, filling.stages)
-
-# Partial filling
-filling.stages2 <- c(F = 1, SB = 2)
-fill.in.calendar(stage.calendar, filling.stages2, strict = FALSE)
-
-}
-\seealso{
-[stage.calendar.DOY()]
+Replaces each day of a stage-label calendar (as produced by
+\code{\link{stage.calendar.DOY}}) with the value associated with its stage
+in \code{filling.stages}. \code{NA} stage labels propagate as \code{NA}.
 }
 \author{
 Thomas Chalaux-Clergue

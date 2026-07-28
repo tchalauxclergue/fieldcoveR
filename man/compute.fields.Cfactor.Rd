@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute_fields_Cfactor.R
 \name{compute.fields.Cfactor}
 \alias{compute.fields.Cfactor}
-\title{Compute C-factor for multiple fields and crops}
+\title{Compute C-Factor for Multiple Fields and Crops}
 \usage{
 compute.fields.Cfactor(
   year,
@@ -16,6 +16,11 @@ compute.fields.Cfactor(
   col.df.crops.surf,
   df.dictionary,
   col.dictionary,
+  col.dictionary.is.ovwint = "Overwintering",
+  col.dictionary.is.cov = "is_cover_crop",
+  ref.Cfactor,
+  col.ref.Cfactor,
+  col.ref.Cfactor.val = "Cfactor",
   ref.pheno.data,
   col.ref.pheno,
   pheno.date.format = "\%d-\%b",
@@ -23,7 +28,7 @@ compute.fields.Cfactor(
   new.pheno.stage.codes,
   ref.new.pheno.data,
   col.new.pheno,
-  col.new.pheno.code,
+  col.new.pheno.val,
   ref.SLR.data,
   col.SLR,
   path.erosivity.data,
@@ -46,229 +51,259 @@ compute.fields.Cfactor(
   note,
   save.result = TRUE,
   return.result = TRUE,
-  fileEncoding = "UTF-8",
+  fileNA = "NA",
+  fileEncoding = "",
   verbose = TRUE,
   verbose.detailed = FALSE,
   use.expected.cols = TRUE,
+  bar.width = 20,
   ...
 )
 }
 \arguments{
-\item{year}{integer. Year of interest for erosivity data and phenological
-reference.}
+\item{year}{Numeric. Year to compute the C-factor for.}
 
-\item{period.focus}{character. Temporal focus: `"harvest"` (default, uses
-reference year) or  `"preparation"` (uses year + 1 for post-harvest
-management).}
+\item{period.focus}{Character, \code{"harvest"} (default) or
+\code{"preparation"}: which end of the crop cycle \code{year} anchors to.}
 
-\item{resolution}{character. Temporal resolution for C-factor output. One
-of: `"day"`, `"week"`, `"2-week"`, `"month"`, `"2-month"`, `"3-month"`,
-`"4-month"`, `"6-month"`, `"year"`.}
+\item{resolution}{Character. Temporal resolution for the C-factor output:
+one of \code{"day"}, \code{"week"}, \code{"2-week"}, \code{"month"},
+\code{"2-month"}, \code{"3-month"}, \code{"4-month"}, \code{"6-month"},
+\code{"year"}.}
 
-\item{v.fields}{[SpatVector | character] Field polygons. Either a
-`terra::SpatVector` object or file path (shapefile, GeoJSON, etc.).
-Must contain unique field IDs.}
+\item{v.fields}{A \code{terra::SpatVector} of field polygons, or a file
+path to one. Must contain unique field IDs.}
 
-\item{col.v.fields.id}{character. Column name in `v.fields` containing unique
-field identifiers.}
+\item{col.v.fields.id}{Character. Column name in \code{v.fields} holding
+the field identifiers.}
 
-\item{df.fields.crops}{data.frame or character. Crop information per field.
-Either a data.frame or CSV file path. Must contain: field ID, crop type, and
-cultivated surface.}
+\item{df.fields.crops}{data.frame, or a CSV file path, giving the crop(s)
+grown on each field: field ID, crop type, and cultivated surface.}
 
-\item{col.df.crops.id}{character. Column name in `df.fields.crops` for field
-identifiers.}
+\item{col.df.crops.id}{Character. Column name in \code{df.fields.crops}
+for the field identifier.}
 
-\item{col.df.crops.type}{character. Column name in `df.fields.crops` for crop
-type/name.}
+\item{col.df.crops.type}{Character vector. Column name(s) in
+\code{df.fields.crops} identifying the crop.}
 
-\item{col.df.crops.surf}{character. Column name in `df.fields.crops` for
-cultivated surface area (in hectares).}
+\item{col.df.crops.surf}{Character. Column name in \code{df.fields.crops}
+for the cultivated surface area (hectares).}
 
-\item{df.dictionary}{data.frame or character. Crop dictionary mapping crop
-names to soil loss ratio (SLR) and phenological traits. Either a data.frame
-or CSV file path.}
+\item{df.dictionary}{data.frame, or a CSV file path, mapping crops to
+their SLR/phenological/C-factor identity.}
 
-\item{col.dictionary}{character vector. Column names in `df.dictionary` used
-to match crops in `df.fields.crops` (e.g., `c("crop.name", "crop.code")`).}
+\item{col.dictionary}{Character vector. Column name(s) in
+\code{df.dictionary} used to match crops (should correspond to
+\code{col.df.crops.type}).}
 
-\item{ref.pheno.data}{data.frame or character. Reference phenological data
-for standard crop calendars. Either a data.frame or CSV file path.}
+\item{col.dictionary.is.ovwint}{Character. Column in \code{df.dictionary}
+giving overwintering status (default \code{"Overwintering"}).}
 
-\item{col.ref.pheno}{character vector. Column names in `ref.pheno.data`
-identifying crops and phenological stages.}
+\item{col.dictionary.is.cov}{Character. Column in \code{df.dictionary}
+giving cover-crop status (default \code{"is_cover_crop"}).}
 
-\item{pheno.date.format}{character. Date format in phenological data.
-Default: `"\%d-\%b"` (e.g., "15-Apr").}
+\item{ref.Cfactor}{data.frame, or a CSV file path, of reference annual
+C-factor values per crop, used as a fallback when a crop has no
+phenological data.}
 
-\item{path.to.new.pheno}{character. Directory path to custom/updated
-phenological raster files (optional). If provided, overrides reference
-phenology with spatially explicit data.}
+\item{col.ref.Cfactor}{Character. Column name in \code{ref.Cfactor} used to
+match crops.}
 
-\item{new.pheno.stage.codes}{character vector. Stage codes used in custom
-phenology rasters.}
+\item{col.ref.Cfactor.val}{Character. Column in \code{ref.Cfactor} holding
+the annual C-factor value (default \code{"Cfactor"}).}
 
-\item{ref.new.pheno.data}{data.frame or character. Metadata for custom
-phenology (optional).}
+\item{ref.pheno.data}{data.frame, or a CSV file path, of reference
+phenological stage dates.}
 
-\item{col.new.pheno}{character vector. Column names identifying stages in
-custom phenology.}
+\item{col.ref.pheno}{Character vector. Column name(s) in
+\code{ref.pheno.data} used to match crops.}
 
-\item{col.new.pheno.code}{character. Column name mapping phenological codes
-in rasters.}
+\item{pheno.date.format}{Character. Date format in \code{ref.pheno.data}
+(default \code{"\%d-\%b"}, e.g. \code{"15-Apr"}).}
 
-\item{ref.SLR.data}{data.frame or character. Soil Loss Ratio (SLR) reference
-data by crop and management. Either a data.frame or CSV file path.}
+\item{path.to.new.pheno}{Character. Directory of observed phenology raster
+files (optional), used to refine reference phenology with spatially
+explicit data.}
 
-\item{col.SLR}{character vector. Column names in `ref.SLR.data` identifying
-SLR values.}
+\item{new.pheno.stage.codes}{Named numeric vector with elements
+\code{"preparation"} and \code{"harvest"}: the stage codes used to
+identify start/end phenology rasters.}
 
-\item{path.erosivity.data}{character. Directory path to rainfall erosivity
-raster files (required if `r.erosivity.data = NULL`).}
+\item{ref.new.pheno.data}{data.frame, or a CSV file path, linking crops to
+their observed phenology raster label.}
 
-\item{r.erosivity.data}{[SpatRaster | list | NULL] Pre-loaded rainfall
-erosivity rasters (optional). If `NULL`, automatically loaded from
-`path.erosivity.data` at specified `resolution.erosivity`.}
+\item{col.new.pheno}{Character vector. Column name(s) in
+\code{ref.new.pheno.data} used to match crops.}
 
-\item{resolution.erosivity}{[character | NULL] Temporal resolution for
-erosivity data (default: matches `resolution`). Used only if
-`r.erosivity.data = NULL`.}
+\item{col.new.pheno.val}{Character. Column in \code{ref.new.pheno.data}
+giving the crop label used in raster file names.}
 
-\item{stage.start}{character. Initial phenological stage (default: `"SB"`
-- sowing/sprouting).}
+\item{ref.SLR.data}{data.frame, or a CSV file path, of reference Soil Loss
+Ratio (SLR) values by crop/management.}
 
-\item{stage.end}{character. Final phenological stage (default: `"H"` -
+\item{col.SLR}{Character vector. Column name(s) in \code{ref.SLR.data} used
+to match crop/management.}
+
+\item{path.erosivity.data}{Character. Directory of rainfall erosivity
+raster files (required if \code{r.erosivity.data = NULL}).}
+
+\item{r.erosivity.data}{Optional pre-loaded rainfall erosivity rasters
+(\code{SpatRaster}, list, or \code{NULL}). If \code{NULL} (default),
+loaded from \code{path.erosivity.data} at \code{resolution.erosivity}.}
+
+\item{resolution.erosivity}{Character or \code{NULL}. Temporal resolution
+for erosivity data; defaults to \code{resolution} if \code{NULL}. Used
+only if \code{r.erosivity.data = NULL}.}
+
+\item{stage.start}{Character. First phenological stage (default
+\code{"SB"}, sowing/sprouting).}
+
+\item{stage.end}{Character. Final phenological stage (default \code{"H"},
 harvest).}
 
-\item{all.stages}{character vector. All phenological stages tracked.
-Default: `c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")`.}
+\item{all.stages}{Character vector of all phenological stages tracked
+(default \code{c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")}).}
 
-\item{crop.stages}{character vector. Stages defining the crop cycle
+\item{crop.stages}{Character vector of stages making up the crop cycle
 (default: sowing to harvest).}
 
-\item{cover.stages}{character vector. Stages when vegetation provides
-soil cover.}
+\item{cover.stages}{Character vector of stages used for cover crops without
+phenological data.}
 
-\item{prep.stages}{character vector. Stages related to soil preparation
-(default: `"F"`).}
+\item{prep.stages}{Character vector of soil-preparation stages (default
+\code{"F"}).}
 
-\item{pheno.skip.format}{character. Label for missing/skipped phenological
-information (default: `"n.r."`).}
+\item{pheno.skip.format}{Character. Placeholder for missing phenological
+information (default \code{"n.r."}).}
 
-\item{round.digits}{integer. Decimal places for rounding C-factor values
-(default: `2`).}
+\item{round.digits}{Integer. Decimal places for SLR aggregation (default
+\code{2}).}
 
-\item{digits.field.surf}{integer. Decimal places for rounding field surface
-areas (default: `2`).}
+\item{digits.field.surf}{Integer. Decimal places for field surface areas
+(default \code{2}).}
 
-\item{digits.erosivity}{integer. Decimal places for erosivity values
-(default: `0`).}
+\item{digits.erosivity}{Integer. Decimal places for erosivity values
+(default \code{0}).}
 
-\item{digits.rel.dur}{integer. Decimal places for relative duration
-calculations (default: `4`).}
+\item{digits.rel.dur}{Integer. Decimal places for relative duration/REI
+calculations (default \code{4}).}
 
-\item{digits.Cfac}{integer. Decimal places for C-factor outputs
-(default: `2`).}
+\item{digits.Cfac}{Integer. Decimal places for C-factor outputs (default
+\code{2}).}
 
-\item{r.file.format}{character. Raster file extension for erosivity
-and phenology (default: `".tif"`).}
+\item{r.file.format}{Character. Raster file extension for erosivity and
+phenology rasters (default \code{".tif"}).}
 
-\item{save.dir}{character. Directory for saving output CSV files. If
-missing, defaults to `getwd()`.}
+\item{save.dir}{Character. Directory to save output CSV files and cache
+rasters to. Defaults to \code{getwd()} if missing.}
 
-\item{note}{character. Optional descriptive suffix appended to output
-filenames.}
+\item{note}{Character. Optional suffix appended to output filenames.}
 
-\item{save.result}{logical. If `TRUE` (default), saves results to CSV files
-in `save.dir`.}
+\item{save.result}{Logical. If \code{TRUE} (default), saves results to CSV
+files in \code{save.dir}.}
 
-\item{return.result}{logical. If `TRUE` (default), returns results as list;
-if `FALSE`, returns `invisible(NULL)`.}
+\item{return.result}{Logical. If \code{TRUE} (default), returns results as
+a list; if \code{FALSE}, returns \code{invisible(NULL)}.}
 
-\item{fileEncoding}{character. Encoding for CSV output (default: `"UTF-8"`).}
+\item{fileNA}{Character string. The string to use for missing values in
+the data (default: \code{"NA"})}
 
-\item{verbose}{logical. If `TRUE` (default), prints progress messages.}
+\item{fileEncoding}{Character string. if non-empty declares the encoding
+to be used on a file (not a connection) so the character data can be
+re-encoded as they are written. See \code{\link[base]{file}}.}
 
-\item{verbose.detailed}{logical. If `TRUE`, prints detailed diagnostic information (default:
-`FALSE`).}
+\item{verbose}{Logical. If \code{TRUE} (default), prints a progress bar
+and warnings about missing/failed field-crop combinations.}
 
-\item{use.expected.cols}{logical. If `TRUE` (default), standardises output
-column order and warns of unexpected/missing columns.}
+\item{verbose.detailed}{Logical. If \code{TRUE}, prints detailed
+diagnostic information (default \code{FALSE}).}
+
+\item{use.expected.cols}{Logical. If \code{TRUE} (default), standardises
+output column order and warns about unexpected/missing columns.}
 
 \item{...}{Additional arguments passed to
-`CoveR::compute.field.crop.Cfactor()`.}
+\code{\link{compute.field.crop.Cfactor}}.}
 }
 \value{
-If `return.result = TRUE`, returns a list with three elements:
-  - `$crops`: data.frame. Absolute C-factor values per field–crop combination.
-  - `$crops.relative`: data.frame. C-factors weighted by relative crop surface area.
-  - `$field.simplified`: data.frame. Aggregated field-level C-factors (sum of relative crop values).
+If \code{return.result = TRUE}, a list with:
+  \itemize{
+    \item \code{crops}: data.frame. C-factor values per field-crop
+      combination.
+    \item \code{crops.relative}: data.frame. C-factors weighted by
+      relative crop surface area.
+    \item \code{field.simplified}: data.frame. Field-level C-factors
+      (sum of relative crop values).
+    \item \code{missing.ids}: character vector. Field IDs with no matching
+      row in \code{df.fields.crops}.
+    \item \code{crops.errors}: data.frame. One row per field-crop
+      combination that failed to compute, with the field ID, crop
+      identity, and error message (empty if none failed).
+  }
+  If \code{return.result = FALSE}, invisibly returns \code{NULL} (results
+  are still saved to disk if \code{save.result = TRUE}).
 
-  If `return.result = FALSE`, invisibly returns `NULL` (results saved to disk only).
-
-  Output CSV filenames follow the pattern: `Cfactor_[year]_[period.focus]_[note]_[suffix].csv`
+  Output CSV filenames follow the pattern
+  \code{Cfactor_[year]_[period.focus]_[note]_[suffix].csv}.
 }
 \description{
-Calculates the crop cover C-factor for multiple fields and crops
- across a specified year, accounting for phenological stages, soil loss ratios,
- and rainfall erosivity. Results are computed at specified temporal resolution
- and summarised at both crop and field levels.
+Computes the RUSLE C-factor for every field in \code{v.fields} and every
+crop grown on it (as listed in \code{df.fields.crops}), for one year and
+at a given temporal resolution. Each field-crop combination is computed
+via \code{\link{compute.field.crop.Cfactor}}; results are combined into a
+single table, and relative (surface-weighted) C-factors are calculated per
+field.
 }
 \details{
-## Processing workflow
+\strong{Processing steps:} (1) load/validate inputs; (2) pre-load rainfall
+erosivity rasters if not supplied; (3) compute the C-factor of every
+field-crop combination; (4) standardise columns across all combinations
+(missing columns filled with \code{NA}); (5) compute surface-weighted
+relative C-factors per field; (6) save results to CSV and/or return them.
 
-1. **Validation**: Validates inputs, loads spatial and tabular data as required.
-2. **Erosivity**: Pre-loads rainfall erosivity rasters if not provided.
-3. **Field iteration**: For each field with crop information:
-   - Extracts field polygon and associated crops.
-   - Computes C-factor per crop via `CoveR::compute.field.crop.Cfactor()`.
-4. **Standardisation**: Harmonises column structure across all crops (adds missing columns as `NA`).
-5. **Aggregation**: Calculates relative C-factors weighted by crop surface area.
-6. **Output**: Saves results and/or returns as list.
+\strong{Missing data handling:} fields in \code{v.fields} with no matching
+row in \code{df.fields.crops} are retained with \code{NA} for computed
+columns (reported in \code{$missing.ids}). Field-crop combinations that
+fail to compute - e.g. no correspondence in \code{df.dictionary},
+\code{ref.pheno.data}, \code{ref.SLR.data} or \code{ref.Cfactor} - are also
+retained with \code{NA} rather than aborting the whole run (reported in
+\code{$crops.errors}). In both cases, a summary warning is issued.
 
-## Column naming conventions
-
-- **Temporal C-factor**: `Cfac.[resolution]_[date_pattern]` (e.g., `Cfac.month_01-Jan`)
-- **Annual C-factor**: `Cfac.annual_[year]`
-- **Relative variants**: Prefixed with `rel.` (e.g., `rel.Cfac.month_01-Jan`)
-- **Phenology**: `Date.ref_[stage]`, `Date.obs_[stage]`, `Rel.dur_[stage]`
-
-## Missing data handling
-
-Fields without crop information are retained in output with `NA` for computed columns
-and a warning message listing affected field IDs (unless `verbose = FALSE`).
+\strong{Column naming:} temporal C-factor columns are named
+\code{Cfac.[resolution]_[date_pattern]} (e.g. \code{Cfac.month_2018-01}),
+the annual C-factor is \code{Cfac.annual_[year]}, and their
+surface-weighted counterparts are prefixed with \code{rel.}.
 }
 \examples{
 \dontrun{
-  # Basic usage
-  results <- compute.fields.Cfactor(
-    year                = 2018,
-    period.focus        = "harvest",
-    resolution          = "month",
-    v.fields            = "fields.shp",
-    col.v.fields.id     = "field_id",
-    df.fields.crops     = "crops.csv",
-    col.df.crops.id     = "field_id",
-    col.df.crops.type   = "crop_name",
-    col.df.crops.surf   = "surface_ha",
-    df.dictionary       = "crop_dict.csv",
-    col.dictionary      = c("crop_name", "code"),
-    ref.pheno.data      = "phenology_ref.csv",
-    col.ref.pheno       = c("crop_name", "stage", "doy"),
-    ref.SLR.data        = "slr_data.csv",
-    col.SLR             = "slr_value",
-    path.erosivity.data = "./erosivity_rasters/",
-    save.dir            = "./outputs/",
-    note                = "validation_2024"
-  )
+results <- compute.fields.Cfactor(
+  year                = 2018,
+  period.focus        = "harvest",
+  resolution          = "month",
+  v.fields            = "fields.shp",
+  col.v.fields.id     = "field_id",
+  df.fields.crops     = "crops.csv",
+  col.df.crops.id     = "field_id",
+  col.df.crops.type   = "crop_name",
+  col.df.crops.surf   = "surface_ha",
+  df.dictionary       = "crop_dict.csv",
+  col.dictionary      = "crop_name",
+  ref.Cfactor         = "ref_cfactor.csv",
+  col.ref.Cfactor     = "crop_name",
+  ref.pheno.data      = "phenology_ref.csv",
+  col.ref.pheno       = c("crop_name", "stage", "doy"),
+  ref.SLR.data        = "slr_data.csv",
+  col.SLR             = "crop_name",
+  path.erosivity.data = "./erosivity_rasters/",
+  save.dir            = "./outputs/",
+  note                = "validation_2024"
+)
 
-  # Access results
-  str(results$field.simplified)
+str(results$field.simplified)
 }
 
 }
 \seealso{
-[CoveR::compute.field.crop.Cfactor()], [terra::vect()], [terra::crs()]
+\code{\link{compute.field.crop.Cfactor}}, \code{\link[terra]{vect}}
 }
 \author{
 Thomas Chalaux-Clergue

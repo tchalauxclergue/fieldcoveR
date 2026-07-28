@@ -2,7 +2,7 @@
 % Please edit documentation in R/simulate_daily_erosivity.R
 \name{simulate.daily.erosivity}
 \alias{simulate.daily.erosivity}
-\title{Simulate a random daily rainfall erosivity series for a full year}
+\title{Simulate a Synthetic Daily Rainfall Erosivity Series}
 \usage{
 \method{simulate}{daily.erosivity}(
   year,
@@ -17,80 +17,51 @@
 )
 }
 \arguments{
-\item{year}{Single numeric value. Determines the number of days
-(leap year aware) and is used to build \code{Date} names for the
-output vector.}
+\item{year}{Single numeric. Year to simulate.}
 
-\item{p.rain}{Numeric in [0, 1]. Probability that a given day has
-non-zero erosivity. Default \code{0.35}.}
+\item{p.rain}{Single numeric in [0, 1]. Baseline daily probability of rain
+(default \code{0.35}).}
 
-\item{shape}{Positive numeric. Shape parameter of the Gamma distribution
-used for non-zero erosivity values. Default \code{0.8} (right-skewed,
-many small events, occasional large ones).}
+\item{shape}{Single positive numeric. Shape parameter of the Gamma
+distribution used for rain-day erosivity (default \code{0.8}).}
 
-\item{scale}{Positive numeric. Scale parameter of the Gamma distribution.
-Default \code{15}, giving a mean non-zero daily erosivity of
-\code{shape * scale}.}
+\item{scale}{Single positive numeric. Scale parameter of the Gamma
+distribution used for rain-day erosivity (default \code{15}).}
 
-\item{seasonal}{Logical. If \code{TRUE} (default), applies a seasonal
-modulation (sinusoidal) to \code{p.rain} to mimic wet/dry seasons
-rather than uniform daily probability throughout the year.}
+\item{seasonal}{Logical. If \code{TRUE} (default), \code{p.rain} varies
+seasonally (cosine curve peaking at \code{peak.doy}); if \code{FALSE},
+\code{p.rain} is constant across the year.}
 
-\item{peak.doy}{Numeric, day-of-year of maximum rain probability, used
-only if \code{seasonal = TRUE}. Default \code{200} (~mid-July,
-Northern Hemisphere summer peak — adjust to your context).}
+\item{peak.doy}{Single numeric. Day-of-year where rain probability peaks,
+used only if \code{seasonal = TRUE} (default \code{200}).}
 
-\item{seasonal.amplitude}{Numeric in [0, 1]. Amplitude of the seasonal
-modulation around \code{p.rain} (as a multiplicative factor). Default
-\code{0.6}.}
+\item{seasonal.amplitude}{Single numeric in [0, 1]. Relative amplitude of
+the seasonal variation in rain probability, used only if
+\code{seasonal = TRUE} (default \code{0.6}).}
 
-\item{round.digits}{Integer or \code{NULL}. Number of decimal digits to
-round output values to. Default \code{1}. Use \code{NULL} for no
-rounding.}
+\item{round.digits}{Integer or \code{NULL}. Decimal places to round
+erosivity values to; \code{NULL} disables rounding (default \code{1}).}
 
-\item{seed}{Optional single numeric value for
-\code{set.seed()}, ensuring reproducibility. Default \code{NULL}
-(no seed set).}
+\item{seed}{Integer or \code{NULL}. If supplied, passed to
+\code{\link[base]{set.seed}} for reproducibility (default \code{NULL}).}
 }
 \value{
-A named numeric vector of length 365 (or 366 for leap years),
-  with names formatted as \code{"YYYY-MM-DD"} and values representing
-  simulated daily erosivity (non-negative, zero-inflated).
+Named numeric vector of daily erosivity values (0 on non-rain
+  days), one per day of \code{year}, named with the corresponding date
+  (\code{"\%Y-\%m-\%d"}).
 }
 \description{
-Generates a synthetic daily time series of rainfall erosivity (EI),
-suitable for testing functions such as \code{aggregate.by.resolution()}
-or \code{relative.by.resolution()}. Erosivity is modeled as a
-zero-inflated process: each day has a probability \code{p.rain} of
-producing erosivity, and non-zero values are drawn from a Gamma
-distribution (right-skewed, as is typical of rainfall erosivity).
-}
-\details{
-Day-of-year rain probability, when \code{seasonal = TRUE}, is computed as:
-\deqn{p_i = p.rain \times (1 + amplitude \times \cos(2\pi (DOY_i - peak.doy)/n.days))}
-clipped to \eqn{[0, 1]}. This creates a smooth single-peak wet season;
-for two wet seasons (bimodal), consider running the function twice on
-two sub-periods and combining, or request a bimodal variant.
+Generates a synthetic daily erosivity series for \code{year}: each day
+independently has a rain/no-rain outcome (probability \code{p.rain},
+optionally varying seasonally around \code{peak.doy}), and rain days draw
+an erosivity value from a Gamma distribution. Intended for testing and
+examples, not as a substitute for observed/modelled erosivity data.
 }
 \examples{
-\dontrun{
-daily.erosivity <- simulate.daily.erosivity(
-  year     = 2015,
-  p.rain   = 0.35,
-  shape    = 0.8,
-  scale    = 15,
-  seasonal = TRUE,
-  seed     = 123
-)
+erosivity <- simulate.daily.erosivity(year = 2024, seed = 1)
+head(erosivity)
 
-plot(daily.erosivity, type = "h", main = "Simulated daily erosivity, 2015")
-
-monthly.erosivity <- aggregate.by.resolution(
-  x          = daily.erosivity,
-  year       = 2015,
-  resolution = "month",
-  FUN        = sum
-)
 }
-
+\author{
+Thomas Chalaux-Clergue
 }

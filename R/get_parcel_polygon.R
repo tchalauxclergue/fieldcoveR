@@ -1,61 +1,36 @@
 #' Extract Parcel Polygon(s) from a SpatVector
 #'
-#' Retrieves one or multiple parcel polygons from a SpatVector object or file
-#' based on parcel identifier(s). Returns a single SpatVector for single queries
-#' or a named list of SpatVectors for multiple queries, preserving traceability.
+#' Retrieves one or more parcel polygons from a SpatVector (or a file path to
+#' one) by matching \code{parcel.id} against \code{v.id.column}.
 #'
-#' @param parcel.id
-#'   Character string or numeric/character vector specifying parcel identifier(s).
-#'   Coerced to character internally. Single value triggers simplified return format.
-#'
-#' @param v.parcels
-#'   Either a `SpatVector` object or a file path (character) to a vector file
-#'   (e.g., GeoPackage, Shapefile, GeoJSON).
-#'
-#' @param v.id.column
-#'   Character string naming the column in `v.parcels` containing unique
-#'   parcel identifiers. Must exist in the input SpatVector.
-#'
-#' @param verbose
-#'   Logical. If `TRUE`, prints loading messages and warnings for missing or
-#'   duplicate parcel matches. Default: `TRUE`.
+#' @param parcel.id Character or numeric vector of parcel identifier(s) to
+#'   look up. A single value returns a \code{SpatVector} directly; multiple
+#'   values return a named list.
+#' @param v.parcels Either a \code{SpatVector} object or a file path
+#'   (character) to a vector file (e.g. GeoPackage, Shapefile, GeoJSON).
+#' @param v.id.column Character. Column name in \code{v.parcels} containing
+#'   the parcel identifiers.
+#' @param verbose Logical. If \code{TRUE} (default), prints a loading message
+#'   and warns about missing or duplicate matches.
 #'
 #' @return
-#'   **Single query** (`length(parcel.id) == 1`): Returns a `SpatVector` containing
-#'   all matching polygon(s). Empty `SpatVector` if no match found.
+#'   If \code{length(parcel.id) == 1}: a \code{SpatVector} with the matching
+#'   polygon(s) (empty if none match).
 #'
-#'   **Multiple queries** (`length(parcel.id) > 1`): Returns a named list of
-#'   `SpatVector` objects, with names corresponding to input `parcel.id` values.
-#'   Individual list elements may be empty if no match exists for that ID.
-#'
-#' @details
-#'   - Vectorised extraction maximises efficiency for multiple parcel IDs.
-#'   - Handles duplicates gracefully (returns all matching polygons).
-#'   - Column existence is validated before extraction.
-#'   - File paths are loaded only once per function call.
+#'   If \code{length(parcel.id) > 1}: a named list of \code{SpatVector}
+#'   objects, one per \code{parcel.id} (empty \code{SpatVector} for IDs with
+#'   no match).
 #'
 #' @examples
-#'   \dontrun{
-#'   # Load parcel vector
-#'   v.parcels <- terra::vect("parcels.gpkg")
+#' \dontrun{
+#' v.parcels <- terra::vect("parcels.gpkg")
 #'
-#'   # Single parcel extraction
-#'   parcel.001 <- get.parcel.polygon(
-#'     parcel.id = "P001",
-#'     v.parcels = v.parcels,
-#'     v.id.column = "parcel_code"
-#'   )
-#'
-#'   # Multiple parcel extraction
-#'   multiple.parcels <- get.parcel.polygon(
-#'     parcel.id = c("P001", "P002", "P003"),
-#'     v.parcels = v.parcels,
-#'     v.id.column = "parcel_code"
-#'   )
-#'   # Returns: list(P001 = SpatVector, P002 = SpatVector, P003 = SpatVector)
-#'   }
-#'
-#' @seealso [terra::vect()], [terra::subset()]
+#' get.parcel.polygon(
+#'   parcel.id   = "DEBYLI8648000009",
+#'   v.parcels   = v.parcels,
+#'   v.id.column = "field_id"
+#' )
+#' }
 #'
 #' @author Thomas Chalaux-Clergue
 #'

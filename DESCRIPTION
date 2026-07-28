@@ -1,11 +1,12 @@
 Type: Package
 Package: CoveR
-Title: What the Package Does (Title Case)
+Title: Calculate field C-factor from cultivated crops
 Version: 0.1.0
 DOI: 
 Date: 2026
 Authors@R: c(
-  person("Thomas", "Chalaux-Clergue", role = c("cre", "aut", "cph"), email = "thomaschalaux@icloud.com", comment = c(ORCID = "0000-0003-3525-832X"))
+  person("Thomas", "Chalaux-Clergue", role = c("cre", "aut", "cph"), email = "thomaschalaux@icloud.com", comment = c(ORCID = "0000-0003-3525-832X")),
+  person("Kay", "Seufferheld", role = c("ctb"), email = "kay.seufferheld@uni-a.de", comment = c(ORCID = "0009-0007-2555-7314"))
   )
 Maintainer:
   Thomas Chalaux-Clergue <thomaschalaux@icloud.com>
@@ -17,7 +18,9 @@ License: CeCILL 2.1
 Depends: R (>= 4.1.0)
 Encoding: UTF-8
 Imports:
-  terra (>= 1.9-27)
+  terra (>= 1.9-27),
+  dplyr (>= 1.2.1),
+  SedConnectivity (>= 1.0.0)
 Suggests:
     knitr,
     rmarkdown,

@@ -1,60 +1,27 @@
-#' Generate period labels or period count for a given year and resolution
+#' Label Each Day of a Year by Its Aggregation Period
 #'
-#' Computes daily period labels, unique (one-per-period) labels, or the
-#' total number of periods for a given year and temporal resolution.
+#' Assigns every day of \code{year} to a period label at the requested
+#' temporal \code{resolution} (e.g. which week, month, or 2-month block it
+#' falls in). Used to group daily values before aggregation.
 #'
-#' @param year Integer. A single numeric value giving the year used to
-#'   determine the number of days (accounting for leap years) and to build
-#'   period labels.
-#' @param resolution Character. Temporal resolution used to group days into
-#'   periods. One of \code{"day"}, \code{"week"}, \code{"2-week"},
-#'   \code{"month"}, \code{"2-month"}, \code{"3-month"}, \code{"4-month"},
-#'   \code{"6-month"}, or \code{"year"}. Default is the first value,
-#'   \code{"day"}.
-#' @param type Character. One of:
-#'   \itemize{
-#'     \item \code{"label"}: one label per day of the year (length
-#'       equal to the number of days in \code{year}).
-#'     \item \code{"unique"}: one unique label per period, in
-#'       chronological order (length equal to the number of periods).
-#'     \item \code{"duration"}: the total number of periods, as a single
-#'       numeric value.
-#'   }
-#'   Default is the first value, \code{"daily label"}.
+#' @param year Single numeric. Year to label.
+#' @param resolution Character. Temporal resolution, one of \code{"day"},
+#'   \code{"week"}, \code{"2-week"}, \code{"month"}, \code{"2-month"},
+#'   \code{"3-month"}, \code{"4-month"}, \code{"6-month"}, or \code{"year"}.
+#'   Matched via \code{match.arg()}.
+#' @param type Character. What to return: \code{"label"} (default, one label
+#'   per day), \code{"unique"} (the distinct labels, in order), or
+#'   \code{"duration"} (the number of distinct periods).
 #'
 #' @return
-#' \itemize{
-#'   \item If \code{type = "daily label"}: a character vector of length
-#'     equal to the number of days in \code{year}.
-#'   \item If \code{type = "simple label"}: a character vector with one
-#'     label per period, in chronological order.
-#'   \item If \code{type = "duration"}: a single numeric value equal to
-#'     \code{length(period.labeller(year, resolution, "simple label"))}.
-#' }
-#'
-#' @details
-#' \code{"duration"} is always computed as the number of unique labels
-#' produced by \code{"simple label"}, ensuring perfect consistency between
-#' the three \code{type} options: there is no independent formula for the
-#' number of periods.
-#'
-#' Multi-month resolutions (\code{"2-month"}, \code{"3-month"},
-#' \code{"4-month"}, \code{"6-month"}) group calendar months into
-#' consecutive blocks starting at month 1 (e.g. \code{"2-month"} groups
-#' months into Jan-Feb, Mar-Apr, etc.), and label each block with its
-#' starting month. \code{"week"} and \code{"2-week"} resolutions group days
-#' into blocks of 7 and 14 days respectively, starting from day 1 of the
-#' year; the last block of the year is therefore shorter than a full period
-#' whenever the year length is not an exact multiple of 7 (or 14) days,
-#' which produces one additional (partial) period (e.g. 53 weeks or 27
-#' two-week periods instead of 52 or 26 for a 365-day year).
+#'   Depending on \code{type}: a character vector of daily labels
+#'   (\code{"label"}), a character vector of unique period labels
+#'   (\code{"unique"}), or a single integer count of periods
+#'   (\code{"duration"}).
 #'
 #' @examples
-#' \dontrun{
-#' period.labeller(2015, resolution = "month", type = "label")
-#' period.labeller(2015, resolution = "week", type = "duration")   # 53
-#' period.labeller(2015, resolution = "2-week", type = "duration") # 27
-#' }
+#' period.labeller(year = 2024, resolution = "month", type = "unique")
+#' period.labeller(year = 2024, resolution = "week", type = "duration")
 #'
 #' @author Thomas Chalaux-Clergue
 #'

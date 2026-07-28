@@ -1,69 +1,37 @@
-#' Compute Durations Between Phenological Stages
+#' Compute the Duration (in Days) Between Consecutive Phenological Stages
 #'
-#' Calculates the number of days between consecutive phenological stages
-#' from calendar dates, handling stages that are skipped (not recorded)
-#' and stages that span a year boundary (e.g. overwintering crops sown
-#' the previous calendar year).
+#' Converts a set of phenological stage dates to day-of-year, corrects for at
+#' most one year-boundary crossing (overwintering), and derives the duration
+#' between each stage and the next. Stages flagged as skipped
+#' (\code{skip.stages}) are excluded from the duration calculation and
+#' re-inserted afterwards with a duration of \code{0}.
 #'
-#' @param stages.date Character vector of stage dates, in the same order
-#'   as \code{all.stages}. Entries matching \code{skip.stages} are treated
-#'   as missing/not recorded.
+#' @param stages.date Character vector of stage dates, in the same order as
+#'   \code{all.stages}, formatted according to \code{date.format}. Entries
+#'   equal to \code{skip.stages} are treated as not recorded.
 #' @param all.stages Character vector giving the full, ordered set of
-#'   phenological stage names corresponding to \code{stages.date}.
-#' @param year Integer. Reference year used to convert dates to
-#'   day-of-year (DOY). See \code{\link{calendar.to.DOY}}.
+#'   phenological stage names matching \code{stages.date}.
+#' @param year Single numeric. Year used to resolve stage dates to
+#'   day-of-year.
 #' @param final.stage.duration Integer. Conventional duration (in days)
-#'   assigned to the last stage in \code{all.stages} (e.g. harvest = 1 day
-#'   by definition). Default \code{1L}.
-#' @param date.format Character. Date format string (as used by
-#'   \code{\link[base]{strptime}}) matching \code{stages.date}, e.g. \code{"\%d-\%b"}.
-#' @param skip.stages Character vector of placeholder values in
-#'   \code{stages.date} indicating a stage was not recorded (e.g. \code{"n.r."}).
-#'   Default \code{"n.r."}.
-#' @param return.all Logical. If \code{FALSE} (default), returns only the
-#'   named vector of stage durations. If \code{TRUE}, also returns the raw
-#'   and year-corrected DOYs, useful for diagnostics.
-#'
-#' @details
-#' Stages are first converted to day-of-year using \code{\link{calendar.to.DOY}}.
-#' If exactly one negative jump is detected between consecutive stage DOYs,
-#' this is interpreted as a year boundary (stages before the jump belong to
-#' \code{year - 1}) and their DOYs are shifted to negative values so that
-#' durations remain correctly ordered. More than one such jump is treated as
-#' an inconsistency in the input dates and raises an error.
-#'
-#' Stage durations are computed as the difference between consecutive
-#' (corrected) DOYs. The final stage in \code{all.stages} is not derived
-#' from a date difference and is instead assigned \code{final.stage.duration}.
-#'
-#' Stages flagged as skipped (via \code{skip.stages}) are excluded from the
-#' DOY/duration calculations, then re-inserted into the result with a
-#' duration of \code{0} at their original position, so the returned vector(s)
-#' always align with \code{all.stages}.
+#'   assigned to the last stage in \code{all.stages} (default \code{1L}).
+#' @param date.format Character. Date format of \code{stages.date}, as used
+#'   by \code{\link[base]{strptime}}.
+#' @param skip.stages Character. Placeholder value in \code{stages.date}
+#'   indicating a stage was not recorded (default \code{"n.r."}).
+#' @param return.all Logical. If \code{TRUE}, also returns the raw and
+#'   year-corrected day-of-year values (default \code{FALSE}).
 #'
 #' @return
-#' If \code{return.all = FALSE}: a named integer vector of stage durations
-#' (days), in the order of \code{all.stages}, with skipped stages set to \code{0}.
+#'   If \code{return.all = FALSE} (default): a named numeric vector of stage
+#'   durations (in days), one per entry in \code{all.stages} (\code{0} for
+#'   skipped stages).
 #'
-#' If \code{return.all = TRUE}: a list with three named elements, each
-#' aligned to \code{all.stages}:
-#' \describe{
-#'   \item{\code{DOY}}{Raw day-of-year for each stage (\code{NA} for skipped stages).}
-#'   \item{\code{corrected.DOYs}}{DOY adjusted for year boundary, if any (\code{NA} for skipped stages).}
-#'   \item{\code{duration}}{Stage durations in days (\code{0} for skipped stages).}
-#' }
+#'   If \code{return.all = TRUE}: a list with \code{DOY} (raw day-of-year),
+#'   \code{corrected.DOYs} (year-boundary-corrected day-of-year) and
+#'   \code{duration} (as above).
 #'
-#' @examples
-#' \dontrun{
-#' pheno.stages.duration(
-#'   stages.date = c("15-Oct", "n.r.", "10-Mar", "25-Mar", "05-Apr", "20-Apr"),
-#'   all.stages  = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-#'   year        = 2024,
-#'   date.format = "%d-%b"
-#' )
-#' }
-#'
-#' @seealso \code{\link{calendar.to.DOY}}, \code{\link{duration.to.DOY}}
+#' @seealso \code{\link{calendar.to.DOY}}
 #'
 #' @author Thomas Chalaux-Clergue
 #'

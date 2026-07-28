@@ -20,7 +20,8 @@ adapt.pheno.dates(
   prep.stages = c("F"),
   skip.format = "n.r.",
   final.stage.duration = 1L,
-  digits.rel.dur = 4
+  digits.rel.dur = 4,
+  is.cover.crop = FALSE
 )
 }
 \arguments{
@@ -59,6 +60,10 @@ phenological stage names (preparation + crop stages).}
 (excluding preparation stages), starting with \code{stage.start} and
 ending with \code{stage.end}.}
 
+\item{cover.stages}{Character vector giving the ordered cover-crop stages,
+used in place of \code{crop.stages}/\code{all.stages} when
+\code{is.cover.crop = TRUE}.}
+
 \item{prep.stages}{Character vector of preparation stage(s) occurring
 before \code{stage.start} (e.g. \code{"F"}).}
 
@@ -71,6 +76,11 @@ assigned to \code{stage.end} (e.g. harvest = 1 day). Default \code{1L}.}
 
 \item{digits.rel.dur}{Integer. Number of decimal digits used when rounding
 relative stage durations. Default \code{4}.}
+
+\item{is.cover.crop}{Logical. If \code{TRUE}, treats the crop as a cover
+crop: \code{cover.stages} is used in place of \code{crop.stages}, and the
+largest-remainder sanity check on cultivation duration is skipped.
+Default \code{FALSE}.}
 }
 \value{
 A one-row data frame combining:

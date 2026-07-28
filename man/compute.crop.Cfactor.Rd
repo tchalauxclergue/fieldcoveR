@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute_crop_Cfactor.R
 \name{compute.crop.Cfactor}
 \alias{compute.crop.Cfactor}
-\title{Compute the crop C-factor from Phenological Stages, SLR and erosivity Data}
+\title{Compute a Crop's C-Factor from Phenology, SLR and Erosivity}
 \usage{
 compute.crop.Cfactor(
   year,
@@ -15,10 +15,15 @@ compute.crop.Cfactor(
   stage.end = "H",
   period.focus = c("harvest", "preparation"),
   pheno.date.format = "\%d-\%b",
+  ref.Cfactor,
+  col.ref.Cfactor,
+  crop.Cfac.value,
+  col.ref.Cfactor.val = "Cfactor",
   ref.SLR.data,
   SLR.cols,
   SLR.values,
   erosivity.values,
+  ref.annual.Cfactor,
   resolution = c("day", "week", "2-week", "month", "2-month", "3-month", "4-month",
     "6-month", "year"),
   aggregate.FUN = mean,
@@ -41,129 +46,142 @@ compute.crop.Cfactor(
 )
 }
 \arguments{
-\item{year}{Numeric. Reference year used to anchor phenological dates
-and to resolve the target calendar year (see
-\code{\link[CoveR]{stage.calendar.DOY}}).}
+\item{year}{Numeric. Reference year phenological dates are anchored to.}
 
-\item{ref.pheno.data}{A data frame containing reference phenological
-stage dates for one or more crops/conditions.}
+\item{ref.pheno.data}{data.frame of reference phenological stage dates for
+one or more crops.}
 
-\item{col.ref.pheno, pheno.values}{Column names and corresponding values
-used by \code{\link[CoveR]{crop.finder}} to select the relevant row(s)
-in \code{ref.pheno.data}.}
+\item{col.ref.pheno, pheno.values}{Column names and matching values used by
+\code{\link{crop.finder}} to select the crop's row in \code{ref.pheno.data}.}
 
-\item{new.stage.start.date, new.stage.end.date}{Optional new dates for
-\code{stage.start} and \code{stage.end}. If both are supplied, the
-phenological calendar is rescaled via
-\code{\link[CoveR]{adapt.pheno.dates}}; if either is \code{NULL}
-(default), the reference dates are used unmodified.}
+\item{new.stage.start.date, new.stage.end.date}{Optional observed dates for
+\code{stage.start}/\code{stage.end}. If both are supplied, the reference
+phenological calendar is rescaled to them via
+\code{\link{adapt.pheno.dates}}; if either is \code{NULL} (default), the
+reference dates are used as-is.}
 
-\item{stage.start, stage.end}{Character. Identifiers of the first and
-last phenological stages (default \code{"SB"} and \code{"H"}), used
-both for adapting dates and as focus stages in the stage calendar.}
+\item{stage.start, stage.end}{Character. Identifiers of the first and last
+phenological stages (default \code{"SB"} and \code{"H"}).}
 
-\item{period.focus}{Character. Either \code{"preparation"} or \code{"end"},
-indicating whether \code{year} refers to the first or the last stage.
-Passed to \code{\link[CoveR]{stage.calendar.DOY}}.}
+\item{period.focus}{Character, \code{"harvest"} or \code{"preparation"}:
+which end of the cycle \code{year} anchors to (passed to
+\code{\link{stage.calendar.DOY}}).}
 
-\item{pheno.date.format}{Character. Date format of the phenological
-information).}
+\item{pheno.date.format}{Character. Date format used in
+\code{ref.pheno.data} (default \code{"\%d-\%b"}).}
 
-\item{ref.SLR.data}{A data frame containing reference SLR (%) values
-per phenological stage.}
+\item{ref.Cfactor}{data.frame of reference annual C-factor values per crop,
+used as a fallback when there is no phenological data.}
 
-\item{SLR.cols, SLR.values}{Column names and corresponding values
-used by \code{\link[CoveR]{crop.finder}} to select the relevant row(s)
-in \code{ref.SLR.data}.}
+\item{col.ref.Cfactor}{Column name(s) in \code{ref.Cfactor} used to match the
+crop (via \code{crop.Cfac.value}).}
 
-\item{erosivity.values}{A numeric vector of daily rainfall erosivity values for
-\code{focus.year}. The number of value should fit with \code{resolution}.}
+\item{crop.Cfac.value}{Value(s) identifying the crop's row in
+\code{ref.Cfactor} (matched against \code{col.ref.Cfactor}).}
 
-\item{resolution}{Character. Temporal resolution used to aggregate SLR,
-erosivity.values and C-factor (one of \code{"day"}, \code{"week"},
+\item{col.ref.Cfactor.val}{Character. Column name in \code{ref.Cfactor}
+holding the annual C-factor value (default \code{"Cfactor"}).}
+
+\item{ref.SLR.data}{data.frame of reference SLR (\%) values per
+phenological stage.}
+
+\item{SLR.cols, SLR.values}{Column names and matching values used by
+\code{\link{crop.finder}} to select the crop's row in \code{ref.SLR.data}.}
+
+\item{erosivity.values}{Named numeric vector of daily rainfall erosivity
+values for the target year.}
+
+\item{ref.annual.Cfactor}{Currently unused.}
+
+\item{resolution}{Character. Temporal resolution for aggregating SLR,
+erosivity and C-factor: one of \code{"day"}, \code{"week"},
 \code{"2-week"}, \code{"month"}, \code{"2-month"}, \code{"3-month"},
-\code{"4-month"}, \code{"6-month"}, \code{"year"}).}
+\code{"4-month"}, \code{"6-month"}, \code{"year"}.}
 
 \item{aggregate.FUN}{Function used to aggregate SLR values within each
 resolution period (default \code{mean}).}
 
-\item{na.rp}{Logical. Whether to handle/replace missing values during
-aggregation (passed to the underlying aggregation functions). Default
-\code{TRUE}.}
+\item{na.rp}{Logical. Whether missing values are replaced (with \code{0})
+during aggregation (default \code{TRUE}).}
 
-\item{round.digits}{Integer. Number of decimal digits used when
-rounding intermediate aggregated SLR values. Default \code{2}.}
+\item{round.digits}{Integer. Decimal places for intermediate SLR rounding
+(default \code{2}).}
 
-\item{all.stages}{Character vector of all phenological stage
-identifiers, in chronological order (default \code{c("F", "SB",
-"P10PrC", "P50PrC", "P75PrC", "H")}).}
+\item{all.stages}{Character vector of all phenological stage identifiers,
+in chronological order (default \code{c("F", "SB", "P10PrC", "P50PrC",
+"P75PrC", "H")}).}
 
-\item{crop.stages}{Character vector of stage identifiers belonging to
-the cropping period (used by \code{adapt.pheno.dates} when new dates
-are supplied).}
+\item{crop.stages}{Character vector of stage identifiers making up the
+cropping period (used when adapting phenological dates).}
 
-\item{prep.stages}{Character vector of stage identifiers belonging to
-the soil preparation period (used by \code{adapt.pheno.dates} when new
-dates are supplied).}
+\item{cover.stages}{Character vector of stage identifiers used for cover
+crops without phenological data (in place of \code{crop.stages}/
+\code{all.stages}).}
 
-\item{pheno.skip.format}{Character. Placeholder value indicating a
-skipped/unobserved stage in phenological data (default \code{"n.r."}).}
+\item{prep.stages}{Character vector of stage identifiers making up the
+soil-preparation period.}
+
+\item{pheno.skip.format}{Character. Placeholder for a skipped/unobserved
+stage in \code{ref.pheno.data} (default \code{"n.r."}).}
+
+\item{is.cover.crop}{Logical. If \code{TRUE}, the crop is treated as a
+cover crop: when no phenological data is available, full-year cover is
+assumed instead of falling back to \code{ref.Cfactor} (default
+\code{FALSE}).}
 
 \item{final.stage.duration}{Integer. Duration (in days) assigned to the
-final stage when adapting phenological dates. Default \code{1L}.}
+final stage when adapting phenological dates (default \code{1L}).}
 
-\item{digits.rel.dur}{Integer. Number of decimal digits used for relative
-erosivity (REI) aggregation and for relative stage duration
-adjustments. Default \code{4}.}
+\item{digits.rel.dur}{Integer. Decimal places for the relative erosivity
+(REI) values (default \code{4}).}
 
-\item{digits.Cfac}{Integer. Number of decimal digits used to round the
-resolution-wise and annual C-factor. Default \code{2}.}
+\item{digits.Cfac}{Integer. Decimal places for the resolution-wise and
+annual C-factor (default \code{2}).}
 
-\item{verbose}{Logical. If \code{TRUE} (default), prints informative
-messages at each processing step.}
+\item{return.format}{Character. Shape of the returned value: one of
+\code{"extensive"} (default; all intermediate results), \code{"compiled"}
+(a single named vector), or \code{"simple"} (just the C-factor values).}
 
-\item{extensive.results}{Logical. If \code{TRUE}, returns all
-intermediate results (phenological dates, calendars, SLR/REI/C-factor
-series). If \code{FALSE} (default), only the resolution-wise and
-annual C-factor are returned.}
+\item{verbose}{Logical. If \code{TRUE} (default), prints progress messages
+for each step.}
+
+\item{verbose.detailed}{Currently unused.}
+
+\item{extensive.results}{Currently unused (superseded by
+\code{return.format}).}
+
+\item{...}{Currently unused.}
 }
 \value{
-A list. If \code{extensive.results = FALSE} (default):
-\describe{
-  \item{Cfactor.resolution}{Named numeric vector of C-factor values per
-    resolution period.}
-  \item{Cfactor.annual}{Single numeric value, the annual C-factor
-    (sum of \code{Cfactor.resolution}).}
-}
-If \code{extensive.results = TRUE}, additionally includes
-\code{pheno.stage.dates}, \code{stage.calendar}, \code{SLR.calendar},
-\code{SLR.resolution} and \code{REI.resolution}.
+Depends on \code{return.format}:
+  \itemize{
+    \item \code{"simple"}: a list with \code{Cfactor.resolution} (named
+      numeric vector, one value per period) and \code{Cfactor.annual}
+      (single numeric value).
+    \item \code{"compiled"}: the same information flattened into a single
+      named numeric vector.
+    \item \code{"extensive"} (default): a list additionally including the
+      phenological stage dates/calendar and the SLR/erosivity intermediate
+      series.
+  }
 }
 \description{
-Computes the annual and resolution-wise soil loss ratio (SLR)-weighted
-C-factor (RUSLE-type cover-management factor) for a given crop and year,
-by combining phenological stage dates, reference SLR values per stage,
-and rainfall erosivity.values data. Phenological dates can either be used as-is
-from the reference data or adapted to new start/end dates via
-\code{\link{adapt.pheno.dates}}.
-}
-\details{
-The C-factor is computed period-by-period as
-\code{(SLR / 100) * REI}, where \code{SLR} is aggregated (e.g. averaged)
-per resolution period and \code{REI} is the relative (normalized)
-erosivity.values summed per period. The annual C-factor is the sum of all
-period-wise C-factor values.
+Computes the RUSLE cover-management factor (C-factor) for a single crop
+over one year, at a given temporal resolution. For each period, the
+C-factor is \code{(SLR / 100) * REI}, where \code{SLR} is the soil loss
+ratio for the phenological stage(s) active in that period, and \code{REI}
+is the period's share of the year's total rainfall erosivity. The annual
+C-factor is the sum of all period-wise values.
 
-At most one year boundary (overwintering) is supported in the
-phenological stage dates; more than one triggers an error.
+If the crop has no phenological data (and is not a cover crop), the
+function falls back to a reference annual C-factor from \code{ref.Cfactor}
+instead of computing one from phenology/SLR/erosivity.
 }
 \seealso{
-\code{\link[CoveR]{adapt.pheno.dates}},
-  \code{\link[CoveR]{stage.calendar.DOY}},
-  \code{\link[CoveR]{fill.in.calendar}},
-  \code{\link[CoveR]{aggregate.by.resolution}},
-  \code{\link[CoveR]{relative.by.resolution}},
-  \code{\link[CoveR]{multiply.by.resolution}}
+\code{\link{adapt.pheno.dates}}, \code{\link{stage.calendar.DOY}},
+  \code{\link{fill.in.calendar}}, \code{\link{aggregate.by.resolution}},
+  \code{\link{relative.by.resolution}}, \code{\link{multiply.by.resolution}},
+  \code{\link{crop.finder}}
 }
 \author{
 Thomas Chalaux-Clergue

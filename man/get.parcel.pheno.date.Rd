@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_parcel_pheno_date.R
 \name{get.parcel.pheno.date}
 \alias{get.parcel.pheno.date}
-\title{Extract a phenological DOY value for a field polygon and convert it to a calendar date}
+\title{Extract an Observed Phenological Stage Date for a Parcel}
 \usage{
 get.parcel.pheno.date(
   r.pheno,
@@ -19,53 +19,51 @@ get.parcel.pheno.date(
 )
 }
 \arguments{
-\item{r.pheno}{A \code{SpatRaster} of phenological DOY values, or a file
-path to a raster file.}
+\item{r.pheno}{A \code{SpatRaster} of phenological stage dates (as
+day-of-year), or a file path to one.}
 
-\item{v.parcel}{A \code{SpatVector} representing the field polygon, or a
-file path to a vector file. Must share the same CRS as \code{r.pheno}
-(no automatic reprojection is performed; reproject inputs beforehand
-if needed, e.g. with \code{SedConnectivity::r.reproject}).}
+\item{v.parcel}{A \code{SpatVector}, or a file path to one, representing
+the parcel to summarise over.}
 
-\item{year}{Integer. Year associated with the phenology raster, used for
-DOY-to-date conversion.}
+\item{year}{Single numeric or \code{NULL}. Year used to convert the
+extracted day-of-year to a calendar date. Required if
+\code{date.to.format} is supplied.}
 
-\item{date.to.format}{Character. Target date format (e.g. \code{"\%d-\%b"})
-passed to \code{CoveR::DOY.to.calendar}. If missing, only the DOY value
-is returned.}
+\item{date.to.format}{Character. If supplied, the output date format (as
+used by \code{\link[base]{format.Date}}) to convert the extracted
+day-of-year into via \code{\link{DOY.to.calendar}}. If missing, only the
+raw day-of-year is returned.}
 
 \item{clip.method}{Character. Clipping method passed to
-\code{CoveR::parcel.raster.value}. Default is \code{"mask"}.}
+\code{\link{parcel.raster.value}} (default \code{"mask"}).}
 
-\item{clip.snap}{Character. Snapping rule passed to
-\code{CoveR::parcel.raster.value}. Default is \code{"in"}.}
+\item{clip.snap}{Character. Preferred snapping rule passed to
+\code{\link{parcel.raster.value}} (default \code{"in"}).}
 
-\item{clip.touches}{Logical. If \code{TRUE}, cells touched by the polygon
-boundary are included. Default is \code{TRUE}.}
+\item{clip.touches}{Logical. If \code{TRUE} (default), cells touched by
+the parcel boundary are included in the mask.}
 
-\item{raster.FUN}{Function. Summary function applied over the clipped
-raster (e.g. \code{mean}). Default is \code{mean}.}
+\item{raster.FUN}{Function used to summarise the clipped raster values
+(default \code{mean}).}
 
-\item{raster.digits}{Integer. Number of decimal digits to round the
-extracted DOY value. Default is \code{0}.}
+\item{raster.digits}{Integer. Decimal places to round the extracted
+day-of-year to (default \code{0}).}
 
-\item{verbose}{Logical. If \code{TRUE}, progress messages are printed.
-Default is \code{TRUE}.}
+\item{skip.crs}{Logical. If \code{FALSE} (default), stops with an error
+when \code{r.pheno} and \code{v.parcel} have different CRS.}
+
+\item{verbose}{Logical. If \code{TRUE} (default), prints loading messages.}
 }
 \value{
-If \code{date.to.format} is missing, a single numeric DOY value.
-  Otherwise, a list with:
-  \describe{
-    \item{DOY}{The extracted phenological DOY value.}
-    \item{Year}{The year used for the DOY-to-date conversion.}
-    \item{Calendar}{The corresponding calendar date, formatted according
-      to \code{date.to.format}.}
-  }
+If \code{date.to.format} is missing: the extracted day-of-year (numeric).
+
+  If \code{date.to.format} is supplied: a list with \code{DOY} (the
+  extracted day-of-year) and \code{calendar.date} (formatted accordingly).
 }
 \description{
-Extracts a summary phenological stage value (as day-of-year, DOY) from a
-phenology raster over a field polygon, and optionally converts it to a
-calendar date.
+Summarises a phenology raster (values expected to be day-of-year) over
+\code{v.parcel}, and optionally converts the resulting day-of-year to a
+formatted calendar date.
 }
 \seealso{
 \code{\link{parcel.raster.value}}, \code{\link{DOY.to.calendar}}

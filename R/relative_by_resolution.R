@@ -1,71 +1,36 @@
-#' Compute relative erosivity (or any relative measure) by time resolution
+#' Compute Period-Relative Shares of an Annual Total
 #'
-#' @description
-#' Computes the relative contribution of each period (day, week, month, etc.)
-#' to the annual total of \code{x}. Typically used to derive the Relative
-#' Erosivity Index (REI) from period-aggregated rainfall erosivity (EI)
-#' values, but applicable to any additive numeric variable.
+#' Aggregates \code{x} to the requested \code{resolution} (if not already at
+#' that resolution) and expresses each period's aggregated value as a fraction
+#' of the annual total. Used, for example, to turn daily rainfall erosivity
+#' into a relative erosivity index (REI) per period.
 #'
-#' If \code{x} is not already aggregated at \code{resolution}
-#' (i.e. its names do not match the expected period labels), it is first
-#' aggregated internally via \code{\link{aggregate.by.resolution}} using
-#' \code{aggregate.FUN}.
+#' @param x Numeric vector. Either a full-year daily series, or an
+#'   already-aggregated named vector at \code{resolution} (names must match
+#'   the period labels produced by \code{\link{period.labeller}}).
+#' @param year Single numeric. Year that \code{x} spans.
+#' @param resolution Character. Target temporal resolution, one of
+#'   \code{"day"}, \code{"week"}, \code{"2-week"}, \code{"month"},
+#'   \code{"2-month"}, \code{"4-month"}, \code{"6-month"}, or \code{"year"}.
+#'   Matched via \code{match.arg()}.
+#' @param aggregate.FUN Function used to aggregate \code{x} within each
+#'   period, if not already aggregated (default \code{sum}).
+#' @param round.digits Integer. Decimal places to round relative values to
+#'   (default \code{2}).
+#' @param na.rp Logical. If \code{FALSE} (default), \code{NA} values in
+#'   \code{x} are replaced with \code{0} before aggregating.
+#' @param return.simp Logical. If \code{TRUE} (default), returns only the
+#'   relative values; if \code{FALSE}, also returns the aggregated values.
 #'
-#' @param x A numeric vector, ideally named with period labels consistent
-#'   with \code{resolution} and \code{year} (see
-#'   \code{\link{generate.period.labels}}). May also be a finer-resolution
-#'   vector (e.g. daily), in which case it is aggregated first.
-#' @param year Single numeric value giving the calendar year (used to
-#'   generate/validate period labels and to build the aggregation, if
-#'   needed).
-#' @param resolution One of \code{"day"}, \code{"week"}, \code{"2-week"},
-#'   \code{"month"}, \code{"2-month"}, \code{"4-month"}, \code{"6-month"},
-#'   \code{"year"}. Target resolution at which relative values are computed.
-#' @param aggregate.FUN Function used to aggregate \code{x} to
-#'   \code{resolution} if it is not already at that resolution. Default
-#'   \code{sum}, appropriate for additive quantities such as erosivity.
-#' @param round.digits Integer. Number of decimal digits to round aggregated
-#'   values to. Default \code{2}.
-#' @param na.rp Logical. If \code{TRUE} (default), \code{NA} values in \code{x} are
-#'   replaced resolution \code{0} before aggregation (so they contribute to, rather than
-#'   being excluded from, the summary). If \code{FALSE}, \code{NA}s are left as-is.
-#' @param return.vec Logical. If \code{TRUE} (default), returns a named
-#'   numeric vector of relative values (period label = name). If
-#'   \code{FALSE}, returns a data frame with columns \code{period},
-#'   \code{value} (aggregated \code{x}), and \code{relative} (proportion
-#'   of annual total, in percent).
+#' @return
+#'   If \code{return.simp = TRUE}: a named numeric vector of relative values
+#'   (each period's share of the annual total; \code{NA} if the annual total
+#'   is zero).
 #'
-#' @return Either a named numeric vector (percentages, summing to 100
-#'   across the year) or a data frame, depending on \code{return.vec}.
+#'   If \code{return.simp = FALSE}: a list with \code{aggregated} (the
+#'   per-period aggregated values) and \code{relative} (as above).
 #'
-#' @details
-#' Relative values are expressed as **percentages** of the annual total:
-#' \deqn{REI_i = 100 \times x_i / \sum_j x_j}
-#'
-#' The annual total is always computed over the **full year**, regardless of
-#' \code{resolution}: e.g. for \code{resolution = "month"}, each of the 12
-#' monthly relative values sums to 100 across the year.
-#'
-#' @seealso \code{\link{aggregate.by.resolution}},
-#'   \code{\link{generate.period.labels}}
-#'
-#' @examples
-#' \dontrun{
-#' monthly.erosivity <- c(
-#'   "2015-01" = 76, "2015-02" = 76, "2015-03" = 30, "2015-04" = 2,
-#'   "2015-05" = 2,  "2015-06" = 2,  "2015-07" = 2,  "2015-08" = 4,
-#'   "2015-09" = 4,  "2015-10" = 4,  "2015-11" = 4,  "2015-12" = 4
-#' )
-#'
-#' relative.by.resolution(
-#'   x             = monthly.erosivity,
-#'   year          = 2015,
-#'   resolution    = "month",
-#'   aggregate.FUN = sum,
-#'   na.rm         = FALSE,
-#'   return.vec    = TRUE
-#' )
-#' }
+#' @seealso \code{\link{aggregate.by.resolution}}, \code{\link{period.labeller}}
 #'
 #' @author Thomas Chalaux-Clergue
 #'

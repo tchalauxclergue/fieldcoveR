@@ -2,7 +2,7 @@
 % Please edit documentation in R/multiply_by_resolution.R
 \name{multiply.by.resolution}
 \alias{multiply.by.resolution}
-\title{Multiply two aggregated series sharing the same time resolution}
+\title{Multiply Two Period-Indexed Vectors Element-Wise}
 \usage{
 multiply.by.resolution(
   x,
@@ -15,61 +15,35 @@ multiply.by.resolution(
 )
 }
 \arguments{
-\item{x}{Named numeric vector (e.g. SLR values). If unnamed, labels are
-generated from \code{resolution} and \code{year}.}
+\item{x, y}{Numeric vectors of equal length to multiply together.}
 
-\item{y}{Named numeric vector (e.g. REI values). If unnamed, labels are
-generated from \code{resolution} and \code{year}.}
+\item{resolution}{Character. Temporal resolution used to generate period
+labels when \code{x}/\code{y} are unnamed, one of \code{"day"},
+\code{"week"}, \code{"2-week"}, \code{"month"}, \code{"2-month"},
+\code{"4-month"}, \code{"6-month"}, or \code{"year"}. Matched via
+\code{match.arg()}.}
 
-\item{resolution}{One of \code{"day"}, \code{"week"}, \code{"2-week"},
-\code{"month"}, \code{"2-month"}, \code{"4-month"}, \code{"6-month"},
-\code{"year"}. Used only to generate labels when \code{x} and/or
-\code{y} are unnamed.}
+\item{year}{Single numeric. Year used to generate period labels; required
+only when \code{x}/\code{y} are unnamed.}
 
-\item{year}{Single numeric value giving the calendar year, used to
-generate period labels when needed (see \code{resolution}).}
+\item{round.digits}{Integer. Decimal places to round the result to
+(default \code{2}).}
 
-\item{round.digits}{Integer. Number of decimal digits to round aggregated
-values to. Default \code{2}.}
-
-\item{na.rp}{Logical. If \code{TRUE}(default), \code{NA} values in \code{x} are
-replaced resolution \code{0}before aggregation (so they contribute to, rather than
-being excluded from, the summary). If \code{FALSE}, \code{NA}s are left as-is.}
+\item{na.rp}{Logical. If \code{FALSE} (default), \code{NA} values in
+\code{x}/\code{y} are replaced with \code{0} before multiplying.}
 }
 \value{
-A named numeric vector of the same length as \code{x} and
-  \code{y}, containing the element-wise product \code{x * y}, with names
-  equal to the (validated or generated) period labels.
+Named numeric vector, \code{x * y} per period.
 }
 \description{
-Multiplies two numeric vectors (typically SLR and REI values aggregated
-by \code{aggregate.by.resolution()}) element-by-element, after verifying
-that they share the same length and the same period labels.
+Multiplies \code{x} and \code{y} period-by-period (e.g. SLR and REI values
+per month to obtain a per-period C-factor). If both are named, their names
+must match exactly (same periods, same order); if either is unnamed, both
+are matched by position against period labels generated from
+\code{resolution}/\code{year}.
 }
-\details{
-Validation performed:
-\itemize{
-  \item \code{x} and \code{y} must both be numeric.
-  \item \code{length(x)} must equal \code{length(y)}.
-  \item If both \code{x} and \code{y} are named, their names must be
-    identical (same labels, same order); an error is raised otherwise.
-  \item If either \code{x} or \code{y} is unnamed, labels are generated
-    via \code{generate.period.labels(year, resolution)} and assigned to
-    both vectors. The length of the generated labels must match
-    \code{length(x)}.
-}
-}
-\examples{
-\dontrun{
-slr <- c(w1 = 1.2, w2 = 0.9, w3 = 1.5)
-rei <- c(w1 = 10,  w2 = 8,   w3 = 12)
-multiply.by.resolution(slr, rei)
-
-# Unnamed vectors: labels generated from resolution/year
-multiply.by.resolution(x = runif(52), y = runif(52),
-                        resolution = "week", year = 2026)
-}
-
+\seealso{
+\code{\link{period.labeller}}
 }
 \author{
 Thomas Chalaux-Clergue

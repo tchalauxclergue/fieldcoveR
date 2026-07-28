@@ -2,53 +2,31 @@
 % Please edit documentation in R/calendar_to_DOY.R
 \name{calendar.to.DOY}
 \alias{calendar.to.DOY}
-\title{Convert calendar date(s) to Day of Year (DOY)}
+\title{Convert Calendar Date(s) to Day of Year (DOY)}
 \usage{
 calendar.to.DOY(date, year, format = "\%d-\%b")
 }
 \arguments{
-\item{date}{A character vector of one or more dates to convert.}
+\item{date}{Character vector of dates, formatted according to \code{format}.}
 
-\item{year}{A single integer specifying the year. Used to resolve leap years
-correctly.}
+\item{year}{Single integer. Year used to resolve the date (matters for
+leap years and when \code{format} has no year component).}
 
-\item{format}{A single character string specifying the input date format.
-Defaults to `"%d-%b"` (e.g., `"01-Jul"`). See [base::strptime()] for
-format tokens.}
+\item{format}{Character. Format of \code{date}, as used by
+\code{\link[base]{strptime}} (default \code{"\%d-\%b"}, e.g. \code{"15-Apr"}).}
 }
 \value{
-An integer vector of DOY values (1-365, or 1-366 in a leap year),
-  the same length as `date`.
+Integer vector of day-of-year values, same length as \code{date}.
+  Entries that fail to parse are \code{NA}, with a warning listing them.
 }
 \description{
-Convert calendar date(s) to Day of Year (DOY)
+Converts date strings (e.g. \code{"15-Apr"}) to their day-of-year number
+(1-366) for a given year.
 }
 \examples{
-# Single date
-calendar.to.DOY(
-  date = "01-Jul",
-  year = 2024
-)
-## Returns 101 (2024 is a leap year)
+calendar.to.DOY(date = "15-Apr", year = 2024)
+calendar.to.DOY(date = c("01-Jan", "31-Dec"), year = 2023)
 
-# different format
-calendar.to.DOY(
-  date = "10/04",
-  year = 2023,
-  format = "\%d/\%m"
-)
-## Returns 180
-
-# Vector of dates
-calendar.to.DOY(
-  date   = c("01-Jan", "01-Apr", "01-Jul", "01-Oct"),
-  year   = 2023,
-  format = "\%d-\%b"
-)
-
-}
-\seealso{
-[base::strptime()], [base::as.Date()]
 }
 \author{
 Thomas Chalaux-Clergue

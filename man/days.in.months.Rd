@@ -2,40 +2,31 @@
 % Please edit documentation in R/days_in_months.R
 \name{days.in.months}
 \alias{days.in.months}
-\title{Number of days in each month for a given year}
+\title{Number of Days in Each Month of a Year}
 \usage{
 days.in.months(year, month.label, month.format = "text")
 }
 \arguments{
-\item{year}{A numeric or integer value specifying the year. Used to
-determine whether the year is a leap year.}
+\item{year}{Numeric. Year to compute month lengths for.}
 
-\item{month.label}{Not yet implemented. Reserved for future use.}
+\item{month.label}{Optional character or numeric vector of length 12 used
+to name the returned values. If missing, names follow \code{month.format}.}
 
-\item{month.format}{A single character string controlling how months are
-named in the output. Either `"text"` (default, e.g., `"Jan"`, `"Feb"`)
-or `"num"` (e.g., `1`, `2`).}
+\item{month.format}{Character. How to name the returned values when
+\code{month.label} is not supplied: \code{"text"} (default, e.g.
+\code{"Jan"}, \code{"Feb"}, ...) or \code{"num"} (\code{1:12}).}
 }
 \value{
-A named integer vector of length 12, giving the number of days in
-  each month. February is set to 29 in leap years.
+Named integer vector of length 12, the number of days in each month.
 }
 \description{
-Number of days in each month for a given year
+Returns the number of days in each of the 12 months of \code{year},
+accounting for leap years.
 }
 \examples{
-# Text labels (default)
-days.in.months(year = 2024)
+days.in.months(year = 2024) # leap year: Feb has 29 days
+days.in.months(year = 2023, month.format = "num")
 
-# Numeric labels
-days.in.months(year = 2024, month.format = "num")
-
-# Non-leap year
-days.in.months(year = 2023)
-
-}
-\seealso{
-[base::format()], [base::as.Date()]
 }
 \author{
 Thomas Chalaux-Clergue

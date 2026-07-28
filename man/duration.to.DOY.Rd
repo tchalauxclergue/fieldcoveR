@@ -2,7 +2,7 @@
 % Please edit documentation in R/duration_to_DOY.R
 \name{duration.to.DOY}
 \alias{duration.to.DOY}
-\title{Convert Stage Durations into Calendar Dates}
+\title{Reconstruct Phenological Stage Dates from Stage Durations}
 \usage{
 duration.to.DOY(
   stages.duration,
@@ -19,104 +19,59 @@ duration.to.DOY(
 )
 }
 \arguments{
-\item{stages.duration}{Named numeric vector of stage durations (days),
-with names matching every entry in \code{all.stages}. Typically the
-output of \code{\link{pheno.stages.duration}}.}
+\item{stages.duration}{Named numeric vector giving the duration (in days)
+of each stage in \code{all.stages}.}
 
-\item{new.stage.start.date}{Character. Date of the start stage (\code{stage.start}),
-formatted according to \code{date.format} (e.g. \code{"15-Oct"}).}
+\item{new.stage.start.date}{Character. Observed date of \code{stage.start},
+formatted according to \code{date.format}.}
 
-\item{stage.start}{Character. Name of the start/anchor stage. Must be the
-first stage in \code{crop.stages}. Default \code{"SB"}.}
+\item{stage.start}{Character. Name of the anchor stage that
+\code{new.stage.start.date} refers to. Must be the first stage in
+\code{crop.stages} (default \code{"SB"}).}
 
-\item{new.stage.end.date}{Character or \code{NULL}. Optional date of the final stage
-(\code{stage.end}), used to infer \code{overwintering} when it is not
-supplied explicitly. Default \code{NULL}.}
+\item{new.stage.end.date}{Character or \code{NULL}. Observed date of
+\code{stage.end}, used only to help infer \code{overwintering} when it is
+not supplied directly.}
 
-\item{stage.end}{Character. Name of the final stage. Default \code{"H"}.}
+\item{stage.end}{Character. Name of the final stage (default \code{"H"}).}
 
-\item{year}{Integer. Reference (harvest/final) calendar year to which
-stage dates are anchored.}
+\item{year}{Single numeric/integer. Calendar year \code{new.stage.start.date}
+is anchored to (before any overwintering correction).}
 
 \item{all.stages}{Character vector giving the full, ordered set of
 phenological stage names (preparation + crop stages).}
 
-\item{crop.stages}{Character vector giving the ordered crop-cycle stages
-(excluding preparation stages), starting with \code{stage.start}.}
+\item{crop.stages}{Character vector giving the ordered crop-cycle stages,
+starting with \code{stage.start} and ending with \code{stage.end}.}
 
 \item{prep.stages}{Character vector of preparation stage(s) occurring
-before \code{stage.start} (e.g. \code{"F"} for field preparation/fallow).}
+before \code{stage.start} (e.g. \code{"F"}).}
 
-\item{date.format}{Character. Date format string (as used by
-\code{\link[base]{strptime}}/\code{\link[base]{format}}), e.g. \code{"\%d-\%b"}.}
+\item{date.format}{Character. Date format string, as used by
+\code{\link[base]{strptime}}, e.g. \code{"\%d-\%b"}.}
 
-\item{overwintering}{Logical or \code{NULL}. If \code{TRUE}/\code{FALSE},
-forces whether \code{new.stage.start.date} belongs to \code{year - 1}. If \code{NULL}
-(default), it is inferred automatically (see Details).}
+\item{overwintering}{Logical or \code{NULL}. Whether \code{stage.start}
+falls in the calendar year before \code{year}. If \code{NULL} (default),
+inferred from \code{new.stage.end.date} (or, if that is also \code{NULL},
+from the total stage duration).}
 }
 \value{
-A list with three elements, each covering all stages in
-  \code{all.stages} order:
-\describe{
-  \item{\code{calendar.date}}{\code{POSIXlt} vector of full reconstructed
-    stage dates (with year).}
-  \item{\code{calendar.format}}{Character vector of stage dates formatted
-    according to \code{date.format} (no year, unless included in
-    \code{date.format}).}
-  \item{\code{DOY}}{Named integer vector of day-of-year for each stage.}
-}
+A list with:
+  \itemize{
+    \item \code{calendar.date}: named \code{POSIXlt} dates for each stage
+      in \code{all.stages}.
+    \item \code{calendar.format}: the same dates, formatted with
+      \code{date.format}.
+    \item \code{DOY}: named integer day-of-year for each stage.
+  }
 }
 \description{
-Reconstructs the calendar date of each phenological stage from a set of
-stage durations (in days), anchored on the known date of the start stage
-(\code{stage.start}). Handles overwintering crops (where preparation/sowing
-occurs in the calendar year preceding \code{year}) either from an explicit
-flag or by inference from the provided dates.
-}
-\details{
-\strong{Overwintering inference (when \code{overwintering = NULL}):}
-\itemize{
-  \item If \code{new.stage.end.date} is provided, overwintering is inferred by
-    comparing the (provisional) start date, back-shifted by the total
-    preparation-stage duration, to \code{new.stage.end.date} in the same nominal
-    year: if the start would fall \emph{after} the final-stage date, the
-    crop must have started the previous year.
-  \item If \code{new.stage.end.date} is \code{NULL}, overwintering is inferred by
-    projecting forward from \code{new.stage.start.date} using the total stage duration
-    and checking whether the resulting date falls outside \code{year}.
-}
-
-\strong{Date reconstruction:}
-\itemize{
-  \item \code{stage.start} is anchored at \code{new.stage.start.date} (in \code{year - 1}
-    if overwintering, otherwise \code{year}).
-  \item Subsequent crop stages are obtained by cumulative addition of
-    \code{stages.duration} from \code{stage.start} onward. If the final
-    stage's duration equals \code{1} day (the conventional single-day
-    harvest duration), it is excluded from the cumulative sum and instead
-    placed exactly \code{1} day after the preceding stage.
-  \item Preparation stage(s) are obtained by \emph{subtracting} their
-    duration from \code{new.stage.start.date}, since preparation duration is defined
-    as the number of days \emph{before} \code{stage.start}.
-}
-
-\code{stage.start} must currently be the first entry of \code{crop.stages};
-this is enforced by an explicit check, since the cumulative-sum logic
-assumes this anchor position.
-}
-\examples{
-\dontrun{
-duration.to.DOY(
-  stages.duration = c(F = 20, SB = 25, P10PrC = 15, P50PrC = 10, P75PrC = 15, H = 1),
-  new.stage.start.date  = "15-Oct",
-  new.stage.end.date  = "20-Apr",
-  year     = 2024
-)
-}
-
-}
-\seealso{
-\code{\link{pheno.stages.duration}}, \code{\link{calendar.to.DOY}}
+Given the duration (in days) of each phenological stage and an observed
+anchor date for \code{stage.start} (and optionally \code{stage.end}),
+reconstructs the calendar date of every stage in \code{all.stages}: crop
+stages are placed by adding cumulative durations forward from
+\code{stage.start}, and preparation stages are placed by subtracting
+durations backward from \code{stage.start}.
 }
 \author{
 Thomas Chalaux-Clergue

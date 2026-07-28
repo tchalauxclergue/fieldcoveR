@@ -1,3 +1,38 @@
+#' Merge Per-Field "harvest"/"preparation" Period Rows into a Single Row
+#'
+#' @description
+#' For each field in \code{df}, merges the row computed for the
+#' \code{"harvest"}-focused period with the row computed for the
+#' \code{"preparation"}-focused period into a single row: values from the
+#' \code{"harvest"} row are used up to the point where the
+#' \code{"preparation"} row's values first differ from \code{transition.val},
+#' after which the \code{"preparation"} row's values are used. Fields with
+#' only one of the two periods are returned unmodified.
+#'
+#' @param df data.frame, or a list of data.frames/rows to be row-bound first.
+#' @param field.id Character. Column name in \code{df} identifying the field.
+#' @param col.values Character vector. Column names of the resolution-wise
+#'   values to merge (e.g. the per-period C-factor columns).
+#' @param col.period.focus Character. Column name in \code{df} indicating
+#'   which period a row represents (values matched against \code{periods}).
+#' @param periods Character vector of length 2: \code{c(end.period, start.period)}
+#'   values of \code{col.period.focus} identifying the "harvest" and
+#'   "preparation" rows respectively (default \code{c("harvest", "preparation")}).
+#' @param col.value.annual Character. Column name to store the recomputed
+#'   annual total (sum of the merged \code{col.values}) in the merged row.
+#' @param transition.val Numeric. Value in the "preparation" row's
+#'   \code{col.values} below/at which the "harvest" row's values are kept
+#'   (default \code{0}).
+#' @param digits.Cfac Integer. Currently unused (reserved for rounding the
+#'   merged values, default \code{2}).
+#'
+#' @return
+#'   A data.frame with one row per field: the merged row where both periods
+#'   were available, or the original row where only one period was available.
+#'
+#' @author Thomas Chalaux-Clergue
+#'
+#' @export
 periods.merger <- function(
     df,
     field.id,

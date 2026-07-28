@@ -1,26 +1,20 @@
-#' Number of days in each month for a given year
+#' Number of Days in Each Month of a Year
 #'
-#' @param year A numeric or integer value specifying the year. Used to
-#'   determine whether the year is a leap year.
-#' @param month.label Not yet implemented. Reserved for future use.
-#' @param month.format A single character string controlling how months are
-#'   named in the output. Either `"text"` (default, e.g., `"Jan"`, `"Feb"`)
-#'   or `"num"` (e.g., `1`, `2`).
+#' Returns the number of days in each of the 12 months of \code{year},
+#' accounting for leap years.
 #'
-#' @return A named integer vector of length 12, giving the number of days in
-#'   each month. February is set to 29 in leap years.
+#' @param year Numeric. Year to compute month lengths for.
+#' @param month.label Optional character or numeric vector of length 12 used
+#'   to name the returned values. If missing, names follow \code{month.format}.
+#' @param month.format Character. How to name the returned values when
+#'   \code{month.label} is not supplied: \code{"text"} (default, e.g.
+#'   \code{"Jan"}, \code{"Feb"}, ...) or \code{"num"} (\code{1:12}).
+#'
+#' @return Named integer vector of length 12, the number of days in each month.
 #'
 #' @examples
-#' # Text labels (default)
-#' days.in.months(year = 2024)
-#'
-#' # Numeric labels
-#' days.in.months(year = 2024, month.format = "num")
-#'
-#' # Non-leap year
-#' days.in.months(year = 2023)
-#'
-#' @seealso [base::format()], [base::as.Date()]
+#' days.in.months(year = 2024) # leap year: Feb has 29 days
+#' days.in.months(year = 2023, month.format = "num")
 #'
 #' @author Thomas Chalaux-Clergue
 #'

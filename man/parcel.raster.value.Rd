@@ -2,7 +2,7 @@
 % Please edit documentation in R/parcel_raster_value.R
 \name{parcel.raster.value}
 \alias{parcel.raster.value}
-\title{Extract a summary value from a raster for a single field polygon}
+\title{Summarise a Raster's Values Within a Parcel}
 \usage{
 parcel.raster.value(
   r.value,
@@ -17,35 +17,42 @@ parcel.raster.value(
 )
 }
 \arguments{
-\item{v.parcel}{A \code{SpatVector} representing the field polygon.}
+\item{r.value}{A \code{SpatRaster}, or a file path to a raster file.}
+
+\item{v.parcel}{A \code{SpatVector} representing the parcel to summarise
+over.}
 
 \item{clip.method}{Character. Clipping method passed to
-\code{SedConnectivity::r.clipper.single}. Default is \code{"mask"}.}
+\code{\link{clip.raster.with.fallback}} (default \code{"mask"}).}
 
-\item{clip.snap}{Character. Snapping rule passed to
-\code{SedConnectivity::r.clipper.single}. Default is \code{"in"}.}
+\item{clip.snap}{Character. Preferred snapping rule passed to
+\code{\link{clip.raster.with.fallback}} (default \code{"in"}).}
 
-\item{clip.touches}{Logical. If \code{TRUE}, cells touched by the polygon
-boundary are included. Default is \code{TRUE}.}
+\item{clip.touches}{Logical. If \code{TRUE} (default), cells touched by
+the parcel boundary are included in the mask.}
 
-\item{FUN}{Character. Summary function name passed to \code{terra::global}
-(e.g. \code{mean}, \code{sum}, etc). Default is \code{mean}.}
+\item{FUN}{Function used to summarise the clipped raster values (default
+\code{mean}).}
 
-\item{round.digits}{Integer. Number of decimal digits to round the result.
-Default is \code{0}.}
+\item{round.digits}{Integer. Decimal places to round the summary value to
+(default \code{0}).}
 
-\item{verbose}{Logical. If \code{TRUE}, progress messages are printed.
-Default is \code{TRUE}.}
+\item{skip.crs}{Logical. If \code{FALSE} (default), stops with an error
+when \code{r.value} and \code{v.parcel} have different CRS.}
 
-\item{r}{A \code{SpatRaster} or a file path to a raster file.}
+\item{verbose}{Logical. If \code{TRUE} (default), prints loading messages
+and notes when a fallback \code{clip.snap} option was used.}
 }
 \value{
-A single numeric value: the summary statistic of the raster over
-  the field polygon.
+Single numeric value, the summarised raster value within the parcel.
 }
 \description{
-Clips a raster to a field polygon (reprojecting automatically if needed)
-and computes a summary statistic (e.g. mean) over the clipped cells.
+Clips \code{r.value} to \code{v.parcel} (via
+\code{\link{clip.raster.with.fallback}}) and summarises the clipped cell
+values with \code{FUN}.
+}
+\seealso{
+\code{\link{clip.raster.with.fallback}}
 }
 \author{
 Thomas Chalaux-Clergue
