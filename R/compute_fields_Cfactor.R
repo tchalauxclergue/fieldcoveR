@@ -429,6 +429,23 @@ compute.fields.Cfactor <- function(
   }
   erosivity.year.focus <- if (period.focus == "preparation") { as.integer(year.focus - 1L) } else { as.integer(year.focus) }
 
+  # Extract erosivity for every field at once (vectorised over all fields per
+  # period raster, via terra::extract()) instead of clipping/masking each
+  # field's parcel one at a time - the cost then scales with the number of
+  # periods, not with the number of fields.
+  v.fields.obs <- v.fields[unlist(v.fields[[col.v.fields.id]]) %in% all.fids.obs, ]
+
+  all.fields.erosivity <- CoveR::get.fields.erosivity(
+    r.erosivity     = r.erosivity.data,
+    v.fields        = v.fields.obs,
+    col.v.fields.id = col.v.fields.id,
+    year            = erosivity.year.focus,
+    resolution      = resolution.erosivity,
+    raster.digits   = digits.erosivity,
+    skip.crs        = TRUE,
+    verbose         = TRUE
+  )
+
 
 
   # ===========================================================================
@@ -466,27 +483,9 @@ compute.fields.Cfactor <- function(
       verbose     = FALSE
     )
 
-    # Erosivity depends only on the field geometry, not the crop: extract it
-    # once per field and reuse it for every crop grown on this field, instead
-    # of re-extracting (clip/mask/summarise) it once per crop.
-    field.erosivity.error <- NULL
-    field.erosivity.values <- tryCatch(
-      expr = {
-        CoveR::get.parcel.erosivity(
-          r.erosivity   = r.erosivity.data,
-          v.parcel      = v.parcel,
-          year          = erosivity.year.focus,
-          resolution    = resolution.erosivity,
-          raster.digits = digits.erosivity,
-          skip.crs      = TRUE,
-          verbose       = FALSE
-        )
-      },
-      error = function(e) {
-        field.erosivity.error <<- conditionMessage(e)
-        NULL
-      }
-    )
+    # Erosivity was already extracted for every field at once (see
+    # 'all.fields.erosivity' above) - just look up this field's row.
+    field.erosivity.values <- unlist(all.fields.erosivity[as.character(fid), ])
 
     # Extract field crop(s) information
     idx <- which(all.crop.info[[col.df.crops.id]] == fid)
@@ -549,10 +548,6 @@ compute.fields.Cfactor <- function(
       # aborting the whole batch.
       target.Cfac <- tryCatch(
         expr = {
-
-          if (!is.null(field.erosivity.error)) {
-            stop("Failed to extract erosivity for field '", fid, "'. Error: ", field.erosivity.error)
-          }
 
           crop.info <- unlist(CoveR::crop.finder(
             data    = df.dictionary,
@@ -793,8 +788,8 @@ compute.fields.Cfactor <- function(
   cols.rel.cfac.annual <- colnames(df.field.cultivation.rel)[grepl(paste0("rel.Cfac.annual"), colnames(df.field.cultivation.rel))]
 
   df.field.cultivation.rel.simp <- df.field.cultivation.rel %>%
-    # dplyr::select(dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.rel.cfac))) %>%
-    dplyr::select(dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
+    dplyr::select(dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
+    # dplyr::select(dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
     dplyr::group_by(field.id, year, year.focus, period.focus, resolution) %>%
     dplyr::summarise(
       dplyr::across(

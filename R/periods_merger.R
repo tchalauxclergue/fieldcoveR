@@ -9,6 +9,12 @@
 #' after which the \code{"preparation"} row's values are used. Fields with
 #' only one of the two periods are returned unmodified.
 #'
+#' If the \code{"harvest"} row has no resolution-wise breakdown at all (i.e.
+#' its \code{col.values} are all \code{NA} - a cover crop or a crop only
+#' matched to an annual reference C-factor), its annual C-factor already
+#' represents the whole year: it is returned unchanged, and the
+#' \code{"preparation"} row is not merged in.
+#'
 #' @param df data.frame, or a list of data.frames/rows to be row-bound first.
 #' @param field.id Character. Column name in \code{df} identifying the field.
 #' @param col.values Character vector. Column names of the resolution-wise
@@ -72,6 +78,14 @@ periods.merger <- function(
     values.end <- as.numeric(end.row[1, col.values])
     values.start <- as.numeric(start.row[1, col.values])
 
+    # If the "harvest"-focus row has no resolution-wise breakdown at all
+    # (e.g. a cover crop or a crop only matched to an annual reference
+    # C-factor), its annual C-factor already represents the whole year:
+    # keep it as-is and do not merge in the "preparation" period's values.
+    if (all(is.na(values.end))) {
+      return(end.row)
+    }
+
     # Find first index where start_values becomes non-zero
     transition.index <- which(values.start != transition.val)[1]
 
@@ -91,7 +105,7 @@ periods.merger <- function(
     result.row[[col.period.focus]] <- "merged"  # Optional: mark as merged
 
     # Calculate new annual
-    result.row[[col.value.annual]] <- sum(result.row[col.values])
+    result.row[[col.value.annual]] <- sum(result.row[col.values], na.rm = TRUE)
 
     return(result.row)
   })

@@ -52,6 +52,12 @@ For each field in \code{df}, merges the row computed for the
 \code{"preparation"} row's values first differ from \code{transition.val},
 after which the \code{"preparation"} row's values are used. Fields with
 only one of the two periods are returned unmodified.
+
+If the \code{"harvest"} row has no resolution-wise breakdown at all (i.e.
+its \code{col.values} are all \code{NA} - a cover crop or a crop only
+matched to an annual reference C-factor), its annual C-factor already
+represents the whole year: it is returned unchanged, and the
+\code{"preparation"} row is not merged in.
 }
 \author{
 Thomas Chalaux-Clergue
