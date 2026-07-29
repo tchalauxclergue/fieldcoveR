@@ -10,7 +10,7 @@ Authors@R: c(
   )
 Maintainer:
   Thomas Chalaux-Clergue <thomaschalaux@icloud.com>
-Description: AI tooles were used to improve code and write documentation (Mistral and Claude).
+Description: AI tools were used to improve code and write documentation (Mistral and Claude).
 URL:
 Zenodo:
 BugReports:
@@ -20,10 +20,11 @@ Encoding: UTF-8
 Imports:
   terra (>= 1.9-27),
   dplyr (>= 1.2.1),
-  SedConnectivity (>= 1.0.0)
+  SedConnectivity (>= 1.0.0),
+  parallel (>= 4.5.3)
 Suggests:
-    knitr,
-    rmarkdown,
+    knitr (>= 1.51),
+    rmarkdown (>= 2.31),
     testthat (>= 3.0.0)
 LazyData: true
 LazyLoad: yes

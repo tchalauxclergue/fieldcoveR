@@ -259,8 +259,6 @@ compute.fields.Cfactor <- function(
     ...
 ) {
 
-  require(dplyr)
-
   # ----- In-put validation -----
 
   period.focus <- match.arg(period.focus, choices = c("harvest", "preparation"))
@@ -596,6 +594,7 @@ compute.fields.Cfactor <- function(
             crop.stages              = crop.stages,
             cover.stages             = cover.stages,
             prep.stages              = prep.stages,
+            pheno.skip.format        = pheno.skip.format,
             # number handling
             save.dir                 = save.dir,
             round.digits             = round.digits,
@@ -742,79 +741,24 @@ compute.fields.Cfactor <- function(
 
   # ----- Calculate relative C factors -----
 
-  ## A. Caclulate relative value per crop
-
-  # Select columns of C factor
-  cols.Cfac <- colnames(df.field.cultivation)[grepl(paste0("Cfac.", resolution), colnames(df.field.cultivation))]
-  col.Cfac.annual <- colnames(df.field.cultivation)[grepl("Cfac.annual_", colnames(df.field.cultivation))]
-
-
-  df.field.cultivation.rel <- df.field.cultivation %>%
-    dplyr::select( dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.Cfac, col.Cfac.annual)) ) %>%
-    # dplyr::select( dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.df.crops.surf, cols.Cfac, col.Cfac.annual)) ) %>%
-    dplyr::group_by(field.id, year, year.focus, period.focus, resolution) %>%
-    dplyr::mutate(
-      # convert/ensure that c-factor values are numeric
-      dplyr::across(
-        .cols = all_of(c(col.df.crops.surf, cols.Cfac, col.Cfac.annual)),
-        .fns = as.numeric
-      ),
-      # calculate the relative surface of each crop within the field
-      !!paste0("rel.", col.df.crops.surf) := round(.data[[col.df.crops.surf]] / sum(.data[[col.df.crops.surf]], na.rm = FALSE), digits = digits.rel.dur),
-      .after = dplyr::all_of(col.df.crops.surf)
-    ) %>%
-    dplyr::mutate(
-      # calculate relative c-factor values according to relative surface
-      dplyr::across(
-        .cols = all_of(cols.Cfac),
-        .fns = ~ round(.x * .data[[paste0("rel.", col.df.crops.surf)]], digits = digits.Cfac),
-        .names = "rel.{.col}"
-      ),
-      .after = dplyr::all_of(cols.Cfac[[length(cols.Cfac)]])
-    ) %>%
-    dplyr::ungroup() %>%
-    dplyr::arrange(field.id)
-
-  # Calculate the annual relative C factor
-  df.field.cultivation.rel[[paste0("rel.", col.Cfac.annual)]] <-  ifelse(
-    test = !is.na(df.field.cultivation.rel[[cols.Cfac[[1]]]]), # if it not an NA
-    yes = round(rowSums(df.field.cultivation.rel[paste0("rel.", cols.Cfac)], na.rm = TRUE), digits = digits.Cfac),
-    no = round(df.field.cultivation.rel[[col.Cfac.annual]] * df.field.cultivation.rel[[paste0("rel.", col.df.crops.surf)]], digits = digits.Cfac)
+  df.field.cultivation.rel <- CoveR::relative.crop.Cfactor(
+    df.field.cultivation = df.field.cultivation,
+    resolution           = resolution,
+    col.df.crops.type    = col.df.crops.type,
+    col.ref.Cfactor      = col.ref.Cfactor,
+    col.df.crops.surf    = col.df.crops.surf,
+    digits.rel.dur       = digits.rel.dur,
+    digits.Cfac          = digits.Cfac
   )
 
-
-  ## B. Summarise per field
-  cols.rel.cfac <- colnames(df.field.cultivation.rel)[grepl(paste0("rel.Cfac.", resolution), colnames(df.field.cultivation.rel))]
-  cols.rel.cfac.annual <- colnames(df.field.cultivation.rel)[grepl(paste0("rel.Cfac.annual"), colnames(df.field.cultivation.rel))]
-
-  df.field.cultivation.rel.simp <- df.field.cultivation.rel %>%
-    dplyr::select(dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
-    # dplyr::select(dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
-    dplyr::group_by(field.id, year, year.focus, period.focus, resolution) %>%
-    dplyr::summarise(
-      dplyr::across(
-        .cols = all_of(col.df.crops.type),
-        .fns = dplyr::first
-      ),
-      n.crop = dplyr::n(),
-      any.ref.Cfactor = any(is.na(all_of(.data[[cols.rel.cfac[[1]]]]))),
-      dplyr::across(
-        .cols = all_of(c(col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual)),
-        .fns = ~ sum(as.numeric(.), na.rm = TRUE)
-      ),
-      .groups = 'drop'
-    )
-
-  rows.to.convert <- rowSums(df.field.cultivation.rel.simp[cols.rel.cfac] == 0, na.rm = TRUE) == length(cols.rel.cfac) &
-    df.field.cultivation.rel.simp$any.ref.Cfactor == TRUE
-
-  df.field.cultivation.rel.simp[rows.to.convert, cols.rel.cfac] <- NA
-
-  if (length(missing.ids) > 0) {
-    df.field.cultivation.rel.simp[which( df.field.cultivation.rel.simp[["field.id"]] %in% missing.ids), c(cols.rel.cfac, cols.rel.cfac.annual)] <- NA
-  }
-
-  df.field.cultivation.rel.simp <- df.field.cultivation.rel.simp %>% dplyr::arrange(field.id)
+  df.field.cultivation.rel.simp <- CoveR::simplify.fields.Cfactor(
+    df.field.cultivation.rel = df.field.cultivation.rel,
+    resolution               = resolution,
+    col.df.crops.type        = col.df.crops.type,
+    col.ref.Cfactor          = col.ref.Cfactor,
+    col.df.crops.surf        = col.df.crops.surf,
+    missing.ids              = missing.ids
+  )
 
   # ----- save -----
 
@@ -828,31 +772,33 @@ compute.fields.Cfactor <- function(
   data.objects  <- list(df.field.cultivation, df.field.cultivation.rel, df.field.cultivation.rel.simp)
 
   # Single loop: write all files
-  mapply(
-    function(suffix, data) {
-      utils::write.csv(
-        x = data,
-        file = file.path(save.dir, paste0(base.name, "_", suffix, ".csv")),
-        row.names = FALSE,
-        na = fileNA,
-        fileEncoding = fileEncoding
-      )
-    },
-    file.suffixes,
-    data.objects
-  )
+  if (save.result) {
+    mapply(
+      function(suffix, data) {
+        utils::write.csv(
+          x = data,
+          file = file.path(save.dir, paste0(base.name, "_", suffix, ".csv")),
+          row.names = FALSE,
+          na = fileNA,
+          fileEncoding = fileEncoding
+        )
+      },
+      file.suffixes,
+      data.objects
+    )
+  }
 
   # Return
-  if (!return.result) {
-    to.return <- invisible(NULL)
-  } else {
+  if (return.result) {
     to.return <- list(
-        "crops"            = df.field.cultivation,
-        "crops.relative"   = df.field.cultivation.rel,
-        "field.simplified" = df.field.cultivation.rel.simp,
-        "missing.ids"      = missing.ids,
-        "crops.errors"     = crop.errors
-      )
+      "crops"            = df.field.cultivation,
+      "crops.relative"   = df.field.cultivation.rel,
+      "field.simplified" = df.field.cultivation.rel.simp,
+      "missing.ids"      = missing.ids,
+      "crops.errors"     = crop.errors
+    )
+  } else {
+    to.return <- invisible(NULL)
   }
   return(to.return)
 }

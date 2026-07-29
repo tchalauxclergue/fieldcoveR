@@ -8,11 +8,17 @@ periods.merger(
   df,
   field.id,
   col.values,
+  col.value.annual,
   col.period.focus,
   periods = c("harvest", "preparation"),
-  col.value.annual,
   transition.val = 0,
-  digits.Cfac = 2
+  digits.Cfac = 2,
+  save.dir,
+  note,
+  year,
+  return.result = TRUE,
+  fileNA = "NA",
+  fileEncoding = ""
 )
 }
 \arguments{
@@ -23,15 +29,15 @@ periods.merger(
 \item{col.values}{Character vector. Column names of the resolution-wise
 values to merge (e.g. the per-period C-factor columns).}
 
+\item{col.value.annual}{Character. Column name to store the recomputed
+annual total (sum of the merged \code{col.values}) in the merged row.}
+
 \item{col.period.focus}{Character. Column name in \code{df} indicating
 which period a row represents (values matched against \code{periods}).}
 
-\item{periods}{Character vector of length 2: \code{c(end.period, start.period)}
+\item{periods}{Character vector of length 2: \code{c(period1.period, period2.period)}
 values of \code{col.period.focus} identifying the "harvest" and
 "preparation" rows respectively (default \code{c("harvest", "preparation")}).}
-
-\item{col.value.annual}{Character. Column name to store the recomputed
-annual total (sum of the merged \code{col.values}) in the merged row.}
 
 \item{transition.val}{Numeric. Value in the "preparation" row's
 \code{col.values} below/at which the "harvest" row's values are kept
@@ -39,6 +45,21 @@ annual total (sum of the merged \code{col.values}) in the merged row.}
 
 \item{digits.Cfac}{Integer. Currently unused (reserved for rounding the
 merged values, default \code{2}).}
+
+\item{save.dir}{Character. Directory to save output CSV files and cache
+rasters to. Defaults to \code{getwd()} if missing.}
+
+\item{note}{Character. Optional suffix appended to output filenames.}
+
+\item{return.result}{Logical. If \code{TRUE} (default), returns results as
+a list; if \code{FALSE}, returns \code{invisible(NULL)}.}
+
+\item{fileNA}{Character string. The string to use for missing values in
+the data (default: \code{"NA"})}
+
+\item{fileEncoding}{Character string. if non-empty declares the encoding
+to be used on a file (not a connection) so the character data can be
+re-encoded as they are written. See \code{\link[base]{file}}.}
 }
 \value{
 A data.frame with one row per field: the merged row where both periods

@@ -225,11 +225,17 @@ compute.fields.Cfactor.rotation <- function(
     df               = list(res.harvest$field.simplified, res.preparation$field.simplified),
     field.id         = "field.id",
     col.values       = cols.rel.cfac,
+    col.value.annual = col.value.annual,
     col.period.focus = "period.focus",
     periods          = c("harvest", "preparation"),
-    col.value.annual = col.value.annual,
     transition.val   = transition.val,
-    digits.Cfac      = digits.Cfac
+    digits.Cfac      = digits.Cfac,
+    save.dir         = save.dir,
+    note             = note,
+    year             = year,
+    return.result    = TRUE,
+    fileNA           = fileNA,
+    fileEncoding     = fileEncoding
   )
 
 
