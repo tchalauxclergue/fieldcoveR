@@ -93,27 +93,53 @@
 compute.fields.Cfactor.rotation <- function(
     year,
     resolution,
-    # Polygons information (named list: as.character(year), as.character(year + 1))
+    # Polygons information
     v.fields,
     col.v.fields.id,
-    # Crop information (named list: as.character(year), as.character(year + 1))
+    # Crop information
     df.fields.crops,
     col.df.crops.id,
     col.df.crops.type,
     col.df.crops.surf,
+    # Dictionary
+    df.dictionary,
+    col.dictionary,
+    col.dictionary.is.ovwint = "Overwintering",
+    col.dictionary.is.cov    = "is_cover_crop",
+    # reference annual C factor
+    ref.Cfactor,
+    col.ref.Cfactor,
+    col.ref.Cfactor.val      = "Cfactor",
+    # Phenology
+    ref.pheno.data,
+    col.ref.pheno,
+    pheno.date.format        = "%d-%b",
+    # New phenology
+    path.to.new.pheno,
+    new.pheno.stage.codes,
+    ref.new.pheno.data,
+    col.new.pheno,
+    col.new.pheno.val,
+    # Soil loss ratio
+    ref.SLR.data,
+    col.SLR,
+    # Erosivity
+    path.erosivity.data,
+    r.erosivity.data         = NULL,
+    resolution.erosivity     = NULL,
     # Periods merging
-    transition.val    = 0,
-    digits.Cfac       = 2,
+    transition.val           = 0,
+    digits.Cfac              = 2,
     # Output
     save.dir,
     note,
-    save.result       = TRUE,
-    save.intermediate = FALSE,
-    return.result     = TRUE,
-    fileNA            = "NA",
-    fileEncoding      = "",
-    verbose           = TRUE,
-    verbose.detailed  = FALSE,
+    save.result              = TRUE,
+    save.intermediate        = FALSE,
+    return.result            = TRUE,
+    fileNA                   = "NA",
+    fileEncoding             = "",
+    verbose                  = TRUE,
+    verbose.detailed         = FALSE,
     ...
 ) {
 

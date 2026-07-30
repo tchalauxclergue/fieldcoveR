@@ -45,22 +45,22 @@ crop.finder <- function(
   # ----------- Input validation -----------
 
   if (!is.data.frame(data)) {
-    stop("`data` must be a data frame.")
+    stop("'data' must be a data frame.")
   }
 
   if (!is.character(columns)) {
-    stop("`columns` must be a character vector of column names.")
+    stop("'columns' must be a character vector of column names.")
   }
 
   if (length(columns) != length(values)) {
-    stop("`columns` and `values` must have the same length.")
+    stop("'columns' and 'values' must have the same length.")
   }
 
   # Check that all specified columns exist in the data frame
   missing.cols <- setdiff(columns, names(data))
   if (length(missing.cols) > 0) {
     stop(
-      "The following columns are not found in `data`: ",
+      "The following columns are not found in 'data': ",
       paste(missing.cols, collapse = ", ")
     )
   }
@@ -94,7 +94,7 @@ crop.finder <- function(
     stop(
       nrow(matched.rows), " rows found matching the following criteria:\n",
       paste(columns, values, sep = " = ", collapse = "\n"),
-      "\nThe combination of `parameters` and `values` must identify a unique row."
+      "\nThe combination of 'parameters' and 'values' must identify a unique row."
     )
   }
 
