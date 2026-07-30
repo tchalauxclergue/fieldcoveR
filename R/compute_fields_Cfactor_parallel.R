@@ -117,7 +117,7 @@ compute.fields.Cfactor.parallel <- function(
     digits.erosivity         = 0,
     digits.rel.dur           = 4,
     digits.Cfac              = 2,
-    r.file.format            = ".tif",
+    r.file.format            = ".tif", # erosivity and phenology
     save.dir,
     note,
     save.result              = TRUE,

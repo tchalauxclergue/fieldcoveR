@@ -13,40 +13,8 @@ compute.fields.Cfactor.rotation.parallel(
   col.df.crops.id,
   col.df.crops.type,
   col.df.crops.surf,
-  df.dictionary,
-  col.dictionary,
-  col.dictionary.is.ovwint = "Overwintering",
-  col.dictionary.is.cov = "is_cover_crop",
-  ref.Cfactor,
-  col.ref.Cfactor,
-  col.ref.Cfactor.val = "Cfactor",
-  ref.pheno.data,
-  col.ref.pheno,
-  pheno.date.format = "\%d-\%b",
-  path.to.new.pheno,
-  new.pheno.stage.codes,
-  ref.new.pheno.data,
-  col.new.pheno,
-  col.new.pheno.val,
-  ref.SLR.data,
-  col.SLR,
-  path.erosivity.data,
-  r.erosivity.data = NULL,
-  resolution.erosivity = NULL,
   transition.val = 0,
   digits.Cfac = 2,
-  stage.start = "SB",
-  stage.end = "H",
-  all.stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-  crop.stages = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-  cover.stages = c("SB", "P10PrC", "P50PrC", "P75PrC"),
-  prep.stages = c("F"),
-  pheno.skip.format = "n.r.",
-  round.digits = 2,
-  digits.field.surf = 2,
-  digits.erosivity = 0,
-  digits.rel.dur = 4,
-  r.file.format = ".tif",
   save.dir,
   note,
   save.result = TRUE,
@@ -67,11 +35,84 @@ compute.fields.Cfactor.rotation.parallel(
 both \code{\link{compute.fields.Cfactor.parallel}} calls (default
 \code{max(1, parallel::detectCores() - 1)}).}
 
-\item{...}{Additional arguments passed identically to both
-\code{\link{compute.fields.Cfactor.parallel}} calls (e.g.
-\code{df.dictionary}, \code{col.dictionary}, \code{ref.Cfactor},
-\code{ref.pheno.data}, \code{ref.SLR.data}, \code{path.erosivity.data},
-phenological stage settings, rounding digits, etc.).}
+\item{...}{
+  Arguments passed on to \code{\link{compute.fields.Cfactor}}
+  \describe{
+    \item{\code{df.dictionary}}{data.frame, or a CSV file path, mapping crops to
+their SLR/phenological/C-factor identity.}
+    \item{\code{col.dictionary}}{Character vector. Column name(s) in
+\code{df.dictionary} used to match crops (should correspond to
+\code{col.df.crops.type}).}
+    \item{\code{col.dictionary.is.ovwint}}{Character. Column in \code{df.dictionary}
+giving overwintering status (default \code{"Overwintering"}).}
+    \item{\code{col.dictionary.is.cov}}{Character. Column in \code{df.dictionary}
+giving cover-crop status (default \code{"is_cover_crop"}).}
+    \item{\code{ref.Cfactor}}{data.frame, or a CSV file path, of reference annual
+C-factor values per crop, used as a fallback when a crop has no
+phenological data.}
+    \item{\code{col.ref.Cfactor}}{Character. Column name in \code{ref.Cfactor} used to
+match crops.}
+    \item{\code{col.ref.Cfactor.val}}{Character. Column in \code{ref.Cfactor} holding
+the annual C-factor value (default \code{"Cfactor"}).}
+    \item{\code{ref.pheno.data}}{data.frame, or a CSV file path, of reference
+phenological stage dates.}
+    \item{\code{col.ref.pheno}}{Character vector. Column name(s) in
+\code{ref.pheno.data} used to match crops.}
+    \item{\code{pheno.date.format}}{Character. Date format in \code{ref.pheno.data}
+(default \code{"\%d-\%b"}, e.g. \code{"15-Apr"}).}
+    \item{\code{path.to.new.pheno}}{Character. Directory of observed phenology raster
+files (optional), used to refine reference phenology with spatially
+explicit data.}
+    \item{\code{new.pheno.stage.codes}}{Named numeric vector with elements
+\code{"preparation"} and \code{"harvest"}: the stage codes used to
+identify start/end phenology rasters.}
+    \item{\code{ref.new.pheno.data}}{data.frame, or a CSV file path, linking crops to
+their observed phenology raster label.}
+    \item{\code{col.new.pheno}}{Character vector. Column name(s) in
+\code{ref.new.pheno.data} used to match crops.}
+    \item{\code{col.new.pheno.val}}{Character. Column in \code{ref.new.pheno.data}
+giving the crop label used in raster file names.}
+    \item{\code{ref.SLR.data}}{data.frame, or a CSV file path, of reference Soil Loss
+Ratio (SLR) values by crop/management.}
+    \item{\code{col.SLR}}{Character vector. Column name(s) in \code{ref.SLR.data} used
+to match crop/management.}
+    \item{\code{path.erosivity.data}}{Character. Directory of rainfall erosivity
+raster files (required if \code{r.erosivity.data = NULL}).}
+    \item{\code{r.erosivity.data}}{Optional pre-loaded rainfall erosivity rasters
+(\code{SpatRaster}, list, or \code{NULL}). If \code{NULL} (default),
+loaded from \code{path.erosivity.data} at \code{resolution.erosivity}.}
+    \item{\code{resolution.erosivity}}{Character or \code{NULL}. Temporal resolution
+for erosivity data; defaults to \code{resolution} if \code{NULL}. Used
+only if \code{r.erosivity.data = NULL}.}
+    \item{\code{stage.start}}{Character. First phenological stage (default
+\code{"SB"}, sowing/sprouting).}
+    \item{\code{stage.end}}{Character. Final phenological stage (default \code{"H"},
+harvest).}
+    \item{\code{all.stages}}{Character vector of all phenological stages tracked
+(default \code{c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")}).}
+    \item{\code{crop.stages}}{Character vector of stages making up the crop cycle
+(default: sowing to harvest).}
+    \item{\code{cover.stages}}{Character vector of stages used for cover crops without
+phenological data.}
+    \item{\code{prep.stages}}{Character vector of soil-preparation stages (default
+\code{"F"}).}
+    \item{\code{pheno.skip.format}}{Character. Placeholder for missing phenological
+information (default \code{"n.r."}).}
+    \item{\code{round.digits}}{Integer. Decimal places for SLR aggregation (default
+\code{2}).}
+    \item{\code{digits.field.surf}}{Integer. Decimal places for field surface areas
+(default \code{2}).}
+    \item{\code{digits.erosivity}}{Integer. Decimal places for erosivity values
+(default \code{0}).}
+    \item{\code{digits.rel.dur}}{Integer. Decimal places for relative duration/REI
+calculations (default \code{4}).}
+    \item{\code{r.file.format}}{Character. Raster file extension for erosivity and
+phenology rasters (default \code{".tif"}).}
+    \item{\code{bar.width}}{Integer. Width, in characters, of the console progress bar
+printed while fields are processed (default \code{20}).}
+    \item{\code{use.expected.cols}}{Logical. If \code{TRUE} (default), standardises
+output column order and warns about unexpected/missing columns.}
+  }}
 }
 \value{
 Same structure as \code{\link{compute.fields.Cfactor.rotation}}: a
@@ -91,6 +132,28 @@ cluster.
 See \code{\link{compute.fields.Cfactor.rotation}} for the full description
 of the harvest/preparation/merge logic, missing-data handling and column
 naming - they are identical here.
+
+\strong{Reference data.} Everything the C-factor calculation itself needs is
+passed through \code{...}, identically to both runs. The following must be
+supplied:
+\itemize{
+  \item \code{df.dictionary} and \code{col.dictionary} - crop dictionary;
+  \item \code{ref.pheno.data} and \code{col.ref.pheno} - reference
+    phenological stage dates;
+  \item \code{ref.SLR.data} and \code{col.SLR} - reference Soil Loss Ratios;
+  \item \code{ref.Cfactor} and \code{col.ref.Cfactor} - reference annual
+    C-factors, used as a fallback for crops with no phenological data
+    (e.g. grassland, fallow, cover crops);
+  \item an erosivity source: \code{path.erosivity.data}, or a pre-loaded
+    \code{r.erosivity.data}.
+}
+The observed-phenology arguments (\code{path.to.new.pheno},
+\code{new.pheno.stage.codes}, \code{ref.new.pheno.data},
+\code{col.new.pheno}, \code{col.new.pheno.val}) refine the reference
+phenology with spatially explicit dates and are currently expected as well.
+The \code{...} arguments below are documented from
+\code{\link{compute.fields.Cfactor}}; they are accepted identically by
+\code{\link{compute.fields.Cfactor.parallel}}.
 }
 \seealso{
 \code{\link{compute.fields.Cfactor.rotation}},

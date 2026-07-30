@@ -14,16 +14,34 @@
 #' of the harvest/preparation/merge logic, missing-data handling and column
 #' naming - they are identical here.
 #'
+#' \strong{Reference data.} Everything the C-factor calculation itself needs is
+#' passed through \code{...}, identically to both runs. The following must be
+#' supplied:
+#' \itemize{
+#'   \item \code{df.dictionary} and \code{col.dictionary} - crop dictionary;
+#'   \item \code{ref.pheno.data} and \code{col.ref.pheno} - reference
+#'     phenological stage dates;
+#'   \item \code{ref.SLR.data} and \code{col.SLR} - reference Soil Loss Ratios;
+#'   \item \code{ref.Cfactor} and \code{col.ref.Cfactor} - reference annual
+#'     C-factors, used as a fallback for crops with no phenological data
+#'     (e.g. grassland, fallow, cover crops);
+#'   \item an erosivity source: \code{path.erosivity.data}, or a pre-loaded
+#'     \code{r.erosivity.data}.
+#' }
+#' The observed-phenology arguments (\code{path.to.new.pheno},
+#' \code{new.pheno.stage.codes}, \code{ref.new.pheno.data},
+#' \code{col.new.pheno}, \code{col.new.pheno.val}) refine the reference
+#' phenology with spatially explicit dates and are currently expected as well.
+#' The \code{...} arguments below are documented from
+#' \code{\link{compute.fields.Cfactor}}; they are accepted identically by
+#' \code{\link{compute.fields.Cfactor.parallel}}.
+#'
 #' @param year,resolution,v.fields,col.v.fields.id,df.fields.crops,col.df.crops.id,col.df.crops.type,col.df.crops.surf,transition.val,digits.Cfac,save.dir,note,save.result,save.intermediate,return.result,fileNA,fileEncoding,verbose,verbose.detailed
 #'   Same as in \code{\link{compute.fields.Cfactor.rotation}}.
 #' @param n.cores Integer. Number of parallel worker processes, passed to
 #'   both \code{\link{compute.fields.Cfactor.parallel}} calls (default
 #'   \code{max(1, parallel::detectCores() - 1)}).
-#' @param ... Additional arguments passed identically to both
-#'   \code{\link{compute.fields.Cfactor.parallel}} calls (e.g.
-#'   \code{df.dictionary}, \code{col.dictionary}, \code{ref.Cfactor},
-#'   \code{ref.pheno.data}, \code{ref.SLR.data}, \code{path.erosivity.data},
-#'   phenological stage settings, rounding digits, etc.).
+#' @inheritDotParams compute.fields.Cfactor -year -period.focus -resolution -v.fields -col.v.fields.id -df.fields.crops -col.df.crops.id -col.df.crops.type -col.df.crops.surf -digits.Cfac -save.dir -note -save.result -return.result -fileNA -fileEncoding -verbose -verbose.detailed
 #'
 #' @return Same structure as \code{\link{compute.fields.Cfactor.rotation}}: a
 #'   list with \code{field.simplified}, \code{harvest} and \code{preparation}
@@ -38,68 +56,29 @@
 compute.fields.Cfactor.rotation.parallel <- function(
     year,
     resolution,
-    # Polygons information
+    # Polygons information (named list: as.character(year), as.character(year + 1))
     v.fields,
     col.v.fields.id,
-    # Crop information
+    # Crop information (named list: as.character(year), as.character(year + 1))
     df.fields.crops,
     col.df.crops.id,
     col.df.crops.type,
     col.df.crops.surf,
-    # Dictionary
-    df.dictionary,
-    col.dictionary,
-    col.dictionary.is.ovwint = "Overwintering",
-    col.dictionary.is.cov    = "is_cover_crop",
-    # reference annual C factor
-    ref.Cfactor,
-    col.ref.Cfactor,
-    col.ref.Cfactor.val      = "Cfactor",
-    # Phenology
-    ref.pheno.data,
-    col.ref.pheno,
-    pheno.date.format        = "%d-%b",
-    # New phenology
-    path.to.new.pheno,
-    new.pheno.stage.codes,
-    ref.new.pheno.data,
-    col.new.pheno,
-    col.new.pheno.val,
-    # Soil loss ratio
-    ref.SLR.data,
-    col.SLR,
-    # Erosivity
-    path.erosivity.data,
-    r.erosivity.data         = NULL,
-    resolution.erosivity     = NULL,
     # Periods merging
-    transition.val           = 0,
-    digits.Cfac              = 2,
-    # arguments settings
-    stage.start              = "SB",
-    stage.end                = "H",
-    all.stages               = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    crop.stages              = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    cover.stages             = c("SB", "P10PrC", "P50PrC", "P75PrC"),
-    prep.stages              = c("F"),
-    pheno.skip.format        = "n.r.",
-    round.digits             = 2,
-    digits.field.surf        = 2,
-    digits.erosivity         = 0,
-    digits.rel.dur           = 4,
-    r.file.format            = ".tif",
+    transition.val    = 0,
+    digits.Cfac       = 2,
     # Output
     save.dir,
     note,
-    save.result              = TRUE,
-    save.intermediate        = FALSE,
-    return.result            = TRUE,
-    fileNA                   = "NA",
-    fileEncoding             = "",
-    verbose                  = TRUE,
-    verbose.detailed         = FALSE,
+    save.result       = TRUE,
+    save.intermediate = FALSE,
+    return.result     = TRUE,
+    fileNA            = "NA",
+    fileEncoding      = "",
+    verbose           = TRUE,
+    verbose.detailed  = FALSE,
     # Parallel-specific
-    n.cores                  = max(1, parallel::detectCores() - 1),
+    n.cores           = max(1, parallel::detectCores() - 1),
     ...
 ) {
 
@@ -144,68 +123,25 @@ compute.fields.Cfactor.rotation.parallel <- function(
   if (verbose) message("\n=== [HARVEST] Computing C-factor for ", year, " (harvest focus, parallel) ===")
 
   res.harvest <- CoveR::compute.fields.Cfactor.parallel(
-    year                     = year,
-    period.focus             = "harvest",
-    resolution               = resolution,
-    # Polygons information
-    v.fields                 = v.fields[[key.year]],
-    col.v.fields.id          = col.v.fields.id,
-    # Crop information
-    df.fields.crops          = df.fields.crops[[key.year]],
-    col.df.crops.id          = col.df.crops.id,
-    col.df.crops.type        = col.df.crops.type,
-    col.df.crops.surf        = col.df.crops.surf,
-    # Dictionary
-    df.dictionary            = df.dictionary,
-    col.dictionary           = col.dictionary,
-    col.dictionary.is.ovwint = col.dictionary.is.ovwint,
-    col.dictionary.is.cov    = col.dictionary.is.cov,
-    # reference annual C factor
-    ref.Cfactor              = ref.Cfactor,
-    col.ref.Cfactor          = col.ref.Cfactor,
-    col.ref.Cfactor.val      = col.ref.Cfactor.val,
-    # Phenology
-    ref.pheno.data           = ref.pheno.data,
-    col.ref.pheno            = col.ref.pheno,
-    pheno.date.format        = pheno.date.format,
-    # New phenology
-    path.to.new.pheno        = path.to.new.pheno,
-    new.pheno.stage.codes    = new.pheno.stage.codes,
-    ref.new.pheno.data       = ref.new.pheno.data,
-    col.new.pheno            = col.new.pheno,
-    col.new.pheno.val        = col.new.pheno.val,
-    # Soil loss ratio
-    ref.SLR.data             = ref.SLR.data,
-    col.SLR                  = col.SLR,
-    # Erosivity
-    path.erosivity.data      = path.erosivity.data,
-    r.erosivity.data         = r.erosivity.data,
-    resolution.erosivity     = resolution.erosivity,
-    # Phenological stages
-    stage.start              = stage.start,
-    stage.end                = stage.end,
-    all.stages               = all.stages,
-    crop.stages              = crop.stages,
-    cover.stages             = cover.stages,
-    prep.stages              = prep.stages,
-    pheno.skip.format        = pheno.skip.format,
-    round.digits             = round.digits,
-    digits.field.surf        = digits.field.surf,
-    digits.erosivity         = digits.erosivity,
-    digits.rel.dur           = digits.rel.dur,
-    digits.Cfac              = digits.Cfac,
-    r.file.format            = r.file.format, # erosivity and phenology
-    save.dir                 = save.dir,
-    note                     = note.harvest,
-    save.result              = save.intermediate,
-    return.result            = TRUE,
-    fileNA                   = fileNA,
-    fileEncoding             = fileEncoding,
-    verbose                  = FALSE,
-    verbose.detailed         = FALSE,
-    use.expected.cols        = use.expected.cols,
-    # Parallel-specific
-    n.cores                  = n.cores,
+    year                = year,
+    period.focus        = "harvest",
+    resolution          = resolution,
+    v.fields            = v.fields[[key.year]],
+    col.v.fields.id     = col.v.fields.id,
+    df.fields.crops     = df.fields.crops[[key.year]],
+    col.df.crops.id     = col.df.crops.id,
+    col.df.crops.type   = col.df.crops.type,
+    col.df.crops.surf   = col.df.crops.surf,
+    digits.Cfac         = digits.Cfac,
+    save.dir            = save.dir,
+    note                = note.harvest,
+    save.result         = save.intermediate,
+    return.result       = TRUE,
+    fileNA              = fileNA,
+    fileEncoding        = fileEncoding,
+    verbose             = FALSE,
+    verbose.detailed    = verbose.detailed,
+    n.cores             = n.cores,
     ...
   )
 
@@ -217,68 +153,25 @@ compute.fields.Cfactor.rotation.parallel <- function(
   if (verbose) message("\n=== [PREPARATION] Computing C-factor for ", year.next, " (preparation focus, anchored to ", year, ", parallel) ===")
 
   res.preparation <- CoveR::compute.fields.Cfactor.parallel(
-    year                     = year,
-    period.focus             = "preparation",
-    resolution               = resolution,
-    # Polygons information
-    v.fields                 = v.fields[[key.year.next]],
-    col.v.fields.id          = col.v.fields.id,
-    # Crop information
-    df.fields.crops          = df.fields.crops[[key.year.next]],
-    col.df.crops.id          = col.df.crops.id,
-    col.df.crops.type        = col.df.crops.type,
-    col.df.crops.surf        = col.df.crops.surf,
-    # Dictionary
-    df.dictionary            = df.dictionary,
-    col.dictionary           = col.dictionary,
-    col.dictionary.is.ovwint = col.dictionary.is.ovwint,
-    col.dictionary.is.cov    = col.dictionary.is.cov,
-    # reference annual C factor
-    ref.Cfactor              = ref.Cfactor,
-    col.ref.Cfactor          = col.ref.Cfactor,
-    col.ref.Cfactor.val      = col.ref.Cfactor.val,
-    # Phenology
-    ref.pheno.data           = ref.pheno.data,
-    col.ref.pheno            = col.ref.pheno,
-    pheno.date.format        = pheno.date.format,
-    # New phenology
-    path.to.new.pheno        = path.to.new.pheno,
-    new.pheno.stage.codes    = new.pheno.stage.codes,
-    ref.new.pheno.data       = ref.new.pheno.data,
-    col.new.pheno            = col.new.pheno,
-    col.new.pheno.val        = col.new.pheno.val,
-    # Soil loss ratio
-    ref.SLR.data             = ref.SLR.data,
-    col.SLR                  = col.SLR,
-    # Erosivity
-    path.erosivity.data      = path.erosivity.data,
-    r.erosivity.data         = r.erosivity.data,
-    resolution.erosivity     = resolution.erosivity,
-    # Phenological stages
-    stage.start              = stage.start,
-    stage.end                = stage.end,
-    all.stages               = all.stages,
-    crop.stages              = crop.stages,
-    cover.stages             = cover.stages,
-    prep.stages              = prep.stages,
-    pheno.skip.format        = pheno.skip.format,
-    round.digits             = round.digits,
-    digits.field.surf        = digits.field.surf,
-    digits.erosivity         = digits.erosivity,
-    digits.rel.dur           = digits.rel.dur,
-    digits.Cfac              = digits.Cfac,
-    r.file.format            = r.file.format, # erosivity and phenology
-    save.dir                 = save.dir,
-    note                     = note.preparation,
-    save.result              = save.intermediate,
-    return.result            = TRUE,
-    fileNA                   = fileNA,
-    fileEncoding             = fileEncoding,
-    verbose                  = FALSE,
-    verbose.detailed         = FALSE,
-    use.expected.cols        = use.expected.cols,
-    # Parallel-specific
-    n.cores                  = n.cores,
+    year                = year,
+    period.focus        = "preparation",
+    resolution          = resolution,
+    v.fields            = v.fields[[key.year.next]],
+    col.v.fields.id     = col.v.fields.id,
+    df.fields.crops     = df.fields.crops[[key.year.next]],
+    col.df.crops.id     = col.df.crops.id,
+    col.df.crops.type   = col.df.crops.type,
+    col.df.crops.surf   = col.df.crops.surf,
+    digits.Cfac         = digits.Cfac,
+    save.dir            = save.dir,
+    note                = note.preparation,
+    save.result         = save.intermediate,
+    return.result       = TRUE,
+    fileNA              = fileNA,
+    fileEncoding        = fileEncoding,
+    verbose             = FALSE,
+    verbose.detailed    = verbose.detailed,
+    n.cores             = n.cores,
     ...
   )
 

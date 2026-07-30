@@ -221,6 +221,9 @@ diagnostic information (default \code{FALSE}).}
 \item{use.expected.cols}{Logical. If \code{TRUE} (default), standardises
 output column order and warns about unexpected/missing columns.}
 
+\item{bar.width}{Integer. Width, in characters, of the console progress bar
+printed while fields are processed (default \code{20}).}
+
 \item{...}{Additional arguments passed to
 \code{\link{compute.field.crop.Cfactor}}.}
 }

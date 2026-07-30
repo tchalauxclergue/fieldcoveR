@@ -23,6 +23,27 @@
 #' \code{period.focus = "preparation"} - so their monthly/period column names
 #' line up for merging.
 #'
+#' \strong{Reference data.} Everything the C-factor calculation itself needs is
+#' passed through \code{...}, identically to both runs (the same dictionary,
+#' phenology, SLR, C-factor and erosivity references apply to the outgoing and
+#' the incoming crop). The following must be supplied:
+#' \itemize{
+#'   \item \code{df.dictionary} and \code{col.dictionary} - crop dictionary;
+#'   \item \code{ref.pheno.data} and \code{col.ref.pheno} - reference
+#'     phenological stage dates;
+#'   \item \code{ref.SLR.data} and \code{col.SLR} - reference Soil Loss Ratios;
+#'   \item \code{ref.Cfactor} and \code{col.ref.Cfactor} - reference annual
+#'     C-factors, used as a fallback for crops with no phenological data
+#'     (e.g. grassland, fallow, cover crops);
+#'   \item an erosivity source: \code{path.erosivity.data}, or a pre-loaded
+#'     \code{r.erosivity.data}.
+#' }
+#' The observed-phenology arguments (\code{path.to.new.pheno},
+#' \code{new.pheno.stage.codes}, \code{ref.new.pheno.data},
+#' \code{col.new.pheno}, \code{col.new.pheno.val}) refine the reference
+#' phenology with spatially explicit dates and are currently expected as well.
+#' See \code{\link{compute.fields.Cfactor}} for each argument in detail.
+#'
 #' @param year Numeric. The calendar year to compute the merged C-factor for.
 #' @param resolution Character. Temporal resolution for the C-factor output,
 #'   one of \code{"day"}, \code{"week"}, \code{"2-week"}, \code{"month"},
@@ -66,11 +87,7 @@
 #'   for each of the three steps (harvest, preparation, merge).
 #' @param verbose.detailed Logical. If \code{TRUE}, prints detailed
 #'   diagnostic information (default \code{FALSE}).
-#' @param ... Additional arguments passed identically to both
-#'   \code{\link{compute.fields.Cfactor}} calls (e.g. \code{df.dictionary},
-#'   \code{col.dictionary}, \code{ref.Cfactor}, \code{ref.pheno.data},
-#'   \code{ref.SLR.data}, \code{path.erosivity.data}, phenological stage
-#'   settings, rounding digits, etc.).
+#' @inheritDotParams compute.fields.Cfactor -year -period.focus -resolution -v.fields -col.v.fields.id -df.fields.crops -col.df.crops.id -col.df.crops.type -col.df.crops.surf -digits.Cfac -save.dir -note -save.result -return.result -fileNA -fileEncoding -verbose -verbose.detailed
 #'
 #' @return
 #'   If \code{return.result = TRUE}, a list with:
@@ -93,53 +110,27 @@
 compute.fields.Cfactor.rotation <- function(
     year,
     resolution,
-    # Polygons information
+    # Polygons information (named list: as.character(year), as.character(year + 1))
     v.fields,
     col.v.fields.id,
-    # Crop information
+    # Crop information (named list: as.character(year), as.character(year + 1))
     df.fields.crops,
     col.df.crops.id,
     col.df.crops.type,
     col.df.crops.surf,
-    # Dictionary
-    df.dictionary,
-    col.dictionary,
-    col.dictionary.is.ovwint = "Overwintering",
-    col.dictionary.is.cov    = "is_cover_crop",
-    # reference annual C factor
-    ref.Cfactor,
-    col.ref.Cfactor,
-    col.ref.Cfactor.val      = "Cfactor",
-    # Phenology
-    ref.pheno.data,
-    col.ref.pheno,
-    pheno.date.format        = "%d-%b",
-    # New phenology
-    path.to.new.pheno,
-    new.pheno.stage.codes,
-    ref.new.pheno.data,
-    col.new.pheno,
-    col.new.pheno.val,
-    # Soil loss ratio
-    ref.SLR.data,
-    col.SLR,
-    # Erosivity
-    path.erosivity.data,
-    r.erosivity.data         = NULL,
-    resolution.erosivity     = NULL,
     # Periods merging
-    transition.val           = 0,
-    digits.Cfac              = 2,
+    transition.val    = 0,
+    digits.Cfac       = 2,
     # Output
     save.dir,
     note,
-    save.result              = TRUE,
-    save.intermediate        = FALSE,
-    return.result            = TRUE,
-    fileNA                   = "NA",
-    fileEncoding             = "",
-    verbose                  = TRUE,
-    verbose.detailed         = FALSE,
+    save.result       = TRUE,
+    save.intermediate = FALSE,
+    return.result     = TRUE,
+    fileNA            = "NA",
+    fileEncoding      = "",
+    verbose           = TRUE,
+    verbose.detailed  = FALSE,
     ...
 ) {
 
