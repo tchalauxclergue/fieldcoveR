@@ -1,31 +1,49 @@
 Type: Package
 Package: CoveR
-Title: Calculate field C-factor from cultivated crops
-Version: 0.1.0
-DOI: 
-Date: 2026
+Title: A R package for calculating field-scale cover-management (C) factor
+Version: 1.0.0
+DOI:
+Date: 2026-07
 Authors@R: c(
-  person("Thomas", "Chalaux-Clergue", role = c("cre", "aut", "cph"), email = "thomaschalaux@icloud.com", comment = c(ORCID = "0000-0003-3525-832X")),
+  person("Thomas", "Chalaux-Clergue", role = c("aut", "cre", "cph"), email = "thomaschalaux@icloud.com", comment = c(ORCID = "0000-0003-3525-832X")),
   person("Kay", "Seufferheld", role = c("ctb"), email = "kay.seufferheld@uni-a.de", comment = c(ORCID = "0009-0007-2555-7314"))
   )
 Maintainer:
   Thomas Chalaux-Clergue <thomaschalaux@icloud.com>
-Description: AI tools were used to improve code and write documentation (Mistral and Claude).
-URL:
+Description: CoveR provides a streamlined and flexible workflow for calculating
+    the RUSLE cover-management factor (C-factor) of agricultural fields from
+    the cultivated crop information. Starting from field polygons and their
+    declared crops (e.g. IACS/InVeKoS records), the package guides the user 
+    through each analytical step, including crop identification against a 
+    user-defined dictionary; retrieval of reference phenological stage dates
+    and their adaptation to spatially explicit observations; assignment of 
+    Soil Loss Ratio (SLR) values along the cultivation cycle; weighting by 
+    rainfall erosivity; and aggregation into surface-weighted, field-level 
+    C-factors at any temporal resolution, from daily to annual. Crop rotations 
+    spanning a harvest and a preparation period are merged into a single 
+    continuous annual value, results can be rasterised onto a reference grid, 
+    and parallelised counterparts of the main functions support regions 
+    covering many thousands of fields. The package relies on terra for spatial 
+    data handling and dplyr for tabular operations. AI tools were used to 
+    improve code and write documentation (MistralAI and Anthropic Claude).
+References: c(
+  Auerswald et al. (2021) <10.1016/j.still.2021.105155>
+  )
+URL: https://github.com/tchalauxclergue/CoveR
 Zenodo:
-BugReports:
+BugReports: https://github.com/tchalauxclergue/CoveR/issues
 License: CeCILL 2.1
 Depends: R (>= 4.1.0)
 Encoding: UTF-8
 Imports:
   terra (>= 1.9-27),
   dplyr (>= 1.2.1),
-  SedConnectivity (>= 1.0.0),
   parallel (>= 4.5.3)
 Suggests:
-    knitr (>= 1.51),
-    rmarkdown (>= 2.31),
-    testthat (>= 3.0.0)
+  SedConnectivity (>= 1.0.0),
+  knitr (>= 1.51),
+  rmarkdown (>= 2.31),
+  testthat (>= 3.0.0)
 LazyData: true
 LazyLoad: yes
 VignetteBuilder: knitr

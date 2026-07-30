@@ -1,0 +1,14 @@
+citHeader("To cite the 'CoveR' package in publications please use:")
+citEntry(entry  = "Manual",
+         title  = "CoveR: A R package for calculating field-scale cover-management (C) factor",
+         author = "Chalaux-Clergue, Thomas, and Seufferheld, Kay ",
+         year   = 2026,
+         month  = 7,
+         note   = "R package version 1.0.0",
+         doi    = "10.5281/zenodo.",
+         url    = "https://github.com/tchalauxclergue/CoveR",
+         textVersion = paste("Chalaux-Clergue & Seufferheld (2026). ",
+               "CoveR: A R package for calculating field-scale cover-management (C) factor, ",
+               "Zenodo [Package]: https://doi.org/10.5281/zenodo.",
+               "Github [Package]: https://github.com/tchalauxclergue/CoveR, ",
+               " Version = 1.0.0", ".", sep="") )
