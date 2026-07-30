@@ -265,12 +265,11 @@ r.Cfactor <- CoveR::rasterise.fields.Cfactor(
 terra::plot(r.Cfactor)
 ```
 
-<!-- Add a screenshot of the rasterised output here -->
-
 <figure>
 <img src="man/figures/example_raster_CoveR.png"
-alt="Example C-factor raster" />
-<figcaption aria-hidden="true">Example C-factor raster</figcaption>
+alt="Figure: Example of field C-factor raster" />
+<figcaption aria-hidden="true"><strong>Figure: Example of field C-factor
+raster</strong></figcaption>
 </figure>
 
 ## Getting help
@@ -287,6 +286,24 @@ To cite this package:
 
 ``` r
 citation(package = "CoveR")
+#> To cite the 'CoveR' package in publications please use:
+#> 
+#>   Chalaux-Clergue & Seufferheld (2026). CoveR: A R package for
+#>   calculating field-scale cover-management (C) factor, Zenodo
+#>   [Package]: https://doi.org/10.5281/zenodo.Github [Package]:
+#>   https://github.com/tchalauxclergue/CoveR, Version = 1.0.0.
+#> 
+#> A BibTeX entry for LaTeX users is
+#> 
+#>   @Manual{,
+#>     title = {CoveR: A R package for calculating field-scale cover-management (C) factor},
+#>     author = {{Chalaux-Clergue} and {Thomas} and {Seufferheld} and {Kay}},
+#>     year = {2026},
+#>     month = {7},
+#>     note = {R package version 1.0.0},
+#>     doi = {10.5281/zenodo.},
+#>     url = {https://github.com/tchalauxclergue/CoveR},
+#>   }
 ```
 
 ## References

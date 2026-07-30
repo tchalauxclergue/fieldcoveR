@@ -218,8 +218,8 @@ r.Cfactor <- CoveR::rasterise.fields.Cfactor(
 terra::plot(r.Cfactor)
 ```
 
-<!-- Add a screenshot of the rasterised output here -->
-![Example C-factor raster](man/figures/example_raster_CoveR.png)
+
+![**Figure: Example of field C-factor raster**](man/figures/example_raster_CoveR.png)
 
 
 ## Getting help
@@ -231,7 +231,7 @@ If you encounter a clear bug, have a question or suggestion, please either open 
 
 To cite this package:
 
-```{r, eval = FALSE}
+```{r}
 citation(package = "CoveR")
 ```
 
