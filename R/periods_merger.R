@@ -34,6 +34,7 @@
 #' @param save.dir Character. Directory to save output CSV files and cache
 #'   rasters to. Defaults to \code{getwd()} if missing.
 #' @param note Character. Optional suffix appended to output filenames.
+#' @param year Numeric or Character. Optional suffix appended to output filenames.
 #' @param return.result Logical. If \code{TRUE} (default), returns results as
 #'   a list; if \code{FALSE}, returns \code{invisible(NULL)}.
 #' @param fileNA Character string. The string to use for missing values in

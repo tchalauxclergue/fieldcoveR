@@ -28,7 +28,6 @@ compute.crop.Cfactor(
     "6-month", "year"),
   aggregate.FUN = mean,
   na.rp = TRUE,
-  round.digits = 2,
   all.stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
   crop.stages = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
   cover.stages = c("SB", "P10PrC", "P50PrC", "P75PrC"),
@@ -40,8 +39,6 @@ compute.crop.Cfactor(
   digits.Cfac = 2,
   return.format = "extensive",
   verbose = TRUE,
-  verbose.detailed = TRUE,
-  extensive.results = FALSE,
   ...
 )
 }
@@ -57,7 +54,10 @@ one or more crops.}
 \item{new.stage.start.date, new.stage.end.date}{Optional observed dates for
 \code{stage.start}/\code{stage.end}. If both are supplied, the reference
 phenological calendar is rescaled to them via
-\code{\link{adapt.pheno.dates}}; if either is \code{NULL} (default), the
+\code{\link{adapt.pheno.dates}}. If only one is supplied, the missing end
+of the cycle is anchored on the crop's own reference date for that stage
+and the calendar is still rescaled - so a single observation is never
+wasted (see \sQuote{Details}). If both are \code{NULL} (default), the
 reference dates are used as-is.}
 
 \item{stage.start, stage.end}{Character. Identifiers of the first and last
@@ -104,9 +104,6 @@ resolution period (default \code{mean}).}
 \item{na.rp}{Logical. Whether missing values are replaced (with \code{0})
 during aggregation (default \code{TRUE}).}
 
-\item{round.digits}{Integer. Decimal places for intermediate SLR rounding
-(default \code{2}).}
-
 \item{all.stages}{Character vector of all phenological stage identifiers,
 in chronological order (default \code{c("F", "SB", "P10PrC", "P50PrC",
 "P75PrC", "H")}).}
@@ -145,11 +142,6 @@ annual C-factor (default \code{2}).}
 \item{verbose}{Logical. If \code{TRUE} (default), prints progress messages
 for each step.}
 
-\item{verbose.detailed}{Currently unused.}
-
-\item{extensive.results}{Currently unused (superseded by
-\code{return.format}).}
-
 \item{...}{Currently unused.}
 }
 \value{
@@ -176,6 +168,18 @@ C-factor is the sum of all period-wise values.
 If the crop has no phenological data (and is not a cover crop), the
 function falls back to a reference annual C-factor from \code{ref.Cfactor}
 instead of computing one from phenology/SLR/erosivity.
+}
+\details{
+\strong{Partially observed cycles.} Rescaling the reference calendar needs
+both ends of the cycle, but observations are often available for only one
+of them (e.g. the harvest raster covers the parcel but the sowing one does
+not). In that case the missing end is anchored on the crop's \emph{own}
+reference date for that stage - \code{stage.start}, or \code{stage.end}
+(the last of \code{cover.stages} for a cover crop) - and the calendar is
+rescaled from the one date that was observed. The reference calendar is
+only used unchanged when neither end was observed, or when the reference
+date needed to complete the pair is itself missing or marked
+\code{pheno.skip.format}.
 }
 \seealso{
 \code{\link{adapt.pheno.dates}}, \code{\link{stage.calendar.DOY}},

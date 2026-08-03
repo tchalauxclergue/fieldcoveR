@@ -164,27 +164,27 @@ compute.fields.Cfactor.parallel <- function(
 
   # fields information
   if (is.character(df.fields.crops)) {
-    df.fields.crops <- read.csv(df.fields.crops)
+    df.fields.crops <- utils::read.csv(df.fields.crops)
   } else if (!is.data.frame(df.fields.crops)) {
     stop("'df.fields.crops' must be a file path (character) or data.frame")
   }
 
   if (is.character(df.dictionary)) {
-    df.dictionary <- read.csv(df.dictionary)
+    df.dictionary <- utils::read.csv(df.dictionary)
   } else if (!is.data.frame(df.dictionary)) {
     stop("'df.dictionary' must be a file path (character) or data.frame")
   }
 
   # annual C factor reference
   if (is.character(ref.Cfactor)) {
-    ref.Cfactor <- read.csv(ref.Cfactor)
+    ref.Cfactor <- utils::read.csv(ref.Cfactor)
   } else if (!is.data.frame(ref.Cfactor)) {
     stop("'ref.Cfactor' must be a file path (character) or data.frame")
   }
 
   # Phenology
   if (is.character(ref.pheno.data)) {
-    ref.pheno.data <- read.csv(ref.pheno.data)
+    ref.pheno.data <- utils::read.csv(ref.pheno.data)
   } else if (!is.data.frame(ref.pheno.data)) {
     stop("'ref.pheno.data' must be a file path (character) or data.frame")
   }
@@ -198,7 +198,7 @@ compute.fields.Cfactor.parallel <- function(
 
   if (!missing(ref.new.pheno.data)) {
     if (is.character(ref.new.pheno.data)) {
-      ref.new.pheno.data <- read.csv(ref.new.pheno.data)
+      ref.new.pheno.data <- utils::read.csv(ref.new.pheno.data)
     } else if (!is.data.frame(ref.new.pheno.data)) {
       stop("'ref.new.pheno.data' must be a file path (character) or data.frame")
     }
@@ -206,7 +206,7 @@ compute.fields.Cfactor.parallel <- function(
 
   # Soil loss ratio
   if (is.character(ref.SLR.data)) {
-    ref.SLR.data <- read.csv(ref.SLR.data)
+    ref.SLR.data <- utils::read.csv(ref.SLR.data)
   } else if (!is.data.frame(ref.SLR.data)) {
     stop("'ref.SLR.data' must be a file path (character) or data.frame")
   }
@@ -294,7 +294,7 @@ compute.fields.Cfactor.parallel <- function(
     ref.info <- terra::crs(v.fields, describe = TRUE)
     ref.epsg.code <- paste0(ref.info$authority, ref.info$code)
 
-    r.erosivity.data <- setNames(lapply(erosivity.pattern, function(x) {
+    r.erosivity.data <- stats::setNames(lapply(erosivity.pattern, function(x) {
       CoveR::get.or.cache.raster(
         patterns         = x,
         path.to.raw      = path.erosivity.data,

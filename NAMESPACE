@@ -1,1 +1,3 @@
 exportPattern("^[[:alpha:]]+")
+importFrom("stats", "rgamma", "runif", "setNames")
+importFrom("utils", "flush.console", "read.csv")

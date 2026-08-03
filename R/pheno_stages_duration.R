@@ -102,17 +102,17 @@ pheno.stages.duration <- function(
     for (pos in skipped.positions) {
       stages.duration <- append(
         x      = stages.duration,
-        values = setNames(0L, all.stages[pos]),
+        values = stats::setNames(0L, all.stages[pos]),
         after  = pos - 1L
       )
       raw.doys <- append(
         x      = raw.doys,
-        values = setNames(NA_integer_, all.stages[pos]),
+        values = stats::setNames(NA_integer_, all.stages[pos]),
         after  = pos - 1L
       )
       corr.doys <- append(
         x      = corr.doys,
-        values = setNames(NA_integer_, all.stages[pos]),
+        values = stats::setNames(NA_integer_, all.stages[pos]),
         after  = pos - 1L
       )
     }

@@ -79,17 +79,17 @@ dictionary.foundations.builder <- function(
     fileEncoding  = ""
 ) {
 
-  require(dplyr)
+  requireNamespace("dplyr")
 
   # If df.fields.crops is a vector of path, load all elements
   if (is.character(df.fields.crops)) {
-    df.fields.crops <- lapply(df.fields.crops, read.csv)
+    df.fields.crops <- lapply(df.fields.crops, utils::read.csv)
   }
 
   # If df.fields.crops is a list, row-bind all elements (matched by column name)
   if (is.list(df.fields.crops) && !is.data.frame(df.fields.crops)) {
     df.fields.crops <- lapply(df.fields.crops, function(x){
-      dplyr::mutate(x, across(everything(), as.character))
+      dplyr::mutate(x, dplyr::across(dplyr::everything(), as.character))
     })
     df.fields.crops <- dplyr::bind_rows(df.fields.crops)
   }

@@ -170,7 +170,7 @@ adapt.pheno.dates <- function(
   )
 
   if (nrow(crop.row.ref) != 1) {
-    stop("Expected exactly 1 matching row in ref.pheno.data, found ", nrow(crop.row.ref))
+    stop("Expected exactly 1 matching row in 'ref.pheno.data', found ", nrow(crop.row.ref))
   }
 
   # Identify skipped stages
@@ -231,7 +231,7 @@ adapt.pheno.dates <- function(
   cultivation.duration.obs <- as.integer(observed.cultiv.dates[2] - observed.cultiv.dates[1]) + final.stage.duration
 
   if (cultivation.duration.obs <= 0) {
-    stop("Observed cultivation duration is non-positive (", cultivation.duration.obs, " days) - check `new.stage.start.date`/`new.stage.end.date`/`year` inputs.")
+    stop("Observed cultivation duration is non-positive (", cultivation.duration.obs, " days) - check 'new.stage.start.date'/'new.stage.end.date'/'year' inputs.")
   }
 
 

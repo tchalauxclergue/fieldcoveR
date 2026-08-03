@@ -54,9 +54,12 @@ simplify.fields.Cfactor <- function(
   cols.rel.cfac        <- colnames(df.field.cultivation.rel)[grepl(paste0("rel.Cfac.", resolution), colnames(df.field.cultivation.rel))]
   cols.rel.cfac.annual <- colnames(df.field.cultivation.rel)[grepl(paste0("rel.Cfac.annual"), colnames(df.field.cultivation.rel))]
 
+  col.description <- c("field.id", "year", "year.focus", "period.focus", "resolution")
+  field.id <- "field.id"
+
   df.field.cultivation.rel.simp <- df.field.cultivation.rel %>%
-    dplyr::select(dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
-    dplyr::group_by(field.id, year, year.focus, period.focus, resolution) %>%
+    dplyr::select(dplyr::all_of(c(col.description, col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
+    dplyr::group_by( field.id, year, year.focus, period.focus, resolution ) %>%
     dplyr::summarise(
       dplyr::across(
         .cols = all_of(col.df.crops.type),

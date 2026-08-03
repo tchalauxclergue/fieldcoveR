@@ -106,7 +106,7 @@ rasterise.fields.Cfactor <- function(
       stop("The file path provided for 'df.Cfactor' does not exist: ", df.Cfactor)
     }
     if (verbose) message("Loading 'df.Cfactor' from path: ", df.Cfactor)
-    df.Cfactor <- read.csv(df.Cfactor)
+    df.Cfactor <- utils::read.csv(df.Cfactor)
 
   } else if (!is.data.frame(df.Cfactor)) {
     stop("'df.Cfactor' must be either a file path (character) or a data.frame.")

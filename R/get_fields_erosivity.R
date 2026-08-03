@@ -164,7 +164,7 @@ get.fields.erosivity <- function(
       "\033[K",
       sep = ""
     )
-    flush.console()
+    utils::flush.console()
   }
 
   cat("\n")

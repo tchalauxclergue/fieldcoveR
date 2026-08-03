@@ -28,15 +28,15 @@ calendar.to.DOY <- function(
   # --- Input validation ---
 
   if (!is.character(date) || length(date) < 1) {
-    stop("`date` must be a character vector of length >= 1.")
+    stop("'date' must be a character vector of length >= 1.")
   }
 
   if (!is.numeric(year) || length(year) != 1 || year != as.integer(year)) {
-    stop("`year` must be a single integer value.")
+    stop("'year' must be a single integer value.")
   }
 
   if (!is.character(format) || length(format) != 1) {
-    stop("`format` must be a single character string.")
+    stop("'format' must be a single character string.")
   }
 
   # --- Conversion ---
@@ -52,8 +52,8 @@ calendar.to.DOY <- function(
 
   if (any(failed)) {
     warning(
-      "Failed to parse the following date(s) using `format` = \"", format, "\":\n",
-      paste0("  - \"", date[failed], "\"", collapse = "\n"),
+      "Failed to parse the following date(s) using 'format' = '", format, "':\n",
+      paste0("  - '", date[failed], "'", collapse = "\n"),
       "\nPlease check that all date strings match the specified date format."
     )
   }

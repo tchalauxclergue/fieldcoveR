@@ -252,6 +252,15 @@ optionally refined using observed phenology rasters (e.g. JKI PHASE data);
 For overwintering crops with \code{period.focus = "preparation"}, the
 previous calendar year is automatically used for the "preparation" stage's
 phenology raster, so that the full crop cycle is captured.
+
+\strong{Missing observed phenology.} Refining the reference calendar with
+observed dates is best-effort: if a stage's phenology raster cannot be
+found, the stage is simply left out instead of aborting the crop. Since
+rescaling needs \emph{both} ends of the cycle, the crop then keeps its
+reference stage dates as-is whenever either stage is missing (no raster
+found, or a \code{NaN}/\code{Na} raster value over the parcel). Each
+missing raster is recorded in the returned object's \code{"error.log"}
+attribute, and reported as a message when \code{verbose = TRUE}.
 }
 \examples{
 \dontrun{

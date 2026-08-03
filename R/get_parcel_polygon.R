@@ -94,7 +94,7 @@ get.parcel.polygon <- function(
       if (is.single.query) {
         terra::vect()
       } else {
-        setNames(rep(list(terra::vect()), length(parcel.id)), parcel.id)
+        stats::setNames(rep(list(terra::vect()), length(parcel.id)), parcel.id)
       }
 
     )

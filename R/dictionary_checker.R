@@ -131,7 +131,7 @@ dictionary.checker <- function(
   # ----------- Input validation -----------
 
   if (is.character(df.dictionary)) {
-    df.dictionary <- read.csv(df.dictionary)
+    df.dictionary <- utils::read.csv(df.dictionary)
   } else if (!is.data.frame(df.dictionary)) {
     stop("'df.dictionary' must be a file path (character) or a data.frame")
   }
@@ -212,7 +212,7 @@ dictionary.checker <- function(
 
 
     if (is.character(ref.pheno.data)) {
-      ref.pheno.data <- read.csv(ref.pheno.data)
+      ref.pheno.data <- utils::read.csv(ref.pheno.data)
     } else if (!is.data.frame(ref.pheno.data)) {
       stop("'ref.pheno.data' must be a file path (character) or a data.frame")
     }
@@ -250,7 +250,7 @@ dictionary.checker <- function(
   if (!is.null(ref.Cfactor) && !is.null(col.ref.Cfactor)) {
 
     if (is.character(ref.Cfactor)) {
-      ref.Cfactor <- read.csv(ref.Cfactor)
+      ref.Cfactor <- utils::read.csv(ref.Cfactor)
     } else if (!is.data.frame(ref.Cfactor)) {
       stop("'ref.Cfactor' must be a file path (character) or a data.frame")
     }
@@ -286,7 +286,7 @@ dictionary.checker <- function(
   if (!is.null(ref.pheno.data) && !is.null(ref.Cfactor)) {
 
     if (is.character(ref.pheno.data)) {
-      ref.pheno.data <- read.csv(ref.pheno.data)
+      ref.pheno.data <- utils::read.csv(ref.pheno.data)
     } else if (!is.data.frame(ref.pheno.data)) {
       stop("'ref.pheno.data' must be a file path (character) or a data.frame")
     }
@@ -304,7 +304,7 @@ dictionary.checker <- function(
   if (!is.null(ref.SLR.data) && !is.null(col.SLR)) {
 
     if (is.character(ref.SLR.data)) {
-      ref.SLR.data <- read.csv(ref.SLR.data)
+      ref.SLR.data <- utils::read.csv(ref.SLR.data)
     } else if (!is.data.frame(ref.SLR.data)) {
       stop("'ref.SLR.data' must be a file path (character) or a data.frame")
     }

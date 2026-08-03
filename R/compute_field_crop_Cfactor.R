@@ -13,6 +13,15 @@
 #' previous calendar year is automatically used for the "preparation" stage's
 #' phenology raster, so that the full crop cycle is captured.
 #'
+#' \strong{Missing observed phenology.} Refining the reference calendar with
+#' observed dates is best-effort: if a stage's phenology raster cannot be
+#' found, the stage is simply left out instead of aborting the crop. Since
+#' rescaling needs \emph{both} ends of the cycle, the crop then keeps its
+#' reference stage dates as-is whenever either stage is missing (no raster
+#' found, or a \code{NaN}/\code{Na} raster value over the parcel). Each
+#' missing raster is recorded in the returned object's \code{"error.log"}
+#' attribute, and reported as a message when \code{verbose = TRUE}.
+#'
 #' @param year Numeric. Calendar year to compute the C-factor for.
 #' @param field.id Character. Unique parcel identifier, used only to label
 #'   the output.
@@ -238,9 +247,9 @@ compute.field.crop.Cfactor <- function(
     ...
 ) {
 
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
   # SECTION 1: INPUT VALIDATION
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
 
   error.log <- character()
 
@@ -251,9 +260,9 @@ compute.field.crop.Cfactor <- function(
   # Validate period.focus
   period.focus <- match.arg(period.focus)
 
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
   # SECTION 2: STEP 1 - REFERENCE CROP INFORMATION
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
 
   if (!is.null(target.info)) {
 
@@ -302,9 +311,9 @@ compute.field.crop.Cfactor <- function(
   }
 
 
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
   # SECTION 3: STEP 2 - PHENOLOGICAL INFORMATION
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
 
   if (verbose) {
     message("\n[STEP 2] Looking for crop phenological information")
@@ -352,9 +361,9 @@ compute.field.crop.Cfactor <- function(
   }
 
 
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
   # SECTION 4: STEP 2B - ADAPT PHENOLOGY WITH OBSERVED DATA (OPTIONAL)
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
 
   new.pheno.dates <- NULL
 
@@ -414,6 +423,10 @@ compute.field.crop.Cfactor <- function(
           message("   ...processing '", stage.name, "' stage in ", year - if (is.overwintering) {1L} else {0L},"...")
         }
 
+        # Reset between stages: a raster left over from the previous stage must
+        # never be silently reused when this stage's raster cannot be retrieved.
+        r.pheno <- NULL
+
         # Determine which phenology raster source to use
         if ( !is.null(r.new.pheno) ) {
           # Use pre-loaded raster
@@ -451,11 +464,30 @@ compute.field.crop.Cfactor <- function(
             )
             },
             error = function(e) {
-              stop("Failed to retrieve phenology raster for '", stage.name,
-                   "' stage with pattern '", paste(pattern, collapse = " | "),
-                   "'. Error: ", conditionMessage(e))
+              # A missing phenology raster is not fatal: the crop simply keeps
+              # its reference stage dates. The adaptation below only happens
+              # when BOTH stages could be retrieved.
+              error.log <- c(
+                error.log,
+                paste0("No phenology raster for the '", stage.name, "' stage (pattern '",
+                       paste(pattern, collapse = " | "), "'): ", conditionMessage(e))
+              )
+
+              if (verbose) {
+                message("   <!> No phenology raster found for the '", stage.name,
+                        "' stage with pattern '", paste(pattern, collapse = " | "),
+                        "'. Keeping the reference dates for this crop")
+              }
+
+              return(NULL)
             }
           )
+        }
+
+        # No raster for this stage: leave it out of 'new.pheno.dates' entirely
+        if (is.null(r.pheno)) {
+          new.pheno.dates[[stage.name]] <- NULL
+          next
         }
 
         # Extract phenological date from raster
@@ -477,6 +509,8 @@ compute.field.crop.Cfactor <- function(
           }
         )
 
+
+
         if (new.pheno.dates[[stage.name]] == "NaN" || new.pheno.dates[[stage.name]] == "Na") {
           new.pheno.dates[[stage.name]] <- NULL
           if (verbose) {
@@ -490,7 +524,7 @@ compute.field.crop.Cfactor <- function(
         }
       }
 
-      if (verbose.detailed && length(new.pheno.dates) > 0) {
+      if (verbose.detailed && length(new.pheno.dates) >= 2) {
         message("   ...new phenological dates: '",
                 names(new.pheno.dates)[[1]], "' = ", new.pheno.dates[[1]], " | '",
                 names(new.pheno.dates)[[2]], "' = ", new.pheno.dates[[2]])
@@ -505,7 +539,7 @@ compute.field.crop.Cfactor <- function(
         }
       }
     }
-    if (verbose && !any(is.null(new.pheno.dates))) {
+    if (verbose && length(new.pheno.dates) >= 2) {
       message("   ...new phenological dates sucessfully extracted")
     }
 
@@ -515,9 +549,9 @@ compute.field.crop.Cfactor <- function(
     }
   }
 
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
   # SECTION 5: STEP 3 - EROSIVITY EXTRACTION
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
 
   if (verbose) {
     message("\n[STEP 3] Extracting erosivity information")
@@ -585,7 +619,7 @@ compute.field.crop.Cfactor <- function(
 
       # Pre-allocate named list for erosivity rasters
 
-      r.erosivity.data <- setNames(
+      r.erosivity.data <- stats::setNames(
         object = vector("list", length(erosivity.pattern)),
         nm     = erosivity.pattern
       )
@@ -662,9 +696,9 @@ compute.field.crop.Cfactor <- function(
   }
 
 
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
   # SECTION 6: STEP 4 - C-FACTOR COMPUTATION
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
 
   if (verbose) {
     message("\n[STEP 4] Computing C-factor")
@@ -688,8 +722,11 @@ compute.field.crop.Cfactor <- function(
         col.ref.pheno        = col.ref.pheno,
         pheno.values         = pheno.values,
         # Phenological adaptation
-        new.stage.start.date = new.pheno.dates[[1]],
-        new.stage.end.date   = new.pheno.dates[[2]],
+        # Rescaling the calendar needs BOTH observed dates: if either could not
+        # be retrieved (no phenology raster, or a NaN/Na raster value), fall
+        # back to the crop's reference dates rather than adapting on one end.
+        new.stage.start.date = if (length(new.pheno.dates) >= 2) { new.pheno.dates[[1]] } else { NULL },
+        new.stage.end.date   = if (length(new.pheno.dates) >= 2) { new.pheno.dates[[2]] } else { NULL },
         stage.start          = stage.start,
         stage.end            = stage.end,
         period.focus         = period.focus,
@@ -732,9 +769,9 @@ compute.field.crop.Cfactor <- function(
     message("   ...C-factor computation completed")
   }
 
-  # ═══════════════════════════════════════════════════════════════════════════
-  # SECTION 7: RESULT ASSEMBLY & OUTPUT
-  # ═══════════════════════════════════════════════════════════════════════════
+  # ===========================================================================
+  # SECTION 7: RESULT ASSEMBLY and OUTPUT
+  # ===========================================================================
 
   if (verbose) {
     message("\n[COMPLETE] C-factor computation finished successfully")
@@ -756,7 +793,6 @@ compute.field.crop.Cfactor <- function(
     "year.focus"    = year.focus,
     "period.focus"  = period.focus,
     "resolution"    = resolution,
-    "is.cover.crop" = is.cover.crop,
     target.crop,
     crop.Cfactor
   )
@@ -767,9 +803,9 @@ compute.field.crop.Cfactor <- function(
   attr(to.return, "error.log") <- if (length(error.log) == 0) NULL else error.log
 
   if (verbose.detailed && !is.null(error.log)) {
-    message("\n[WARNINGS] Errors logged during execution:")
+    message("\n [WARNINGS] Errors logged during execution:")
     for (msg in error.log) {
-      message("  •", msg)
+      message("  -", msg)
     }
   }
 

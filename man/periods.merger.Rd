@@ -51,6 +51,8 @@ rasters to. Defaults to \code{getwd()} if missing.}
 
 \item{note}{Character. Optional suffix appended to output filenames.}
 
+\item{year}{Numeric or Character. Optional suffix appended to output filenames.}
+
 \item{return.result}{Logical. If \code{TRUE} (default), returns results as
 a list; if \code{FALSE}, returns \code{invisible(NULL)}.}
 

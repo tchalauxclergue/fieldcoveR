@@ -65,28 +65,30 @@ relative.crop.Cfactor <- function(
   cols.Cfac       <- colnames(df.field.cultivation)[grepl(paste0("Cfac.", resolution), colnames(df.field.cultivation))]
   col.Cfac.annual <- colnames(df.field.cultivation)[grepl("Cfac.annual_", colnames(df.field.cultivation))]
 
+  col.description <- c("field.id", "year", "year.focus", "period.focus", "resolution")
+  field.id <- "field.id"
 
   df.field.cultivation.rel <- df.field.cultivation %>%
-    dplyr::select( dplyr::all_of(c("field.id", "year", "year.focus", "period.focus", "resolution", col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.Cfac, col.Cfac.annual)) ) %>%
-    dplyr::group_by(field.id, year, year.focus, period.focus, resolution) %>%
+    dplyr::select( dplyr::all_of(c(col.description, col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.Cfac, col.Cfac.annual)) ) %>%
+    dplyr::group_by( field.id, year, year.focus, period.focus, resolution ) %>%
     dplyr::mutate(
       # convert/ensure that c-factor values are numeric
       dplyr::across(
-        .cols = all_of(c(col.df.crops.surf, cols.Cfac, col.Cfac.annual)),
-        .fns = as.numeric
+        .cols = dplyr::all_of(c(col.df.crops.surf, cols.Cfac, col.Cfac.annual)),
+        .fns = base::as.numeric
       ),
       # calculate the relative surface of each crop within the field
-      !!paste0("rel.", col.df.crops.surf) := round(.data[[col.df.crops.surf]] / sum(.data[[col.df.crops.surf]], na.rm = FALSE), digits = digits.rel.dur),
-      .after = dplyr::all_of(col.df.crops.surf)
+      !!paste0("rel.", col.df.crops.surf) := base::round(.data[[col.df.crops.surf]] / sum(.data[[col.df.crops.surf]], na.rm = FALSE), digits = digits.rel.dur),
+      .after = dplyr::all_of(c(col.df.crops.surf))
     ) %>%
     dplyr::mutate(
       # calculate relative c-factor values according to relative surface
       dplyr::across(
-        .cols = all_of(cols.Cfac),
+        .cols = dplyr::all_of(c(cols.Cfac)),
         .fns = ~ round(.x * .data[[paste0("rel.", col.df.crops.surf)]], digits = digits.Cfac),
         .names = "rel.{.col}"
       ),
-      .after = dplyr::all_of(cols.Cfac[[length(cols.Cfac)]])
+      .after = dplyr::all_of(c(cols.Cfac[[length(cols.Cfac)]]))
     ) %>%
     dplyr::ungroup() %>%
     dplyr::arrange(field.id)

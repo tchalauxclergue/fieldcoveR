@@ -12,6 +12,18 @@
 #' function falls back to a reference annual C-factor from \code{ref.Cfactor}
 #' instead of computing one from phenology/SLR/erosivity.
 #'
+#' @details
+#' \strong{Partially observed cycles.} Rescaling the reference calendar needs
+#' both ends of the cycle, but observations are often available for only one
+#' of them (e.g. the harvest raster covers the parcel but the sowing one does
+#' not). In that case the missing end is anchored on the crop's \emph{own}
+#' reference date for that stage - \code{stage.start}, or \code{stage.end}
+#' (the last of \code{cover.stages} for a cover crop) - and the calendar is
+#' rescaled from the one date that was observed. The reference calendar is
+#' only used unchanged when neither end was observed, or when the reference
+#' date needed to complete the pair is itself missing or marked
+#' \code{pheno.skip.format}.
+#'
 #' @param year Numeric. Reference year phenological dates are anchored to.
 #' @param ref.pheno.data data.frame of reference phenological stage dates for
 #'   one or more crops.
@@ -20,7 +32,10 @@
 #' @param new.stage.start.date,new.stage.end.date Optional observed dates for
 #'   \code{stage.start}/\code{stage.end}. If both are supplied, the reference
 #'   phenological calendar is rescaled to them via
-#'   \code{\link{adapt.pheno.dates}}; if either is \code{NULL} (default), the
+#'   \code{\link{adapt.pheno.dates}}. If only one is supplied, the missing end
+#'   of the cycle is anchored on the crop's own reference date for that stage
+#'   and the calendar is still rescaled - so a single observation is never
+#'   wasted (see \sQuote{Details}). If both are \code{NULL} (default), the
 #'   reference dates are used as-is.
 #' @param stage.start,stage.end Character. Identifiers of the first and last
 #'   phenological stages (default \code{"SB"} and \code{"H"}).
@@ -52,8 +67,6 @@
 #'   resolution period (default \code{mean}).
 #' @param na.rp Logical. Whether missing values are replaced (with \code{0})
 #'   during aggregation (default \code{TRUE}).
-#' @param round.digits Integer. Decimal places for intermediate SLR rounding
-#'   (default \code{2}).
 #' @param all.stages Character vector of all phenological stage identifiers,
 #'   in chronological order (default \code{c("F", "SB", "P10PrC", "P50PrC",
 #'   "P75PrC", "H")}).
@@ -81,9 +94,6 @@
 #'   (a single named vector), or \code{"simple"} (just the C-factor values).
 #' @param verbose Logical. If \code{TRUE} (default), prints progress messages
 #'   for each step.
-#' @param verbose.detailed Currently unused.
-#' @param extensive.results Currently unused (superseded by
-#'   \code{return.format}).
 #' @param ... Currently unused.
 #'
 #' @return
@@ -136,20 +146,17 @@ compute.crop.Cfactor <- function(
     # Other arguments
     aggregate.FUN        = mean,
     na.rp                = TRUE,
-    round.digits         = 2,
     all.stages           = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
     crop.stages          = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
     cover.stages         = c("SB", "P10PrC", "P50PrC", "P75PrC"),
     prep.stages          = c("F"),
     pheno.skip.format    = "n.r.",
     is.cover.crop        = FALSE,
-    final.stage.duration   = 1L,
+    final.stage.duration = 1L,
     digits.rel.dur       = 4,
     digits.Cfac          = 2,
     return.format        = "extensive",
     verbose              = TRUE,
-    verbose.detailed     = TRUE,
-    extensive.results    = FALSE,
     ...
 ) {
 
@@ -165,8 +172,8 @@ compute.crop.Cfactor <- function(
   if (missing(ref.pheno.data) || missing(col.ref.pheno) || missing(pheno.values)) {
     stop("'ref.pheno.data', 'col.ref.pheno' and 'pheno.values' must all be supplied.")
   }
-  if (missing(ref.Cfactor) || missing(col.ref.Cfactor) || missing(col.ref.Cfactor.val)) {
-    stop("'ref.Cfactor', 'col.ref.Cfactor' and 'col.ref.Cfactor.val' must all be supplied.")
+  if (missing(ref.Cfactor) || missing(col.ref.Cfactor) || missing(crop.Cfac.value)) {
+    stop("'ref.Cfactor', 'col.ref.Cfactor' and 'crop.Cfac.value' must all be supplied.")
   }
   if (missing(ref.SLR.data) || missing(SLR.cols) || missing(SLR.values)) {
     stop("'ref.SLR.data', 'SLR.cols' and 'SLR.values' must all be supplied.")
@@ -220,6 +227,7 @@ compute.crop.Cfactor <- function(
 
   } else if (is.cover.crop && has.no.pheno.dates) {
     # if it is a cover.crop without phenological data
+    has.information.crop <- FALSE
 
     if (verbose) { message("[STEP 1] Processing cover crop without phenological data") }
 
@@ -245,6 +253,44 @@ compute.crop.Cfactor <- function(
     # there is phenological data
 
     if (verbose) message("[STEP 1] Processing crop with phenological data")
+
+    # Only one of the two observed dates available? Anchor the missing end of
+    # the cycle on this crop's own reference date for that stage, so that a
+    # single observation still rescales the calendar instead of being dropped.
+    if (xor(is.null(new.stage.start.date), is.null(new.stage.end.date))) {
+
+      # cover crops end their cycle on the last cover stage, not on 'stage.end'
+      stage.end.eff <- if (is.cover.crop) { cover.stages[[length(cover.stages)]] } else { stage.end }
+      missing.stage <- if (is.null(new.stage.start.date)) { stage.start } else { stage.end.eff }
+
+      ref.date <- if (missing.stage %in% names(pheno.data.crop)) {
+        unname(unlist(pheno.data.crop[[missing.stage]])[1])
+      } else {
+        NA
+      }
+
+      if (!is.na(ref.date) && !ref.date %in% c("", pheno.skip.format)) {
+
+        if (is.null(new.stage.start.date)) {
+          new.stage.start.date <- ref.date
+        } else {
+          new.stage.end.date <- ref.date
+        }
+
+        if (verbose) {
+          message(" > No observed '", missing.stage, "' date: using the reference one (", ref.date, ")")
+        }
+
+        # the pair is complete again, so the calendar can still be adapted
+        no.new.dates <- FALSE
+
+      } else {
+        if (verbose) {
+          message(" > Only one observed date, and no usable reference date for '", missing.stage,
+                  "'. Using the reference calendar as-is...")
+        }
+      }
+    }
 
     if (no.new.dates) {
 
@@ -528,6 +574,7 @@ compute.crop.Cfactor <- function(
       information <- unlist(c(
         pheno.data.crop,
         crop.Cfac.value,
+        is.cover.crop,
         aggr.SLR,
         aggr.Ero,
         aggr.REI,
@@ -538,6 +585,7 @@ compute.crop.Cfactor <- function(
       names(information) <- c(
         names(pheno.data.crop),
         names(crop.Cfac.value),
+        "is.cover.crop",
         paste0("SLR_", names(aggr.SLR)),
         paste0("Ero_", names(aggr.Ero)),
         paste0("REI_", names(aggr.REI)),
@@ -571,6 +619,7 @@ compute.crop.Cfactor <- function(
         # Without phenology adaptation and annual C-factor
         information <- unlist(c(
           crop.Cfac.value,
+          is.cover.crop,
           aggr.Ero,
           aggr.REI,
           Cfactor.annual
@@ -578,6 +627,7 @@ compute.crop.Cfactor <- function(
 
         names(information) <- c(
           names(crop.Cfac.value),
+          "is.cover.crop",
           paste0("Ero_", names(aggr.Ero)),
           paste0("REI_", names(aggr.REI)),
           paste0("Cfac.annual_", focus.year)
