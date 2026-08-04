@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# CoveR <a href="10.5281/zenodo.20555208"><img src="man/figures/CoveR_logo_v1.png" align="right" height="138" /></a>
+# CoveR <a href="https://doi.org/10.5281/zenodo.20555208"><img src="man/figures/CoveR_logo_v1.png" align="right" height="138" /></a>
 
 <!-- badges: start -->
 
@@ -23,34 +23,42 @@ developed.](http://www.repostatus.org/badges/latest/active.svg)
 
 ## Overview
 
-`CoveR` computes the RUSLE cover-management (C) factor for agricultural
-fields from their cultivated crops. For each field and each crop grown
-on it, the C-factor is derived from crop phenology (reference and/or
-spatially explicit), Soil Loss Ratio (SLR) and rainfall erosivity data,
-at a chosen temporal resolution (from daily to annual), then aggregated
-to a surface-weighted, field-level value.
+`CoveR` computes the RUSLE cover-management factor (C-factor) of
+agricultural fields from the crops cultivated on them. For every field,
+and every crop grown on it, the C-factor is built from the crop’s
+phenological stages, the Soil Loss Ratio (SLR) associated with each of
+those stages, and rainfall erosivity - at any temporal resolution from
+daily to annual. The per-crop values are then aggregated into a single,
+surface-weighted C-factor per field. Reference phenological dates can be
+refined with spatially explicit observations, and crops for which no
+phenological information is available fall back on a reference annual
+C-factor.
 
 Features:
 
-- Computes per-field, per-crop C-factor from crop declarations,
-  phenology, Soil Loss Ratio and rainfall erosivity reference data, at
-  any temporal resolution.
+- Computes per-field, per-crop C-factors from crop declarations
+  (e.g. IACS/InVeKoS records), phenology, Soil Loss Ratios and rainfall
+  erosivity, at any temporal resolution.
+- Refines reference phenological dates with spatially explicit
+  observations, using whichever of the two cycle ends is available.
 - Robust to incomplete crop information: fields or crops with no match
-  in the reference dictionaries are skipped (returned as `NA`) rather
-  than aborting the whole run.
-- Handles crop rotations spanning a “harvest” and “preparation” period
-  pair and merges them into one continuous annual C-factor
+  in the reference data are returned as `NA` rather than aborting the
+  whole run, and are reported back to the user.
+- Merges the crop rotation of a calendar year - a “harvest” and a
+  “preparation” period - into one continuous annual C-factor
   (`compute.fields.Cfactor.rotation()`).
-- Parallelised counterparts (`.parallel` suffix) of the above for large
-  regions with many thousands of fields.
-- Rasterises field-level C-factor results onto a reference raster grid
+- Parallelised counterparts (`.parallel` suffix) of the above, for
+  regions covering many thousands of fields.
+- Rasterises field-level C-factors onto a reference raster grid
   (`rasterise.fields.Cfactor()`).
+- Helps build and validate the crop dictionary
+  (`dictionary.foundations.builder()`, `dictionary.checker()`).
 - Ships with reference phenology, Soil Loss Ratio and annual C-factor
   tables for Germany.
 
 The `CoveR` package is available in this
 [GitHub](https://github.com/tchalauxclergue/CoveR) repository and
-archived on [Zenodo]().
+archived on [Zenodo](https://doi.org/10.5281/zenodo.20555208).
 
 <details>
 
@@ -64,6 +72,7 @@ archived on [Zenodo]().
 - [Installation](#installation)
 - [Usage](#usage)
   - [Required data](#required-data)
+  - [Building the crop dictionary](#building-the-crop-dictionary)
   - [Computing field C-factors](#computing-field-c-factors)
   - [Rasterising field C-factors](#rasterising-field-c-factors)
 - [Getting help](#getting-help)
@@ -76,16 +85,13 @@ archived on [Zenodo]().
 
 ## Installation
 
-The `CoveR` package is available in this
-[Github](https://github.com/tchalauxclergue/CoveR) repository and is
-archived on [Zenodo]().
-
 1.  Download and install/update [R](https://cran.r-project.org/) and
     [RStudio](https://posit.co/downloads).
 
-2.  `CoveR` depends on `SedConnectivity` package, also distributed via
-    [GitHub](https://github.com/tchalauxclergue/SedConnectivity) and
-    [Zenodo]().
+2.  `CoveR` relies on the `SedConnectivity` package for its raster
+    operations, distributed via
+    [GitHub](https://github.com/tchalauxclergue/SedConnectivity) (SAGA
+    is not required for `CoveR`).
 
 3.  Open R and run:
 
@@ -93,22 +99,22 @@ archived on [Zenodo]().
 #install.packages(devtools)
 library(devtools)
 
-# 'CoveR' depends on 'SedConnectivity', also distributed via GitHub
+# 'CoveR' relies on 'SedConnectivity', also distributed via GitHub
 devtools::install_github("tchalauxclergue/SedConnectivity")
 
 # Install the latest version of 'CoveR' from GitHub
 devtools::install_github("tchalauxclergue/CoveR")
 ```
 
-Or downloaded ‘.tar.gz’ file from the last
+Alternatively, download the `.tar.gz` file of the latest
 [release](https://github.com/tchalauxclergue/CoveR/releases/tag/1.0.0)
-or [Zenodo]().
+or from [Zenodo](https://doi.org/10.5281/zenodo.20555208).
 
 In RStudio: Packages \> Install \> Install from: Package Archive File
-(.zip, .tar.gz) \> Select the direction OR click ‘…’ and past the
-direction.
+(.zip, .tar.gz) \> browse to the file, or click `...` and paste its
+path.
 
-Alternatively, run the following code using a correct path to the file.
+Or install it from the console, using the path to the downloaded file:
 
 ``` r
 # 'path_to_file' should be modified accordingly to your working environment
@@ -117,46 +123,58 @@ devtools::install_local("path_to_file/CoveR_1.0.0.tar.gz", repos = NULL)
 
 ## Usage
 
-This section is a short introduction to the two main functions of
-`CoveR`: `compute.fields.Cfactor()`, which computes the C-factor of
-every field of a study area, and `rasterise.fields.Cfactor()`, which
-turns the resulting values into a raster. All the other functions of the
-package are the building blocks of the first one and can be used on
-their own - see `help(package = "CoveR")` for the complete list.
+This section is a short introduction to the main functions of `CoveR`:
+`compute.fields.Cfactor()`, which computes the C-factor of every field
+of a study area, and `rasterise.fields.Cfactor()`, which turns the
+resulting values into a raster. All the other functions of the package
+are the building blocks of the first one and can be used on their own -
+see `help(package = "CoveR")` for the complete list.
 
 ### Required data
 
-Computing the C-factor of a set of fields requires the following:
+Computing the C-factor of a set of fields draws on three kinds of input:
 
-- **Field polygons** (`v.fields`) - a vector layer of the fields, with a
-  column of unique field identifiers.
-- **Field crop records** (`df.fields.crops`) - one row per field and per
-  crop, giving the field identifier, the crop identity, and the surface
-  it is cultivated on. A field may carry several crops.
-- **Crop dictionary** (`df.dictionary`) - links each crop of
-  `df.fields.crops` to its entry in the three reference tables below,
-  and flags whether it is a cover crop and whether it overwinters.
-- **Reference annual C-factors** (`ref.Cfactor`) - a fallback annual
-  value, used for crops that have no phenological data (e.g. grassland,
-  fallow, cover crops).
-- **Reference phenological stage dates** (`ref.pheno.data` ; optional) -
-  the typical date of each phenological stage of a crop.
-- **Observed phenological dates** (`path.to.new.pheno` ; optional) -
-  rasters of the observed start and end dates of the crop cycle,
-  together with the table linking each crop to its raster label
-  (`ref.new.pheno.data`).
-- **Reference Soil Loss Ratios** (`ref.SLR.data` ; optional) - the SLR
-  (%) associated with each phenological stage of a crop.
-- **Rainfall erosivity** (`path.erosivity.data` ; optional) - one raster
-  per period of the year (e.g. twelve rasters for a monthly resolution).
+- **Field data**
+  - **Field polygons** (`v.fields`): a vector layer of the fields, with
+    a column of unique field identifiers.
+  - **Field crop records** (`df.fields.crops`): one row per field and
+    per crop, giving the field identifier, the crop identity, and the
+    surface it is cultivated on. A field may carry several crops.
+  - **Crop dictionary** (`df.dictionary`): links each crop of
+    `df.fields.crops` to its entry in the three reference tables below,
+    and flags whether it is a cover crop and whether it overwinters.
+- **Reference data**
+  - **Reference annual C-factors** (`ref.Cfactor`): a single annual
+    value per crop, used for crops that have no phenological data
+    (e.g. grassland, fallow, cover crops).
+  - **Reference phenological stage dates** (`ref.pheno.data`): the
+    typical date of each phenological stage of a crop.
+  - **Reference Soil Loss Ratios** (`ref.SLR.data`): the SLR (%)
+    associated with each phenological stage of a crop.
+- **Observed data**
+  - **Rainfall erosivity** (`path.erosivity.data`): one raster per
+    period of the year (e.g. twelve rasters for a monthly resolution).
+  - **Observed phenological dates** (`path.to.new.pheno`): rasters of
+    the observed start and end dates of the crop cycle, together with
+    the table linking each crop to its raster label
+    (`ref.new.pheno.data`).
 
-Optionally, the reference phenology can be refined with spatially
-explicit observations:
+The field data and the dictionary are always required. Of the rest, only
+`ref.Cfactor` is strictly needed: on its own it yields an annual
+C-factor per field. Adding the phenological stage dates, their Soil Loss
+Ratios and rainfall erosivity (`ref.pheno.data`, `ref.SLR.data`,
+`path.erosivity.data`) is what makes a resolution-wise C-factor
+possible.
 
-Each of these is given either as a file path or as an already-loaded
+Observed phenological dates are optional, and refine the reference
+calendar: they correspond to the first and/or the last phenological
+stage of `ref.pheno.data` (e.g. sowing and harvest). Only one of the two
+is enough - the reference date is used for the other end of the cycle.
+
+Every input is given either as a file path or as an already-loaded
 object, and is paired with `col.*` arguments naming the relevant
-columns - so the reference tables do not have to follow any particular
-naming convention.
+columns - so none of these tables has to follow a particular naming
+convention.
 
 Reference tables for Germany are shipped with the package and can be
 reached with `system.file()`:
@@ -173,52 +191,92 @@ ref.Cfactor        <- system.file("extdata", "KTA_Schluessel_2020_bis_2024_mit_C
 ref.new.pheno.data <- system.file("extdata", "JKI_CropCode.csv", package = "CoveR")
 ```
 
+### Building the crop dictionary
+
+The dictionary is what ties the crops of your study area to the
+reference tables. `dictionary.foundations.builder()` lists every
+distinct crop found in your crop records, so that the correspondences
+only have to be filled in once:
+
+``` r
+CoveR::dictionary.foundations.builder(
+    df.fields.crops   = df.fields.crops, # data.frame or file path
+    col.df.crops.type = c("crop_code", "crop_name"),
+    save.dir          = save.dir,
+    note              = "CoveR"
+)
+```
+
+> [!NOTE]
+> `col.df.crops.type` must identify each crop uniquely.
+
+In this example, the resulting table has four columns: `crop_code`,
+`crop_name`, `is.cover.crop` and `is.overwintering`. The last two are
+filled in by the user, and the columns of the reference tables that each
+crop should be matched against are added next to them.
+
+Once completed, the dictionary can be validated with
+`dictionary.checker()`, which takes the same reference data as the
+C-factor computation and reports the crops whose correspondences are
+missing or ambiguous.
+
 ### Computing field C-factors
 
-The function `compute.fields.Cfactor()`, computes the C-factor of every
-field/crop combination and aggregates it to one surface-weighted value
+The function `compute.fields.Cfactor()` computes the C-factor of every
+field/crop combination and aggregates it into one surface-weighted value
 per field:
 
 ``` r
 results <- CoveR::compute.fields.Cfactor(
-  year                  = 2025,
-  period.focus          = "harvest",
-  resolution            = "month",
+  year                     = 2025,
+  period.focus             = "harvest",
+  resolution               = "month",
   # Vector map of fields
-  v.fields              = v.fields,
-  col.v.fields.id       = "fid",
+  v.fields                 = v.fields,
+  col.v.fields.id          = "fid",
   # Field crop records
-  df.fields.crops       = df.fields.crops,
-  col.df.crops.id       = "fid",
-  col.df.crops.type     = c("crop_code", "crop_name"),
-  col.df.crops.surf     = "crop_area",
+  df.fields.crops          = df.fields.crops,
+  col.df.crops.id          = "fid",
+  col.df.crops.type        = c("crop_code", "crop_name"),
+  col.df.crops.surf        = "crop_area",
   # Dictionary between crop types and phenology, SLR...
-  df.dictionary         = df.dictionary,
-  col.dictionary        = c("crop_code", "crop_name"),
+  df.dictionary            = df.dictionary,
+  col.dictionary           = c("crop_code", "crop_name"),
+  col.dictionary.is.cov    = "is.cover.crop",    # as named by dictionary.foundations.builder()
+  col.dictionary.is.ovwint = "is.overwintering",
   # Reference crop phenological stage dates
-  ref.pheno.data        = ref.pheno.data,
-  col.ref.pheno         = c("Group", "Category", "Crop"),
+  ref.pheno.data           = ref.pheno.data,
+  col.ref.pheno            = c("Group", "Category", "Crop"),
   # Reference annual crop C-factor
-  ref.Cfactor           = ref.Cfactor,
-  col.ref.Cfactor       = "crop_name", # column shared by 'df.dictionary' and 'ref.Cfactor'
-  # file path to new phenological dates (rasters)
-  path.to.new.pheno     = path.to.new.pheno,
-  new.pheno.stage.codes = c("preparation" = 10, "harvest" = 24),
-  # Reference to read raster phenological dates
-  ref.new.pheno.data    = ref.new.pheno.data,
-  col.new.pheno         = c("Group", "Category", "Crop"),
-  col.new.pheno.val     = "Code",
+  ref.Cfactor              = ref.Cfactor,
+  col.ref.Cfactor          = "crop_name", # column shared by 'df.dictionary' and 'ref.Cfactor'
+  # File path to the observed phenological dates (rasters)
+  path.to.new.pheno        = path.to.new.pheno,
+  new.pheno.stage.codes    = c("preparation" = 10, "harvest" = 24), # Julius Kuhn-Institut (JKI) classification
+  # Reference used to find the phenology rasters
+  ref.new.pheno.data       = ref.new.pheno.data,
+  col.new.pheno            = c("Group", "Category", "Crop"),
+  col.new.pheno.val        = "Code",
   # Reference Soil Loss Ratio
-  ref.SLR.data          = ref.SLR.data,
-  col.SLR               = c("Cultivation_group", "Cultivation_type", "Previous_crop"),
-  # file path to erosivity rasters
-  path.erosivity.data   = path.erosivity.data,
-  resolution.erosivity  = "month",
-  save.dir              = tempdir(),
-  note                  = "example",
-  verbose               = FALSE
+  ref.SLR.data             = ref.SLR.data,
+  col.SLR                  = c("Cultivation_group", "Cultivation_type", "Previous_crop"),
+  # File path to the erosivity rasters
+  path.erosivity.data      = path.erosivity.data,
+  resolution.erosivity     = "month",
+  # Saving results
+  save.dir                 = save.dir,
+  note                     = "example",
+  verbose                  = TRUE
 )
 ```
+
+> [!NOTE]
+> Further arguments are available, such as the phenological stage labels, the split between cultivation and preparation stages, the first and last stage of the cycle, rounding digits, raster file format, etc. (see `?compute.fields.Cfactor`)
+
+The function returns the C-factor of every field/crop combination
+(`$crops`), its surface-weighted counterpart (`$crops.relative`) and the
+field-level summary (`$field.simplified`), together with the fields and
+crops it could not compute (`$missing.ids`, `$crops.errors`).
 
 For large regions with many thousands of fields,
 `compute.fields.Cfactor.parallel()` runs the exact same computation
@@ -237,29 +295,32 @@ harvested during the year, and the following one, sown that same autumn.
 `compute.fields.Cfactor.rotation()` computes both periods -
 `period.focus = "harvest"` for the outgoing crop and
 `period.focus = "preparation"` for the incoming one - and merges them
-into one continuous annual C-factor. It takes the field polygons and
-crop records of the two years as named lists, and otherwise the same
-arguments as above (see `?compute.fields.Cfactor.rotation`, and
+into a single, temporally continuous annual C-factor. It takes the field
+polygons and crop records of the two years as named lists, and otherwise
+the same arguments as above (see `?compute.fields.Cfactor.rotation`, and
 `compute.fields.Cfactor.rotation.parallel()` for the parallelised
 version).
 
 ### Rasterising field C-factors
 
-Once field-level C-factors have been computed, the function
+Once field-level C-factors have been computed,
 `rasterise.fields.Cfactor()` attaches them to the field polygons and
-rasterises the result onto a reference raster grid:
+rasterises the result onto the grid of a reference raster
+(`r.reference`), which sets the extent, resolution and coordinate
+reference system of the output (e.g. DEM of the study). Fields with no
+C-factor, and everything outside the field polygons, are left as `NA`:
 
 ``` r
 r.Cfactor <- CoveR::rasterise.fields.Cfactor(
   v.fields          = v.fields,
   r.reference       = r.reference,
-  df.Cfactor        = results$field.simplified, # or file path to csv
+  df.Cfactor        = results$field.simplified, # or a file path to a csv
   col.v.fields.id   = "fid",
   col.df.Cfactor.id = "field.id",
-  col.Cfactor       = "rel.Cfac.annual_2025",
-  output.path       = tempdir(),
-  file.name         = "Cfactor_2025",
-  verbose           = FALSE
+  col.Cfactor       = "rel.Cfac.annual_2025", # or any resolution-wise column
+  output.path       = save.dir,
+  file.name         = "Cfactor_CoveR",
+  verbose           = TRUE
 )
 
 terra::plot(r.Cfactor)
@@ -267,10 +328,12 @@ terra::plot(r.Cfactor)
 
 <figure>
 <img src="man/figures/example_raster_CoveR.png"
-alt="Figure: Example of field C-factor raster" />
-<figcaption aria-hidden="true"><strong>Figure: Example of field C-factor
-raster</strong></figcaption>
+alt="Example of a field C-factor raster produced with CoveR" />
+<figcaption aria-hidden="true">Example of a field C-factor raster
+produced with CoveR</figcaption>
 </figure>
+
+*Figure: example of a field C-factor raster.*
 
 ## Getting help
 
@@ -288,21 +351,20 @@ To cite this package:
 citation(package = "CoveR")
 #> To cite the 'CoveR' package in publications please use:
 #> 
-#>   Chalaux-Clergue & Seufferheld (2026). CoveR: A R package for
-#>   calculating field-scale cover-management (C) factor, Zenodo
-#>   [Package]: https://doi.org/10.5281/zenodo.Github [Package]:
-#>   https://github.com/tchalauxclergue/CoveR, Version = 1.0.0.
+#>   Chalaux-Clergue T, Seufferheld K (2026). _CoveR: A R package for
+#>   calculating field-scale cover-management (C) factor_.
+#>   doi:10.5281/zenodo. <https://doi.org/10.5281/zenodo.>, R~package
+#>   version 1.0.0.
 #> 
 #> A BibTeX entry for LaTeX users is
 #> 
 #>   @Manual{,
-#>     title = {CoveR: A R package for calculating field-scale cover-management (C) factor},
-#>     author = {{Chalaux-Clergue} and {Thomas} and {Seufferheld} and {Kay}},
+#>     title = {{CoveR}: A {R} package for calculating field-scale cover-management (C) factor},
+#>     author = {Thomas Chalaux-Clergue and Kay Seufferheld},
 #>     year = {2026},
 #>     month = {7},
-#>     note = {R package version 1.0.0},
+#>     note = {{R}~package version 1.0.0},
 #>     doi = {10.5281/zenodo.},
-#>     url = {https://github.com/tchalauxclergue/CoveR},
 #>   }
 ```
 
