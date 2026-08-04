@@ -1,0 +1,7 @@
+crop_code,crop_name,Category,Group,Crop,Cultivation_group,Cultivation_type,Previous_crop,is_cover_crop,Overwintering
+56,Buffer strip,,,,,,,TRUE,TRUE
+114,Winter spelt,Winter crop,Small grain,Spelt,Small grain,conventional,any,FALSE,TRUE
+115,Winter wheat,Winter crop,Small grain,Wheat,Small grain,conventional,any,FALSE,TRUE
+311,Winter rapeseed,Winter crop,Small grain,Rapeseed,Small grain,conventional,any,FALSE,TRUE
+411,Silage maize,Row crop,Silage maize,Silage maize,Silage maize,conventional,any,FALSE,FALSE
+451,Meadows,,,,,,,TRUE,TRUE

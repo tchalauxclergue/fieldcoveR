@@ -66,7 +66,9 @@ simplify.fields.Cfactor <- function(
         .fns = dplyr::first
       ),
       n.crop = dplyr::n(),
-      any.ref.Cfactor = any(is.na(all_of(.data[[cols.rel.cfac[[1]]]]))),
+      # '.data[[...]]' already returns the column, so no tidyselect helper is
+      # needed here - all_of() outside a selecting function is deprecated.
+      any.ref.Cfactor = any(is.na(.data[[cols.rel.cfac[[1]]]])),
       dplyr::across(
         .cols = all_of(c(col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual)),
         .fns = ~ sum(as.numeric(.), na.rm = TRUE)

@@ -1,0 +1,7 @@
+crop_code,crop_name,Cfactor
+56,Buffer strip,0.1
+114,Winter spelt,0.12
+115,Winter wheat,0.12
+311,Winter rapeseed,0.1
+411,Silage maize,0.35
+451,Meadows,0.004
