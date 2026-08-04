@@ -261,9 +261,9 @@ terra::plot(r.Cfactor)
 ```
 
 
-![Example of a field C-factor raster produced with CoveR](man/figures/example_raster_CoveR.png)
+![*Figure. A raster example of a C-factor computed and rasterised with CoveR. Darker colours indicate higher values.*](man/figures/example_raster_CoveR.png)
 
-*Figure: example of a field C-factor raster.*
+
 
 
 ## Getting help
