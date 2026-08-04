@@ -16,8 +16,8 @@ compute.fields.Cfactor(
   col.df.crops.surf,
   df.dictionary,
   col.dictionary,
-  col.dictionary.is.ovwint = "Overwintering",
-  col.dictionary.is.cov = "is_cover_crop",
+  col.dictionary.is.cov = "is.cover.crop",
+  col.dictionary.is.ovwint = "is.overwintering",
   ref.Cfactor,
   col.ref.Cfactor,
   col.ref.Cfactor.val = "Cfactor",
@@ -96,11 +96,11 @@ their SLR/phenological/C-factor identity.}
 \code{df.dictionary} used to match crops (should correspond to
 \code{col.df.crops.type}).}
 
-\item{col.dictionary.is.ovwint}{Character. Column in \code{df.dictionary}
-giving overwintering status (default \code{"Overwintering"}).}
-
 \item{col.dictionary.is.cov}{Character. Column in \code{df.dictionary}
-giving cover-crop status (default \code{"is_cover_crop"}).}
+giving cover-crop status (default \code{"is.cover.crop"}).}
+
+\item{col.dictionary.is.ovwint}{Character. Column in \code{df.dictionary}
+giving overwintering status (default \code{"is.overwintering"}).}
 
 \item{ref.Cfactor}{data.frame, or a CSV file path, of reference annual
 C-factor values per crop, used as a fallback when a crop has no

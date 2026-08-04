@@ -81,8 +81,8 @@ compute.fields.Cfactor.parallel <- function(
     # Dictionary
     df.dictionary,
     col.dictionary,
-    col.dictionary.is.ovwint = "Overwintering",
-    col.dictionary.is.cov    = "is_cover_crop",
+    col.dictionary.is.ovwint = "is.overwintering",
+    col.dictionary.is.cov    = "is.cover.crop",
     # reference annual C factor
     ref.Cfactor,
     col.ref.Cfactor,
@@ -556,7 +556,7 @@ compute.fields.Cfactor.parallel <- function(
   if (use.expected.cols) {
     expected.cols <- c(
       "field.id", "year", "year.focus", "period.focus", "resolution", "is.cover.crop", col.df.crops.surf, col.dictionary, col.ref.Cfactor, col.ref.pheno, "Cultiv.year",
-      paste0("Date.new_", c(stage.start, stage.end, cover.stages[length(cover.stages)])), "Overwintering", paste0("Date.ref_", all.stages), paste0("Rel.dur_", all.stages),
+      paste0("Date.new_", c(stage.start, stage.end, cover.stages[length(cover.stages)])), col.dictionary.is.ovwint, paste0("Date.ref_", all.stages), paste0("Rel.dur_", all.stages),
       "Cultiv.dur.obs_days", paste0("Dur.obs_", all.stages, "_days"), paste0("Date.obs_", all.stages),
       paste0("SLR_", date.pattern), paste0("Ero_", date.pattern), paste0("REI_", date.pattern),
       paste0("Cfac.", resolution, "_", date.pattern), paste0("Cfac.annual_", year)

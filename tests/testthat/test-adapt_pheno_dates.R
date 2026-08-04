@@ -47,7 +47,7 @@ test_that("adapt.pheno.dates()", {
   digits.rel.dur <- 4
 
   # Expected results
-  resu.labels <- c("Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "Overwintering", "Date.ref_F", "Date.ref_SB",
+  resu.labels <- c("Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
                    "Date.ref_P10PrC", "Date.ref_P50PrC", "Date.ref_P75PrC", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10PrC", "Rel.dur_P50PrC",
                    "Rel.dur_P75PrC", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10PrC_days", "Dur.obs_P50PrC_days", "Dur.obs_P75PrC_days",
                    "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10PrC", "Date.obs_P50PrC", "Date.obs_P75PrC", "Date.obs_H")

@@ -82,7 +82,7 @@ test_that("compute.crop.Cfactor()", {
       "15", "26", "6", "3", "15", "3", "12", "0", "0", "0", "0", "0.1398", "0.1613", "0.2796", "0.0645", "0.0323", "0.1613", "0.0323", "0.129", "0",
       "0", "0", "0", "0.001", "0.002", "0.003", "0.001", "0.001", "0.003", "0.001", "0.003", "0.015"
     ), nm = c(
-      "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "Overwintering", "Date.ref_F", "Date.ref_SB",
+      "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
       "Date.ref_P10PrC", "Date.ref_P50PrC", "Date.ref_P75PrC", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10PrC", "Rel.dur_P50PrC",
       "Rel.dur_P75PrC", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10PrC_days", "Dur.obs_P50PrC_days", "Dur.obs_P75PrC_days",
       "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10PrC", "Date.obs_P50PrC", "Date.obs_P75PrC", "Date.obs_H", "Crop_category",
@@ -103,7 +103,7 @@ test_that("compute.crop.Cfactor()", {
       "36", "15", "1", "4", "12", "0", "8", "0", "0.0115", "0", "0", "0.1149", "0.4138", "0.1724", "0.0115", "0.046", "0.1379", "0", "0.092", "0",
       "0", "0", "0", "0", "0", "0", "0", "0.001", "0.061", "0", "0.035", "0.097"
     ), nm = c(
-      "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "Overwintering", "Date.ref_F", "Date.ref_SB",
+      "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
       "Date.ref_P10PrC", "Date.ref_P50PrC", "Date.ref_P75PrC", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10PrC", "Rel.dur_P50PrC",
       "Rel.dur_P75PrC", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10PrC_days", "Dur.obs_P50PrC_days", "Dur.obs_P75PrC_days",
       "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10PrC", "Date.obs_P50PrC", "Date.obs_P75PrC", "Date.obs_H", "Crop_category",
@@ -124,7 +124,7 @@ test_that("compute.crop.Cfactor()", {
       "12", "0", "0", "0", "0", "0.1398", "0.1613", "0.2796", "0.0645", "0.0323", "0.1613", "0.0323", "0.129", "0", "0", "0", "0", "0.001", "0.002", "0.003",
       "0.001", "0", "0.002", "0", "0.001", "0.01"
     ), nm = c(
-      "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_P75PrC", "Cultiv.dur.obs_days", "Overwintering", "Date.ref_F", "Date.ref_SB",
+      "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_P75PrC", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
       "Date.ref_P10PrC", "Date.ref_P50PrC", "Date.ref_P75PrC", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10PrC", "Rel.dur_P50PrC", "Rel.dur_P75PrC",
       "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10PrC_days", "Dur.obs_P50PrC_days", "Dur.obs_P75PrC_days", "Dur.obs_H_days",
       "Date.obs_F", "Date.obs_SB", "Date.obs_P10PrC", "Date.obs_P50PrC", "Date.obs_P75PrC", "Crop_category", "is.cover.crop", "SLR_2025-01",

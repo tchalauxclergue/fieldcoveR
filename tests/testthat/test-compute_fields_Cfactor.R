@@ -21,6 +21,7 @@ test_that("compute.fields.Cfactor()", {
   # Nothing is saved here ('save.result = FALSE'), but 'save.dir' is still used
   # to cache the reprojected rasters - so point it at a temporary directory
   # rather than leaving cache folders inside the package.
+  # save.dir <- test_path("data", "saved_results") # when generating the test
   save.dir <- file.path(tempdir(), "CoveR-test-cache")
   dir.create(save.dir, showWarnings = FALSE, recursive = TRUE)
 
@@ -110,6 +111,7 @@ test_that("compute.fields.Cfactor()", {
     save.dir              = save.dir,
     note                  = "test",
     save.result           = FALSE,
+    # save.result           = TRUE, # when generating the test
     return.result         = TRUE,
     verbose               = FALSE,
     use.expected.cols     = TRUE

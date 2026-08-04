@@ -91,7 +91,7 @@ A one-row data frame combining:
     anchor dates (as POSIXlt).
   \item \code{Cultivation.duration.obs_days} - total observed cultivation
     duration (days).
-  \item \code{Overwintering} - logical flag indicating whether
+  \item \code{is.overwintering} - logical flag indicating whether
     \code{stage.start} occurred in \code{year - 1}.
   \item \code{dur.<stage>.obs_days} - rescaled integer duration (days) for
     each stage in \code{all.stages}.

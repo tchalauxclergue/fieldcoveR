@@ -5,11 +5,11 @@ Version: 1.0.0
 DOI:
 Date: 2026-07
 Authors@R: c(
-  person("Thomas", "Chalaux-Clergue", role = c("aut", "cre", "cph"), email = "thomaschalaux@icloud.com", comment = c(ORCID = "0000-0003-3525-832X")),
+  person("Thomas", "Chalaux-Clergue", role = c("aut", "cre", "cph"), email = "thomas.chalaux@uni-a.de", comment = c(ORCID = "0000-0003-3525-832X")),
   person("Kay", "Seufferheld", role = c("ctb"), email = "kay.seufferheld@uni-a.de", comment = c(ORCID = "0009-0007-2555-7314"))
   )
 Maintainer:
-  Thomas Chalaux-Clergue <thomaschalaux@icloud.com>
+  Thomas Chalaux-Clergue <thomas.chalaux@uni-a.de>
 Description: CoveR provides a streamlined and flexible workflow for calculating
     the RUSLE cover-management factor (C-factor) of agricultural fields from
     the cultivated crop information. Starting from field polygons and their

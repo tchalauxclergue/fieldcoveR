@@ -72,6 +72,8 @@
 dictionary.foundations.builder <- function(
     df.fields.crops,
     col.df.crops.type,
+    col.dictionary.is.cov    = "is.cover.crop",
+    col.dictionary.is.ovwint = "is.overwintering",
     save.dir,
     note,
     return.result = TRUE,
@@ -110,6 +112,11 @@ dictionary.foundations.builder <- function(
   dictionary.foundations <- as.data.frame(dictionary.foundations)
   rownames(dictionary.foundations) <- NULL
 
+  dictionary.foundations[col.dictionary.is.cov] <- NA
+  dictionary.foundations[col.dictionary.is.ovwint] <- NA
+
+
+  # saving
   if (!missing(save.dir)) {
     file.name <- "dictionary_foundations"
     if (!missing(note)) {

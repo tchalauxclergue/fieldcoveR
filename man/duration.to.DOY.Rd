@@ -15,7 +15,7 @@ duration.to.DOY(
   crop.stages = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
   prep.stages = c("F"),
   date.format = "\%d-\%b",
-  overwintering = NULL
+  is.overwintering = NULL
 )
 }
 \arguments{
@@ -30,13 +30,13 @@ formatted according to \code{date.format}.}
 \code{crop.stages} (default \code{"SB"}).}
 
 \item{new.stage.end.date}{Character or \code{NULL}. Observed date of
-\code{stage.end}, used only to help infer \code{overwintering} when it is
+\code{stage.end}, used only to help infer \code{is.overwintering} when it is
 not supplied directly.}
 
 \item{stage.end}{Character. Name of the final stage (default \code{"H"}).}
 
 \item{year}{Single numeric/integer. Calendar year \code{new.stage.start.date}
-is anchored to (before any overwintering correction).}
+is anchored to (before any is.overwintering correction).}
 
 \item{all.stages}{Character vector giving the full, ordered set of
 phenological stage names (preparation + crop stages).}
@@ -50,7 +50,7 @@ before \code{stage.start} (e.g. \code{"F"}).}
 \item{date.format}{Character. Date format string, as used by
 \code{\link[base]{strptime}}, e.g. \code{"\%d-\%b"}.}
 
-\item{overwintering}{Logical or \code{NULL}. Whether \code{stage.start}
+\item{is.overwintering}{Logical or \code{NULL}. Whether \code{stage.start}
 falls in the calendar year before \code{year}. If \code{NULL} (default),
 inferred from \code{new.stage.end.date} (or, if that is also \code{NULL},
 from the total stage duration).}

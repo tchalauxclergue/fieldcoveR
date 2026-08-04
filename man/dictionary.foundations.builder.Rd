@@ -7,6 +7,8 @@
 dictionary.foundations.builder(
   df.fields.crops,
   col.df.crops.type,
+  col.dictionary.is.cov = "is.cover.crop",
+  col.dictionary.is.ovwint = "is.overwintering",
   save.dir,
   note,
   return.result = TRUE,

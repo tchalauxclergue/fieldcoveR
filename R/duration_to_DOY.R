@@ -15,11 +15,11 @@
 #'   \code{new.stage.start.date} refers to. Must be the first stage in
 #'   \code{crop.stages} (default \code{"SB"}).
 #' @param new.stage.end.date Character or \code{NULL}. Observed date of
-#'   \code{stage.end}, used only to help infer \code{overwintering} when it is
+#'   \code{stage.end}, used only to help infer \code{is.overwintering} when it is
 #'   not supplied directly.
 #' @param stage.end Character. Name of the final stage (default \code{"H"}).
 #' @param year Single numeric/integer. Calendar year \code{new.stage.start.date}
-#'   is anchored to (before any overwintering correction).
+#'   is anchored to (before any is.overwintering correction).
 #' @param all.stages Character vector giving the full, ordered set of
 #'   phenological stage names (preparation + crop stages).
 #' @param crop.stages Character vector giving the ordered crop-cycle stages,
@@ -28,7 +28,7 @@
 #'   before \code{stage.start} (e.g. \code{"F"}).
 #' @param date.format Character. Date format string, as used by
 #'   \code{\link[base]{strptime}}, e.g. \code{"\%d-\%b"}.
-#' @param overwintering Logical or \code{NULL}. Whether \code{stage.start}
+#' @param is.overwintering Logical or \code{NULL}. Whether \code{stage.start}
 #'   falls in the calendar year before \code{year}. If \code{NULL} (default),
 #'   inferred from \code{new.stage.end.date} (or, if that is also \code{NULL},
 #'   from the total stage duration).
@@ -56,7 +56,7 @@ duration.to.DOY <- function(
     crop.stages        = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
     prep.stages        = c("F"),
     date.format        = "%d-%b",
-    overwintering      = NULL
+    is.overwintering   = NULL
 ) {
 
   # ---------- Argument validation ----------
@@ -93,9 +93,9 @@ duration.to.DOY <- function(
 
   # ---------- Step 1: Determine the starting year of new.stage.start.date ----------
 
-  # If overwintering is not specified, we infer it from the fact that
+  # If is.overwintering is not specified, we infer it from the fact that
   # start.date + total duration must land on `year`.
-  if (is.null(overwintering)) {
+  if (is.null(is.overwintering)) {
 
     ss.date <- strptime(
       sprintf("%s %d", new.stage.start.date, year),
@@ -115,7 +115,7 @@ duration.to.DOY <- function(
         format = format.with.year
       )
 
-      overwintering <- start.date > fs.date
+      is.overwintering <- start.date > fs.date
 
     } else {
       # All stages duration
@@ -124,14 +124,14 @@ duration.to.DOY <- function(
       # Calculate the new ending date from SS date
       last.date.candidate <- start.date + as.difftime(duration, units = "days")
 
-      overwintering <- format(last.date.candidate, "%Y") != as.character(year)
+      is.overwintering <- format(last.date.candidate, "%Y") != as.character(year)
     }
   }
 
 
   # ---------- Step 2: Fix the reference year for new.stage.start.date ----------
 
-  start.year <- if (overwintering) { year - 1L } else { year }
+  start.year <- if (is.overwintering) { year - 1L } else { year }
 
   ss.date <- strptime(
     sprintf("%s %d", new.stage.start.date, start.year),

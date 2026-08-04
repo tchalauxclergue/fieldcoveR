@@ -15,6 +15,5 @@ bibentry(bibtype = "Manual",
          year   = 2026,
          month  = 7,
          note   = "{R}~package version 1.0.0",
-         url    = {https://github.com/tchalauxclergue/CoveR},
          doi    = "10.5281/zenodo.",
 )

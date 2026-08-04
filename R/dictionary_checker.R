@@ -40,10 +40,10 @@
 #' @param col.dictionary Character vector. Column name(s) in
 #'   \code{df.dictionary} identifying a crop (its key).
 #' @param col.dictionary.is.cov Character. Column in \code{df.dictionary}
-#'   giving cover-crop status (default \code{"is_cover_crop"}). Skipped if not
+#'   giving cover-crop status (default \code{"is.cover.crop"}). Skipped if not
 #'   present in \code{df.dictionary}.
 #' @param col.dictionary.is.ovwint Character. Column in \code{df.dictionary}
-#'   giving overwintering status (default \code{"Overwintering"}). Skipped if
+#'   giving overwintering status (default \code{"is.overwintering"}). Skipped if
 #'   not present in \code{df.dictionary}.
 #' @param ref.pheno.data Optional data.frame of reference phenological stage
 #'   dates. If supplied (with \code{col.ref.pheno}), enables the phenology
@@ -112,8 +112,8 @@
 dictionary.checker <- function(
     df.dictionary,
     col.dictionary,
-    col.dictionary.is.cov    = "is_cover_crop",
-    col.dictionary.is.ovwint = "Overwintering",
+    col.dictionary.is.cov    = "is.cover.crop",
+    col.dictionary.is.ovwint = "is.overwintering",
     ref.pheno.data           = NULL,
     col.ref.pheno            = NULL,
     ref.Cfactor              = NULL,
@@ -190,7 +190,7 @@ dictionary.checker <- function(
   if (col.dictionary.is.cov %in% names(df.dictionary)) {
     is.cover.crop <- as.logical(df.dictionary[[col.dictionary.is.cov]])
     for (i in which(is.na(is.cover.crop))) {
-      record(i, "missing_is_cover_crop", "warning",
+      record(i, "missing is.cover.crop", "warning",
              paste0("'", col.dictionary.is.cov, "' is NA; downstream code silently defaults to FALSE."))
     }
     is.cover.crop[is.na(is.cover.crop)] <- FALSE
@@ -199,7 +199,7 @@ dictionary.checker <- function(
   if (col.dictionary.is.ovwint %in% names(df.dictionary)) {
     is.ovwint <- as.logical(df.dictionary[[col.dictionary.is.ovwint]])
     for (i in which(is.na(is.ovwint))) {
-      record(i, "missing_overwintering", "warning",
+      record(i, "missing is.overwintering", "warning",
              paste0("'", col.dictionary.is.ovwint, "' is NA; downstream code silently defaults to FALSE."))
     }
   }

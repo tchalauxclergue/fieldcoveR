@@ -7,8 +7,8 @@
 dictionary.checker(
   df.dictionary,
   col.dictionary,
-  col.dictionary.is.cov = "is_cover_crop",
-  col.dictionary.is.ovwint = "Overwintering",
+  col.dictionary.is.cov = "is.cover.crop",
+  col.dictionary.is.ovwint = "is.overwintering",
   ref.pheno.data = NULL,
   col.ref.pheno = NULL,
   ref.Cfactor = NULL,
@@ -30,11 +30,11 @@ dictionary.checker(
 \code{df.dictionary} identifying a crop (its key).}
 
 \item{col.dictionary.is.cov}{Character. Column in \code{df.dictionary}
-giving cover-crop status (default \code{"is_cover_crop"}). Skipped if not
+giving cover-crop status (default \code{"is.cover.crop"}). Skipped if not
 present in \code{df.dictionary}.}
 
 \item{col.dictionary.is.ovwint}{Character. Column in \code{df.dictionary}
-giving overwintering status (default \code{"Overwintering"}). Skipped if
+giving overwintering status (default \code{"is.overwintering"}). Skipped if
 not present in \code{df.dictionary}.}
 
 \item{ref.pheno.data}{Optional data.frame of reference phenological stage

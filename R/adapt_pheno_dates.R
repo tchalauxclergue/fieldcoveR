@@ -92,7 +92,7 @@
 #'     anchor dates (as POSIXlt).
 #'   \item \code{Cultivation.duration.obs_days} - total observed cultivation
 #'     duration (days).
-#'   \item \code{Overwintering} - logical flag indicating whether
+#'   \item \code{is.overwintering} - logical flag indicating whether
 #'     \code{stage.start} occurred in \code{year - 1}.
 #'   \item \code{dur.<stage>.obs_days} - rescaled integer duration (days) for
 #'     each stage in \code{all.stages}.
@@ -220,10 +220,10 @@ adapt.pheno.dates <- function(
 
   # If the crop is overwintering then the first date is in the previous year
   if (observed.cultiv.dates[1] > observed.cultiv.dates[2]) {
-    overwintering <- TRUE
+    is.overwintering <- TRUE
     observed.cultiv.dates[1] <- strptime( sprintf("%s %d", new.stage.start.date, year - 1L), format = format.with.year)
   } else {
-    overwintering <- FALSE
+    is.overwintering <- FALSE
   }
 
 
@@ -285,7 +285,7 @@ adapt.pheno.dates <- function(
     crop.stages          = crop.stages,
     prep.stages          = prep.stages,
     date.format          = date.format,
-    overwintering        = overwintering
+    is.overwintering     = is.overwintering
   )$calendar.date
 
   # Nullify skipped stages
@@ -298,7 +298,7 @@ adapt.pheno.dates <- function(
     year,
     as.list(format(observed.cultiv.dates, "%Y-%m-%d")),
     cultivation.duration.obs,
-    overwintering,
+    is.overwintering,
     as.list(crop.row.ref[all.stages]),
     as.list(relative.stages.duration),
     as.list(stages.duration.obs),
@@ -311,7 +311,7 @@ adapt.pheno.dates <- function(
     paste0("Date.new_", stage.start),
     paste0("Date.new_", stage.end),
     "Cultiv.dur.obs_days",
-    "Overwintering",
+    "is.overwintering",
     paste0("Date.ref_", names(crop.row.ref[all.stages])),
     paste0("Rel.dur_", names(relative.stages.duration)),
     paste0("Dur.obs_", names(stages.duration.obs), "_days"),

@@ -99,9 +99,9 @@ their SLR/phenological/C-factor identity.}
 \code{df.dictionary} used to match crops (should correspond to
 \code{col.df.crops.type}).}
     \item{\code{col.dictionary.is.ovwint}}{Character. Column in \code{df.dictionary}
-giving overwintering status (default \code{"Overwintering"}).}
+giving overwintering status (default \code{"is.overwintering"}).}
     \item{\code{col.dictionary.is.cov}}{Character. Column in \code{df.dictionary}
-giving cover-crop status (default \code{"is_cover_crop"}).}
+giving cover-crop status (default \code{"is.cover.crop"}).}
     \item{\code{ref.Cfactor}}{data.frame, or a CSV file path, of reference annual
 C-factor values per crop, used as a fallback when a crop has no
 phenological data.}
