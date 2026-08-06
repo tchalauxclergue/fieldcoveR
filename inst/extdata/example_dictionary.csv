@@ -1,0 +1,7 @@
+crop_code,crop_name,Fruchtart_eng,Category,Group,Crop,Cultivation_group,Cultivation_type,Previous_crop,is.cover.crop,is.overwintering
+56,Buffer strip,Buffer strip (Ecological Focus Areas) AL,,,,,,,TRUE,TRUE
+114,Winter spelt,Winter spelt,Winter crop,Small grain,Spelt,Small grain,conventional,any,FALSE,TRUE
+115,Winter wheat,Winter soft wheat,Winter crop,Small grain,Wheat,Small grain,conventional,any,FALSE,TRUE
+311,Winter rapeseed,Winter rapeseed,Winter crop,Small grain,Rapeseed,Small grain,conventional,any,FALSE,TRUE
+411,Silage maize,Silage maize (as the main feed),Row crop,Silage maize,Silage maize,Silage maize,conventional,any,FALSE,FALSE
+451,Meadows,Meadows,,,,,,,TRUE,TRUE
