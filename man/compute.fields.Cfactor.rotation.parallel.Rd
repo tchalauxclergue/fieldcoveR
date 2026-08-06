@@ -14,6 +14,7 @@ compute.fields.Cfactor.rotation.parallel(
   col.df.crops.type,
   col.df.crops.surf,
   transition.val = 0,
+  col.main = NULL,
   digits.Cfac = 2,
   save.dir,
   note,
@@ -29,7 +30,7 @@ compute.fields.Cfactor.rotation.parallel(
 )
 }
 \arguments{
-\item{year, resolution, v.fields, col.v.fields.id, df.fields.crops, col.df.crops.id, col.df.crops.type, col.df.crops.surf, transition.val, digits.Cfac, save.dir, note, save.result, save.intermediate, return.result, fileNA, fileEncoding, verbose, verbose.detailed}{Same as in \code{\link{compute.fields.Cfactor.rotation}}.}
+\item{year, resolution, v.fields, col.v.fields.id, df.fields.crops, col.df.crops.id, col.df.crops.type, col.df.crops.surf, transition.val, col.main, digits.Cfac, save.dir, note, save.result, save.intermediate, return.result, fileNA, fileEncoding, verbose, verbose.detailed}{Same as in \code{\link{compute.fields.Cfactor.rotation}}.}
 
 \item{n.cores}{Integer. Number of parallel worker processes, passed to
 both \code{\link{compute.fields.Cfactor.parallel}} calls (default
@@ -118,6 +119,9 @@ output column order and warns about unexpected/missing columns.}
 Same structure as \code{\link{compute.fields.Cfactor.rotation}}: a
   list with \code{field.simplified}, \code{harvest} and \code{preparation}
   (or \code{invisible(NULL)} if \code{return.result = FALSE}).
+  \code{field.simplified} names both crops of the rotation: \code{main.*}
+  for the crop harvested during \code{year}, \code{main.following.*} for
+  the one prepared at the end of it.
 }
 \description{
 Parallel counterpart of \code{\link{compute.fields.Cfactor.rotation}}:

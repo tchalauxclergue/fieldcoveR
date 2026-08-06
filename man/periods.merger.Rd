@@ -11,6 +11,7 @@ periods.merger(
   col.value.annual,
   col.period.focus,
   periods = c("harvest", "preparation"),
+  col.main = NULL,
   transition.val = 0,
   digits.Cfac = 2,
   save.dir,
@@ -38,6 +39,12 @@ which period a row represents (values matched against \code{periods}).}
 \item{periods}{Character vector of length 2: \code{c(period1.period, period2.period)}
 values of \code{col.period.focus} identifying the "harvest" and
 "preparation" rows respectively (default \code{c("harvest", "preparation")}).}
+
+\item{col.main}{Character vector or \code{NULL}. Columns describing the
+dominant crop, copied from the \code{"preparation"} row into
+\code{main.following.*} columns (see \sQuote{Details}). If \code{NULL}
+(default), every column of \code{df} whose name starts with
+\code{"main."} is used. Pass \code{character(0)} to skip the step.}
 
 \item{transition.val}{Numeric. Value in the "preparation" row's
 \code{col.values} below/at which the "harvest" row's values are kept
@@ -81,6 +88,16 @@ its \code{col.values} are all \code{NA} - a cover crop or a crop only
 matched to an annual reference C-factor), its annual C-factor already
 represents the whole year: it is returned unchanged, and the
 \code{"preparation"} row is not merged in.
+}
+\details{
+\strong{Identity of the two crops.} The merged row is built on the
+\code{"harvest"} row, so its \code{main.*} columns (as produced by
+\code{\link{simplify.fields.Cfactor}} from \code{col.df.crops.type})
+describe the crop harvested during the year. The crop that follows it -
+sown in the autumn and harvested the next year - is the one described by
+the \code{"preparation"} row: its \code{main.*} columns are copied next to
+them as \code{main.following.*}, so that a merged row names both crops of
+the rotation. Fields with no \code{"preparation"} row get \code{NA} there.
 }
 \author{
 Thomas Chalaux-Clergue

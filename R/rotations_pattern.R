@@ -1,0 +1,257 @@
+#' Recognise the Underlying Pattern of a Crop Succession
+#'
+#' @description
+#' Finds, for every field of a \code{\link{compute.long.term.rotations}}
+#' result, the shortest crop cycle its succession repeats, and expresses that
+#' cycle in a canonical form. Fields that follow the same rotation but were
+#' observed from a different point of the cycle therefore end up with the same
+#' pattern, and can be grouped together by
+#' \code{\link{rotations.statistics}}.
+#'
+#' @details
+#' \strong{The cycle.} The observation window rarely starts where the rotation
+#' does, and rarely covers a whole number of cycles. The shortest period
+#' \eqn{p} is taken as the smallest shift for which the succession repeats
+#' itself, allowing the last cycle to be truncated: for
+#' \code{"wheat > barley > potato > wheat > barley"} over five years,
+#' \eqn{p = 3}.
+#'
+#' \strong{The canonical form.} A cycle of length \eqn{p} can be written in
+#' \eqn{p} ways, one per starting crop. The one retained is the first in
+#' alphabetical order (compared byte-wise, so the result does not depend on
+#' the locale). The starting crop is therefore a convention, not agronomically
+#' meaningful - its purpose is that every phase of a cycle collapses onto the
+#' same label:
+#' \itemize{
+#'   \item \code{"wheat > barley > potato > wheat > barley"} and
+#'     \code{"barley > potato > wheat > barley > potato"} are the same
+#'     three-year cycle seen from two different years, and share the pattern
+#'     \code{"barley > potato > wheat"};
+#'   \item \code{"barley > wheat > potato > barley > wheat"} uses the same
+#'     three crops in a different order, and is a distinct rotation:
+#'     \code{"barley > wheat > potato"}.
+#' }
+#'
+#' \strong{Several crop columns.} When \code{col.rotation} names more than one
+#' column (typically the crop codes and the crop names), the period and the
+#' starting point are determined once on \code{col.reference} and the very
+#' same shift is applied to the others - so the codes and the names always
+#' describe the same phase of the cycle.
+#'
+#' \strong{What is not detected.} The period is read from the succession as it
+#' stands: a crop absent from the reference table (\code{NA} in the
+#' succession) counts as its own crop, and any deviation from the rotation -
+#' a catch crop inserted once, a year of grassland - lengthens the period.
+#' A pattern equal in length to the observation window (\code{n.repeat = 1})
+#' simply means no repetition was seen, and the canonical form is then an
+#' assumption rather than an observation.
+#'
+#' @param df.rotations data.frame, or a CSV file path: the field-level
+#'   rotations returned by \code{\link{compute.long.term.rotations}}.
+#' @param col.rotation Character vector or \code{NULL}. Columns holding the
+#'   crop succession. If \code{NULL} (default), every column whose name starts
+#'   with \code{"rotation."} is used.
+#' @param col.reference Character or \code{NULL}. The column of
+#'   \code{col.rotation} used to determine the period and the starting point.
+#'   If \code{NULL} (default), the first one.
+#' @param sep Character. Separator between successive crops within the
+#'   succession (default \code{" > "}), as used by
+#'   \code{\link{compute.long.term.rotations}}.
+#' @param prefix Character. Prefix of the columns added to
+#'   \code{df.rotations} (default \code{"pattern."}).
+#' @param verbose Logical. If \code{TRUE} (default), reports how many distinct
+#'   patterns were recognised.
+#'
+#' @return
+#'   \code{df.rotations} with three kinds of column added:
+#'   \itemize{
+#'     \item \code{<prefix><rotation column>}: the canonical cycle, one per
+#'       entry of \code{col.rotation}.
+#'     \item \code{n.cycle}: the length of the cycle, in years.
+#'     \item \code{n.repeat}: how many times the cycle is covered by the
+#'       observation window (\code{1} means no repetition was observed).
+#'   }
+#'
+#' @seealso \code{\link{rotations.statistics}},
+#'   \code{\link{compute.long.term.rotations}}
+#'
+#' @examples
+#' rotations <- data.frame(
+#'   field.id           = c("A", "B", "C"),
+#'   rotation.crop_name = c(
+#'     "wheat > barley > potato > wheat > barley", # same cycle,
+#'     "barley > potato > wheat > barley > potato", # seen one year later
+#'     "barley > wheat > potato > barley > wheat"  # a different order
+#'   ),
+#'   stringsAsFactors = FALSE
+#' )
+#'
+#' rotations.pattern(rotations, verbose = FALSE)
+#'
+#' @author Thomas Chalaux-Clergue
+#'
+#' @export
+rotations.pattern <- function(
+    df.rotations,
+    col.rotation  = NULL,
+    col.reference = NULL,
+    sep           = " > ",
+    prefix        = "pattern.",
+    verbose       = TRUE
+) {
+
+  # ----- Input validation -----
+
+  if (is.character(df.rotations)) {
+    if (!file.exists(df.rotations)) {
+      stop("The file path provided for 'df.rotations' does not exist: ", df.rotations)
+    }
+    if (verbose) message("Loading 'df.rotations' from path: ", df.rotations)
+    df.rotations <- utils::read.csv(df.rotations, check.names = FALSE)
+
+  } else if (!is.data.frame(df.rotations)) {
+    stop("'df.rotations' must be a file path (character) or a data.frame.")
+  }
+
+  df.rotations <- as.data.frame(df.rotations)
+
+  if (nrow(df.rotations) == 0) {
+    stop("'df.rotations' is empty.")
+  }
+
+  if (is.null(col.rotation)) {
+    col.rotation <- grep("^rotation\\.", names(df.rotations), value = TRUE)
+  }
+
+  if (length(col.rotation) == 0) {
+    stop("No crop succession column found in 'df.rotations'. Expected one or more ",
+         "columns starting with 'rotation.', as produced by ",
+         "'compute.long.term.rotations()' - see 'col.rotation'. Available columns: ",
+         paste(names(df.rotations), collapse = ", "))
+  }
+
+  missing.rot <- setdiff(col.rotation, names(df.rotations))
+  if (length(missing.rot) > 0) {
+    stop("'col.rotation' column(s) not found in 'df.rotations': ", paste(missing.rot, collapse = ", "))
+  }
+
+  if (is.null(col.reference)) {
+    col.reference <- col.rotation[[1]]
+  } else if (!col.reference %in% col.rotation) {
+    stop("'col.reference' ('", col.reference, "') must be one of 'col.rotation': ",
+         paste(col.rotation, collapse = ", "))
+  }
+
+
+  # ----- Helpers -----
+
+  # Shortest period of a succession, allowing the last cycle to be truncated.
+  smallest.period <- function(x) {
+    n <- length(x)
+    for (p in seq_len(n)) {
+      # x repeats itself with a shift of p
+      if (all(x[seq_len(n - p)] == x[seq_len(n - p) + p])) {
+        return(p)
+      }
+    }
+    return(n)
+  }
+
+  # Starting point of the canonical form: the alphabetically first of the p
+  # ways of writing the cycle. 'method = "radix"' compares byte-wise, so the
+  # choice does not depend on the locale of the machine.
+  canonical.shift <- function(cycle) {
+    p <- length(cycle)
+    if (p <= 1) return(0L)
+
+    written <- vapply(seq_len(p) - 1L, function(k) {
+      paste(cycle[((seq_len(p) + k - 1L) %% p) + 1L], collapse = sep)
+    }, character(1))
+
+    return(order(written, method = "radix")[[1]] - 1L)
+  }
+
+  shift.cycle <- function(cycle, k) {
+    p <- length(cycle)
+    return(cycle[((seq_len(p) + k - 1L) %% p) + 1L])
+  }
+
+
+  # ----- Recognise each distinct succession once -----
+
+  # Many fields share the same succession: work on the distinct ones and map
+  # the result back, rather than splitting the same string over and over.
+  keys    <- do.call(paste, c(lapply(df.rotations[col.rotation], as.character), sep = "\r"))
+  key.lvl <- unique(keys)
+  key.map <- match(keys, key.lvl)
+  first   <- match(key.lvl, keys)
+
+  patterns <- matrix(NA_character_, nrow = length(key.lvl), ncol = length(col.rotation),
+                     dimnames = list(NULL, paste0(prefix, col.rotation)))
+  n.cycle  <- integer(length(key.lvl))
+  n.year   <- integer(length(key.lvl))
+
+  for (i in seq_along(key.lvl)) {
+
+    seqs <- lapply(col.rotation, function(cc) {
+      s <- strsplit(as.character(df.rotations[[cc]][[first[[i]]]]), sep, fixed = TRUE)[[1]]
+      s[is.na(s)] <- "NA"
+      return(s)
+    })
+    names(seqs) <- col.rotation
+
+    ref <- seqs[[col.reference]]
+
+    if (length(ref) == 0) {
+      patterns[i, ] <- NA_character_
+      n.cycle[[i]]  <- NA_integer_
+      n.year[[i]]   <- 0L
+      next
+    }
+
+    # every column must describe the same years
+    lengths.ok <- vapply(seqs, length, integer(1)) == length(ref)
+    if (!all(lengths.ok)) {
+      stop("The succession columns do not hold the same number of years for '",
+           df.rotations[[col.reference]][[first[[i]]]], "': ",
+           paste0(col.rotation, " (", vapply(seqs, length, integer(1)), ")", collapse = ", "),
+           "\n Check 'sep' - a crop name containing the separator would be split in two.")
+    }
+
+    p <- smallest.period(ref)
+    k <- canonical.shift(ref[seq_len(p)])
+
+    for (j in seq_along(col.rotation)) {
+      patterns[i, j] <- paste(shift.cycle(seqs[[j]][seq_len(p)], k), collapse = sep)
+    }
+
+    n.cycle[[i]] <- p
+    n.year[[i]]  <- length(ref)
+  }
+
+
+  # ----- Add to the table -----
+
+  result <- cbind(
+    df.rotations,
+    as.data.frame(patterns[key.map, , drop = FALSE], stringsAsFactors = FALSE, check.names = FALSE),
+    "n.cycle"  = n.cycle[key.map],
+    "n.repeat" = round(n.year[key.map] / n.cycle[key.map], 2),
+    stringsAsFactors = FALSE
+  )
+  row.names(result) <- NULL
+
+  if (verbose) {
+    n.pattern <- length(unique(patterns[, 1]))
+    message(
+      n.pattern, " distinct rotation pattern(s) recognised from ",
+      length(key.lvl), " succession(s).",
+      if (n.pattern < length(key.lvl)) {
+        paste0("\n  ", length(key.lvl) - n.pattern,
+               " succession(s) were the same cycle seen from another year.")
+      } else { "" }
+    )
+  }
+
+  return(result)
+}
