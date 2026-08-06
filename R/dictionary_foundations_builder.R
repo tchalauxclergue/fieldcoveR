@@ -81,7 +81,7 @@ dictionary.foundations.builder <- function(
     fileEncoding  = ""
 ) {
 
-  requireNamespace("dplyr")
+  require(dplyr)
 
   # If df.fields.crops is a vector of path, load all elements
   if (is.character(df.fields.crops)) {

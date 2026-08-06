@@ -15,6 +15,16 @@
 #' represents the whole year: it is returned unchanged, and the
 #' \code{"preparation"} row is not merged in.
 #'
+#' @details
+#' \strong{Identity of the two crops.} The merged row is built on the
+#' \code{"harvest"} row, so its \code{main.*} columns (as produced by
+#' \code{\link{simplify.fields.Cfactor}} from \code{col.df.crops.type})
+#' describe the crop harvested during the year. The crop that follows it -
+#' sown in the autumn and harvested the next year - is the one described by
+#' the \code{"preparation"} row: its \code{main.*} columns are copied next to
+#' them as \code{main.following.*}, so that a merged row names both crops of
+#' the rotation. Fields with no \code{"preparation"} row get \code{NA} there.
+#'
 #' @param df data.frame, or a list of data.frames/rows to be row-bound first.
 #' @param field.id Character. Column name in \code{df} identifying the field.
 #' @param col.values Character vector. Column names of the resolution-wise
@@ -26,6 +36,11 @@
 #' @param periods Character vector of length 2: \code{c(period1.period, period2.period)}
 #'   values of \code{col.period.focus} identifying the "harvest" and
 #'   "preparation" rows respectively (default \code{c("harvest", "preparation")}).
+#' @param col.main Character vector or \code{NULL}. Columns describing the
+#'   dominant crop, copied from the \code{"preparation"} row into
+#'   \code{main.following.*} columns (see \sQuote{Details}). If \code{NULL}
+#'   (default), every column of \code{df} whose name starts with
+#'   \code{"main."} is used. Pass \code{character(0)} to skip the step.
 #' @param transition.val Numeric. Value in the "preparation" row's
 #'   \code{col.values} below/at which the "harvest" row's values are kept
 #'   (default \code{0}).
@@ -56,6 +71,7 @@ periods.merger <- function(
     col.value.annual,
     col.period.focus,
     periods           = c("harvest", "preparation"),
+    col.main          = NULL,
     transition.val    = 0,
     digits.Cfac       = 2,
     save.dir,
@@ -129,6 +145,46 @@ periods.merger <- function(
   # Combine all fields
   final.result <- do.call(rbind, merged.results)
   rownames(final.result) <- NULL
+
+
+  # ----- Identity of the following crop -----
+
+  # The merged row is built on the "harvest" row, so its 'main.*' columns
+  # describe the crop harvested during the year. The crop that follows it -
+  # sown in the autumn and harvested the next year - is the one described by
+  # the "preparation" row, and is carried over here as 'main.following.*'.
+  # This is done after the row-binding above rather than inside it, so that
+  # every field ends up with the same columns whichever branch produced it.
+  if (is.null(col.main)) {
+    col.main <- grep("^main\\.", names(df), value = TRUE)
+  }
+  col.main <- intersect(col.main, names(final.result))
+
+  if (length(col.main) > 0) {
+
+    following <- df[df[[col.period.focus]] == periods[[2]], c(field.id, col.main), drop = FALSE]
+    following <- following[!duplicated(following[[field.id]]), , drop = FALSE]
+
+    col.following <- paste0("main.following.", sub("^main\\.", "", col.main))
+    names(following) <- c(field.id, col.following)
+
+    # fields with no "preparation" row get NA
+    idx <- match(final.result[[field.id]], following[[field.id]])
+    final.result[col.following] <- following[idx, col.following, drop = FALSE]
+
+    # keep them next to the 'main.*' columns they mirror
+    other.cols <- setdiff(names(final.result), col.following)
+    after      <- max(match(col.main, other.cols), na.rm = TRUE)
+
+    final.result <- final.result[c(
+      other.cols[seq_len(after)],
+      col.following,
+      other.cols[-seq_len(after)]
+    )]
+
+    rownames(final.result) <- NULL
+  }
+
 
   if (!missing(save.dir)) {
     file.name <- "Cfactor"

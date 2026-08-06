@@ -77,16 +77,11 @@ The `CoveR` package is available in this [GitHub](https://github.com/tchalauxcle
 
 1. Download and install/update [R](https://cran.r-project.org/) and [RStudio](https://posit.co/downloads).
 
-2. `CoveR` relies on the `SedConnectivity` package for its raster operations, distributed via [GitHub](https://github.com/tchalauxclergue/SedConnectivity) (SAGA is not required for `CoveR`).
-
-3. Open R and run:
+2. Open R and run:
 
 ```{r, eval = FALSE}
 #install.packages(devtools)
 library(devtools)
-
-# 'CoveR' relies on 'SedConnectivity', also distributed via GitHub
-devtools::install_github("tchalauxclergue/SedConnectivity")
 
 # Install the latest version of 'CoveR' from GitHub
 devtools::install_github("tchalauxclergue/CoveR")
@@ -279,7 +274,3 @@ To cite this package:
 citation(package = "CoveR")
 ```
 
-
-## References
-
-- Auerswald, K., Ebertseder, F., Levin, K., Yuan, Y., Prasuhn, V., Plambeck, N. O., Menzel, A., & Kainz, M. (2021). Summable C factors for contemporary soil use. Soil and Tillage Research, 213, 105155. https://doi.org/10.1016/j.still.2021.105155

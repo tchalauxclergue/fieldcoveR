@@ -128,7 +128,7 @@ get.or.cache.raster <- function(
       }
 
       r <- suppressMessages(
-        SedConnectivity::r.reproject(
+        CoveR::r.reproject(
           r             = r,
           crs.to        = ref,
           return.result = TRUE
@@ -148,7 +148,7 @@ get.or.cache.raster <- function(
       file.name <- paste0(file.name, "_", epsg.code, file.format)
 
       r <- suppressMessages(
-        SedConnectivity::r.reproject(
+        CoveR::r.reproject(
           r             = r,
           crs.to        = ref,
           output.path   = output.path,

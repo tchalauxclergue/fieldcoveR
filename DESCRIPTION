@@ -13,7 +13,7 @@ Maintainer:
 Description: CoveR provides a streamlined and flexible workflow for calculating
     the RUSLE cover-management factor (C-factor) of agricultural fields from
     the cultivated crop information. Starting from field polygons and their
-    declared crops (e.g. IACS/InVeKoS records), the package guides the user 
+    declared crops (e.g. IACS records), the package guides the user 
     through each analytical step, including crop identification against a 
     user-defined dictionary; retrieval of reference phenological stage dates
     and their adaptation to spatially explicit observations; assignment of 
@@ -23,9 +23,8 @@ Description: CoveR provides a streamlined and flexible workflow for calculating
     spanning a harvest and a preparation period are merged into a single 
     continuous annual value, results can be rasterised onto a reference grid, 
     and parallelised counterparts of the main functions support regions 
-    covering many thousands of fields. The package relies on terra for spatial 
-    data handling and dplyr for tabular operations. AI tools were used to 
-    improve code and write documentation (MistralAI and Anthropic Claude).
+    covering many thousands of fields. AI tools were used toimprove code and 
+    documentation (MistralAI and Anthropic Claude).
 References: c(
   Auerswald et al. (2021) <10.1016/j.still.2021.105155>
   )
@@ -40,7 +39,6 @@ Imports:
   dplyr (>= 1.2.1),
   parallel (>= 4.5.3)
 Suggests:
-  SedConnectivity (>= 1.0.0),
   knitr (>= 1.51),
   rmarkdown (>= 2.31),
   testthat (>= 3.0.0)

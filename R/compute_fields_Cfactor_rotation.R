@@ -67,6 +67,12 @@
 #'   area, common to both elements of \code{df.fields.crops}.
 #' @param transition.val Numeric. Passed to \code{\link{periods.merger}}
 #'   (default \code{0}).
+#' @param col.main Character vector or \code{NULL}. Passed to
+#'   \code{\link{periods.merger}}: the columns describing the dominant crop
+#'   that are copied from the \code{"preparation"} run into
+#'   \code{main.following.*}. If \code{NULL} (default), the \code{main.*}
+#'   columns produced by \code{\link{simplify.fields.Cfactor}} are detected
+#'   automatically.
 #' @param digits.Cfac Integer. Decimal places for C-factor outputs, passed to
 #'   both \code{compute.fields.Cfactor()} runs (default \code{2}).
 #' @param save.dir Character. Directory to save the merged output CSV (and
@@ -93,7 +99,11 @@
 #'   If \code{return.result = TRUE}, a list with:
 #'   \itemize{
 #'     \item \code{field.simplified}: data.frame. The merged, field-level
-#'       C-factor for \code{year} (one row per field).
+#'       C-factor for \code{year} (one row per field). Its \code{main.*}
+#'       columns describe the crop harvested during \code{year}, and the
+#'       \code{main.following.*} columns added by
+#'       \code{\link{periods.merger}} the crop prepared at the end of it -
+#'       so both crops of the rotation are named.
 #'     \item \code{harvest}: the full result list from the \code{"harvest"}
 #'       \code{compute.fields.Cfactor()} run.
 #'     \item \code{preparation}: the full result list from the
@@ -120,6 +130,7 @@ compute.fields.Cfactor.rotation <- function(
     col.df.crops.surf,
     # Periods merging
     transition.val    = 0,
+    col.main          = NULL,
     digits.Cfac       = 2,
     # Output
     save.dir,
@@ -245,6 +256,7 @@ compute.fields.Cfactor.rotation <- function(
     col.value.annual = col.value.annual,
     col.period.focus = "period.focus",
     periods          = c("harvest", "preparation"),
+    col.main         = col.main,
     transition.val   = transition.val,
     digits.Cfac      = digits.Cfac,
     save.dir         = save.dir,

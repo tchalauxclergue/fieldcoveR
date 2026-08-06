@@ -566,6 +566,8 @@ compute.crop.Cfactor <- function(
 
   if (verbose) message("...calculation completed")
 
+  names(Cfactor.annual) <- paste0("Cfac.annual_", focus.year)
+
   # ----- Output -----
   if (has.information.crop) {
 
@@ -584,7 +586,7 @@ compute.crop.Cfactor <- function(
 
       names(information) <- c(
         names(pheno.data.crop),
-        names(crop.Cfac.value),
+        col.ref.Cfactor,
         "is.cover.crop",
         paste0("SLR_", names(aggr.SLR)),
         paste0("Ero_", names(aggr.Ero)),
@@ -626,7 +628,7 @@ compute.crop.Cfactor <- function(
         ))
 
         names(information) <- c(
-          names(crop.Cfac.value),
+          col.ref.Cfactor,
           "is.cover.crop",
           paste0("Ero_", names(aggr.Ero)),
           paste0("REI_", names(aggr.REI)),

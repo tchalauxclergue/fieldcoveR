@@ -696,7 +696,13 @@ compute.fields.Cfactor <- function(
     # missing cols
     missing.exp.cols <- setdiff(expected.cols, all.columns)
     if (length(missing.exp.cols) > 0) {
-      warning("\nExpected columns missing from results:\n   ", paste(missing.exp.cols, collapse = ", "))
+      if (length(missing.exp.cols) == 1) {
+        if (missing.exp.cols != "Date.new_P75PrC") {
+          warning("\nExpected columns missing from results:\n   ", paste(missing.exp.cols, collapse = ", "))
+        }
+      } else {
+        warning("\nExpected columns missing from results:\n   ", paste(missing.exp.cols, collapse = ", "))
+      }
     }
     unexpected.cols <- setdiff(all.columns, expected.cols)
     if (length(unexpected.cols) > 0) {

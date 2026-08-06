@@ -36,7 +36,7 @@
 #' \code{\link{compute.fields.Cfactor}}; they are accepted identically by
 #' \code{\link{compute.fields.Cfactor.parallel}}.
 #'
-#' @param year,resolution,v.fields,col.v.fields.id,df.fields.crops,col.df.crops.id,col.df.crops.type,col.df.crops.surf,transition.val,digits.Cfac,save.dir,note,save.result,save.intermediate,return.result,fileNA,fileEncoding,verbose,verbose.detailed
+#' @param year,resolution,v.fields,col.v.fields.id,df.fields.crops,col.df.crops.id,col.df.crops.type,col.df.crops.surf,transition.val,col.main,digits.Cfac,save.dir,note,save.result,save.intermediate,return.result,fileNA,fileEncoding,verbose,verbose.detailed
 #'   Same as in \code{\link{compute.fields.Cfactor.rotation}}.
 #' @param n.cores Integer. Number of parallel worker processes, passed to
 #'   both \code{\link{compute.fields.Cfactor.parallel}} calls (default
@@ -46,6 +46,9 @@
 #' @return Same structure as \code{\link{compute.fields.Cfactor.rotation}}: a
 #'   list with \code{field.simplified}, \code{harvest} and \code{preparation}
 #'   (or \code{invisible(NULL)} if \code{return.result = FALSE}).
+#'   \code{field.simplified} names both crops of the rotation: \code{main.*}
+#'   for the crop harvested during \code{year}, \code{main.following.*} for
+#'   the one prepared at the end of it.
 #'
 #' @seealso \code{\link{compute.fields.Cfactor.rotation}},
 #'   \code{\link{compute.fields.Cfactor.parallel}}, \code{\link{periods.merger}}
@@ -66,6 +69,7 @@ compute.fields.Cfactor.rotation.parallel <- function(
     col.df.crops.surf,
     # Periods merging
     transition.val    = 0,
+    col.main          = NULL,
     digits.Cfac       = 2,
     # Output
     save.dir,
@@ -197,6 +201,7 @@ compute.fields.Cfactor.rotation.parallel <- function(
     col.value.annual = col.value.annual,
     col.period.focus = "period.focus",
     periods          = c("harvest", "preparation"),
+    col.main         = col.main,
     transition.val   = transition.val,
     digits.Cfac      = digits.Cfac,
     save.dir         = save.dir,

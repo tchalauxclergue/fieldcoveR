@@ -617,37 +617,29 @@ compute.field.crop.Cfactor <- function(
         message("   ...loading erosivity rasters from path: ", path.erosivity.data)
       }
 
-      # Pre-allocate named list for erosivity rasters
-
-      r.erosivity.data <- stats::setNames(
-        object = vector("list", length(erosivity.pattern)),
-        nm     = erosivity.pattern
-      )
-
       # Load each erosivity raster
-      for (ep in erosivity.pattern) {
-
-        r.erosivity.data[[ep]] <- tryCatch(
+      r.erosivity.data <- stats::setNames(lapply(erosivity.pattern, function(x) {
+        tryCatch(
           expr = {suppressMessages(
-            CoveR::get.or.cache.raster(
-              patterns         = ep,
-              path.to.raw      = path.erosivity.data,
-              file.format      = r.file.format,
-              ref              = v.parcel,
-              epsg.code        = ref.epsg.code,
-              save.dir         = save.dir,
-              cache.subdir     = "CoveR/Erosivity",
-              label            = ep,
-              verbose          = verbose,
-              verbose.detailed = verbose.inner
-            )
-          )},
-          error = function(e) {
-            warning("Could not retrieve erosivity raster for pattern '", ep, "'. Error: ", conditionMessage(e), call. = FALSE)
-            return(NULL)
-          }
+        CoveR::get.or.cache.raster(
+          patterns         = x,
+          path.to.raw      = path.erosivity.data,
+          file.format      = r.file.format,
+          ref              = v.parcel,
+          epsg.code        = ref.epsg.code,
+          save.dir         = save.dir,
+          cache.subdir     = "CoveR/Erosivity",
+          verbose          = verbose,
+          verbose.detailed = verbose.detailed
         )
-      }
+          )},
+        error = function(e) {
+          warning("Could not retrieve all erosivity rasters. Error: ", conditionMessage(e), call. = FALSE)
+          return(NULL)
+        }
+        )
+      }),
+      nm = erosivity.pattern)
 
       if (verbose.detailed) {
         message("   ...erosivity rasters loaded")

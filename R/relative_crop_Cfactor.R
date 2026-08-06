@@ -100,5 +100,15 @@ relative.crop.Cfactor <- function(
     no = round(df.field.cultivation.rel[[col.Cfac.annual]] * df.field.cultivation.rel[[paste0("rel.", col.df.crops.surf)]], digits = digits.Cfac)
   )
 
+  # Order the crops of each field from the largest to the smallest cultivated
+  # surface. 'col.df.crops.surf' holds the column NAME, so it has to be
+  # resolved through '.data[[...]]': 'desc(col.df.crops.surf)' would sort on a
+  # constant string and leave the row order untouched.
+  # arrange() is stable, so sorting by 'field.id' afterwards keeps the
+  # descending surface order within each field.
+  df.field.cultivation.rel <- df.field.cultivation.rel %>%
+    dplyr::arrange(dplyr::desc(.data[[col.df.crops.surf]])) %>%
+    dplyr::arrange(field.id)
+
   return(df.field.cultivation.rel)
 }

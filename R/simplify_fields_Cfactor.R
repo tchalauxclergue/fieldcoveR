@@ -60,14 +60,18 @@ simplify.fields.Cfactor <- function(
   df.field.cultivation.rel.simp <- df.field.cultivation.rel %>%
     dplyr::select(dplyr::all_of(c(col.description, col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
     dplyr::group_by( field.id, year, year.focus, period.focus, resolution ) %>%
+    # Largest crop first within each field, so that 'dplyr::first()' below
+    # returns the dominant one. 'col.df.crops.surf' is a column NAME, hence
+    # '.data[[...]]'; and arrange() ignores the grouping unless
+    # '.by_group = TRUE' is set.
+    dplyr::arrange(dplyr::desc(.data[[col.df.crops.surf]]), .by_group = TRUE) %>%
     dplyr::summarise(
       dplyr::across(
         .cols = all_of(col.df.crops.type),
-        .fns = dplyr::first
+        .fns = dplyr::first,
+        .names = "main.{.col}"
       ),
       n.crop = dplyr::n(),
-      # '.data[[...]]' already returns the column, so no tidyselect helper is
-      # needed here - all_of() outside a selecting function is deprecated.
       any.ref.Cfactor = any(is.na(.data[[cols.rel.cfac[[1]]]])),
       dplyr::across(
         .cols = all_of(c(col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual)),
