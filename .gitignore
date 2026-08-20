@@ -8,3 +8,5 @@
 /R/archive
 sandbox.Rmd
 /tempdata/*
+/vignettes/*.R
+/vignettes/*.html
