@@ -16,7 +16,7 @@ library(terra)
 ## -----------------------------------------------------------------------------
 ref.Cfactor <- read.csv(system.file("extdata", "KTA_Schluessel_2020_bis_2024_mit_CFaktor.csv", package = "CoveR"))
 
-ref.Cfactor[30:35, ]
+ref.Cfactor[30:35, c(1, 3, 5)]
 
 ## -----------------------------------------------------------------------------
 library(CoveR)
@@ -25,37 +25,28 @@ year       <- 2025
 resolution <- "month"
 
 ## -----------------------------------------------------------------------------
+v.fields <- terra::vect(system.file("extdata", "example_parcels_2025.gpkg", package = "CoveR"))
+
+# Working CRS
+ref.info <- terra::crs(v.fields, describe = TRUE)
+ref.epsg.code <- paste0(ref.info$authority, ref.info$code)
+
+terra::plot(v.fields, col = c("#FFEFC5", "#A0AE71", "#DDAA95"), main = paste0("Introduction example area (", ref.epsg.code, ")") ) ; terra::text(v.fields, "field.id", cex = 0.5)
+
+## -----------------------------------------------------------------------------
 df.fields.crops <- read.csv(system.file("extdata", "example_crop_2025.csv", package = "CoveR"))
 
 df.fields.crops
 
-## -----------------------------------------------------------------------------
-v.fields <- system.file("extdata", "example_parcels_2025.gpkg", package = "CoveR")
-
-# Working CRS
-ref.info <- terra::crs(terra::vect(v.fields), describe = TRUE)
-ref.epsg.code <- paste0(ref.info$authority, ref.info$code)
-
-terra::plot(terra::vect(v.fields), col = c("#FFEFC5", "#A0AE71", "#DDAA95"), main = paste0("Introduction example area (", ref.epsg.code, ")") ) ; terra::text(terra::vect(v.fields), "field.id", cex = 0.5)
-
-## ----fig.align='center'-------------------------------------------------------
-# isolate one field
-v.parcel <- CoveR::get.parcel.polygon(
-  parcel.id   = "TCC000002",
-  v.parcels   = v.fields,
-  v.id.column = "field.id",
-  verbose     = FALSE # change to TRUE to see loading informations
-)
- 
-terra::plot(v.parcel, col = "#A0AE71") ; terra::text(v.parcel, "field.id", cex = 0.6)
-
 ## ----eval = FALSE-------------------------------------------------------------
+# # !!! DO NOT RUN !!!
 # CoveR::dictionary.foundations.builder(
 #   df.fields.crops   = df.fields.crops,
 #   col.df.crops.type = c("crop_code", "crop_name"),
-#   save.dir          = save.dir,
+#   save.dir          = save.dir, # need to be defined
 #   note              = "example"
 # )
+# # RUN THE CHuCK BELOW
 
 ## ----echo = FALSE-------------------------------------------------------------
 col.df.crops.type <- c("crop_code", "crop_name")
@@ -70,8 +61,19 @@ df.dictionary <- read.csv(system.file("extdata", "example_dictionary.csv", packa
 
 df.dictionary
 
-## -----------------------------------------------------------------------------
+## ----fig.align='center'-------------------------------------------------------
+# Defining the target crop
 target.crop <- c("crop_code" = 115, "crop_name" = "Winter wheat")
+
+# Defining the field polygon vector
+v.parcel <- CoveR::get.parcel.polygon(
+  parcel.id   = "TCC000002",
+  v.parcels   = v.fields,
+  v.id.column = "field.id",
+  verbose     = FALSE # change to TRUE to see loading informations
+)
+ 
+terra::plot(v.parcel, col = "#A0AE71") ; terra::text(v.parcel, "field.id", cex = 0.6)
 
 ## -----------------------------------------------------------------------------
 all.stages  <- c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")
@@ -82,12 +84,12 @@ stage.start <- "SB" # first stage of the cultivation cycle
 stage.end   <- "H"  # last stage of the cultivation cycle
 
 ## -----------------------------------------------------------------------------
-ref.SLR.data <- read.csv(system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "CoveR"))
+ref.SLR.data <- read.csv(system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "CoveR"), fileEncoding = "UTF-8-BOM")
 
 head(ref.SLR.data[, 1:9])
 
 ## -----------------------------------------------------------------------------
-ref.pheno.data <- read.csv(system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", package = "CoveR"))
+ref.pheno.data <- read.csv(system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", package = "CoveR"), fileEncoding = "UTF-8-BOM")
 
 head(ref.pheno.data[, 1:9])
 
@@ -126,9 +128,10 @@ crop.SLR <- unlist(crop.SLR.ref[all.stages])
 crop.SLR
 
 ## -----------------------------------------------------------------------------
+# Defining the coding system
 new.pheno.stage.codes <- c("preparation" = 10, "harvest" = 24)
 
-ref.new.pheno.data <- read.csv(system.file("extdata", "JKI_CropCode.csv", package = "CoveR"))
+ref.new.pheno.data <- read.csv(system.file("extdata", "JKI_CropCode.csv", package = "CoveR"), fileEncoding = "UTF-8-BOM")
 head(ref.new.pheno.data)
 
 ## -----------------------------------------------------------------------------
@@ -198,23 +201,69 @@ ref.durations <- CoveR::pheno.stages.duration(
 ref.durations
 
 ## -----------------------------------------------------------------------------
+# Reference cultivation duration
 ref.cultivation.duration <- sum(ref.durations[crop.stages])
-ref.cultivation.duration
 
+# Reference relative duration of each stage
 relative.durations <- round(ref.durations / ref.cultivation.duration, 4)
 relative.durations
 
 ## -----------------------------------------------------------------------------
+# The last stage (harvest) duration in day - one per convention
+final.stage.duration <- 1L
+
 obs.cultivation.duration <- as.integer(
   as.Date(paste(new.stage.end.date, year),        format = "%d-%b %Y") -
   as.Date(paste(new.stage.start.date, year - 1L), format = "%d-%b %Y")
-)
+) + final.stage.duration
 
+# Observed
 obs.cultivation.duration
 
+# Reference
+ref.cultivation.duration
+
 ## -----------------------------------------------------------------------------
-obs.durations <- round(relative.durations * obs.cultivation.duration)
-obs.durations[stage.end] <- 1L # the last stage is 1 day by convention
+# First multiply relative duration and observed cultivation duration
+obs.float.durations <- relative.durations * obs.cultivation.duration
+
+# Floor all durations
+obs.floor.durations <- floor(obs.float.durations)
+
+obs.floor.durations
+
+## -----------------------------------------------------------------------------
+residual <- obs.cultivation.duration - sum(obs.floor.durations[crop.stages]) - final.stage.duration
+
+residual
+
+## -----------------------------------------------------------------------------
+adjustable.stages <- setdiff(crop.stages, "H")
+
+adjustable.stages
+
+## -----------------------------------------------------------------------------
+remainders <- obs.float.durations - obs.floor.durations
+
+sort(remainders[adjustable.stages], decreasing = TRUE)
+
+## -----------------------------------------------------------------------------
+top.stages <- names(sort(remainders[adjustable.stages], decreasing = TRUE))[seq_len(residual)]
+
+top.stages
+
+## -----------------------------------------------------------------------------
+obs.floor.durations[top.stages] <- obs.floor.durations[top.stages] + 1
+
+obs.floor.durations
+
+## -----------------------------------------------------------------------------
+obs.cultivation.duration - sum(obs.floor.durations[crop.stages])
+
+## -----------------------------------------------------------------------------
+obs.durations <- obs.floor.durations
+
+obs.durations["H"] <- final.stage.duration # correcting final stage duration
 
 obs.durations
 
@@ -233,6 +282,8 @@ new.stage.dates <- CoveR::duration.to.DOY(
 )
 
 new.stage.dates$calendar.format
+
+## -----------------------------------------------------------------------------
 new.stage.dates$DOY
 
 ## -----------------------------------------------------------------------------
@@ -281,7 +332,7 @@ focus.year          <- stage.calendar$year
 calendar.stage.harv
 
 ## -----------------------------------------------------------------------------
-calendar.stage.prep <- CoveR::stage.calendar.DOY(
+stage.calendar <- CoveR::stage.calendar.DOY(
   stage.dates  = stage.dates,
   year         = year - 1L,
   period.focus = "preparation",
@@ -291,7 +342,12 @@ calendar.stage.prep <- CoveR::stage.calendar.DOY(
   date.format  = "%Y-%m-%d",
   return.year  = TRUE,
   verbose      = FALSE
-)$calendar
+)
+
+stage.calendar$year
+
+## -----------------------------------------------------------------------------
+calendar.stage.prep <- stage.calendar$calendar
 
 calendar.stage.prep
 
@@ -351,22 +407,20 @@ erosivity.pattern <- CoveR::generate.date.patterns(
 
 erosivity.pattern
 
-## -----------------------------------------------------------------------------
+## ----message=FALSE------------------------------------------------------------
 path.erosivity.data <- fs::path_package("extdata/erosivity", package = "CoveR")
 
 # Get erosivity files
 r.erosivity.data <- stats::setNames(lapply(erosivity.pattern, function(x) {
-  suppressMessages(
   CoveR::get.or.cache.raster(
     patterns         = x,
     path.to.raw      = path.erosivity.data,
     file.format      = ".tif",
     ref              = v.fields,
     epsg.code        = ref.epsg.code,
-    # save.dir         = save.dir,
+    # save.dir         = save.dir, # to set to use the cache behaviour of the function
     # cache.subdir     = "CoveR/Erosivity",
     verbose          = FALSE
-  )
   )
 }),
 nm = erosivity.pattern)
@@ -407,7 +461,7 @@ aggr.Cfac.harv <- CoveR::multiply.by.resolution(
   y            = aggr.REI,
   resolution   = resolution,
   year         = focus.year,
-  round.digits = 3 # see note
+  round.digits = 3 # see remark
 )
 
 aggr.Cfac.harv
@@ -416,6 +470,7 @@ aggr.Cfac.harv
 round(aggr.Cfac.harv, digits = 2)
 
 ## ----include = FALSE----------------------------------------------------------
+# need to be run but not showed in the introduction
 aggr.REI.prep <- aggr.REI
 names(aggr.REI.prep) <- names(aggr.SLR.prep)
 
@@ -438,6 +493,7 @@ Cfactor.annual.harv <- round(sum(aggr.Cfac.harv, na.rm = FALSE), 3)
 Cfactor.annual.harv
 
 ## ----include = FALSE----------------------------------------------------------
+# need to be run but not showed in the introduction
 Cfactor.annual.prep <- round(sum(aggr.Cfac.prep, na.rm = FALSE), 3)
 
 ## -----------------------------------------------------------------------------
@@ -481,18 +537,15 @@ crop.Cfactor <- CoveR::compute.crop.Cfactor(
   crop.stages          = crop.stages,
   prep.stages          = prep.stages,
   digits.Cfac          = 3,
-  return.format        = "extensive",
+  return.format        = "extensive", # or "compile" or "simple"
   verbose              = FALSE
 )
 
-# the following information are returned from `compute.crop.Cfactor()`
+## -----------------------------------------------------------------------------
 names(crop.Cfactor)
 
 ## -----------------------------------------------------------------------------
-crop.Cfactor$SLR.resolution
-crop.Cfactor$REI.resolution
-crop.Cfactor$Cfactor.resolution
-crop.Cfactor$Cfactor.annual
+crop.Cfactor$information
 
 ## -----------------------------------------------------------------------------
 CoveR::crop.finder(
@@ -536,6 +589,7 @@ meadow.Cfactor$information
 meadow.Cfactor$Cfactor.annual
 
 ## ----include = FALSE----------------------------------------------------------
+# needed but not showed in the introduction
 df.dictionary <- system.file("extdata", "example_dictionary.csv", package = "CoveR")
 ref.Cfactor  <- system.file("extdata", "KTA_Schluessel_2020_bis_2024_mit_CFaktor.csv", package = "CoveR")
 ref.pheno.data <- system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", package = "CoveR")
@@ -640,13 +694,14 @@ colnames(results$crops.relative)
 results$field.simplified
 
 ## ----include = FALSE----------------------------------------------------------
+# needed but not showed in the introduction
 v.fields.2025 <- system.file("extdata", "example_parcels_2025.gpkg", package = "CoveR")
 v.fields.2026 <- system.file("extdata", "example_parcels_2026.gpkg", package = "CoveR")
 df.fields.crops.2025 <- system.file("extdata", "example_crop_2025.csv", package = "CoveR")
 df.fields.crops.2026 <- system.file("extdata", "example_crop_2026.csv", package = "CoveR")
 
 ## ----warning=FALSE------------------------------------------------------------
-rotation <- CoveR::compute.fields.Cfactor.rotation(
+rotation.2025 <- CoveR::compute.fields.Cfactor.rotation(
   year                     = year,
   resolution               = resolution,
   # One entry per year: 'year' feeds the harvest run, 'year + 1' the preparation run
@@ -685,19 +740,19 @@ rotation <- CoveR::compute.fields.Cfactor.rotation(
   resolution.erosivity     = resolution,
   # Output
   # save.dir                 = save.dir,
-  note                     = "example",
+  # note                     = "example",
   save.result              = FALSE, # should be set to TRUE to save results (default is TRUE)
   return.result            = TRUE,
   verbose                  = FALSE
 )
 
 ## -----------------------------------------------------------------------------
-rotation$harvest$field.simplified$rel.Cfac.annual_2025
-rotation$preparation$field.simplified$rel.Cfac.annual_2025
-rotation$field.simplified$rel.Cfac.annual_2025
+rotation.2025$harvest$field.simplified$rel.Cfac.annual_2025
+rotation.2025$preparation$field.simplified$rel.Cfac.annual_2025
+rotation.2025$field.simplified$rel.Cfac.annual_2025
 
 ## -----------------------------------------------------------------------------
-rotation$field.simplified
+rotation.2025$field.simplified
 
 ## ----eval = FALSE-------------------------------------------------------------
 # results <- CoveR::compute.fields.Cfactor.parallel(
@@ -721,7 +776,7 @@ rotation.2025 <- read.csv(system.file("extdata", "example_field_merged_2025.csv"
 rotation.2021
 
 ## -----------------------------------------------------------------------------
-long.term.rotations <- CoveR::compute.long.term.rotations(
+long.term.rotations <- CoveR::compute.rotations.Cfactor(
   df.Cfactor             = list(rotation.2021, rotation.2022, rotation.2023, rotation.2024, rotation.2025),
   col.df.crops.type      = c("crop_code", "crop_name"),
   col.df.Cfactor.id      = "field.id",
@@ -743,6 +798,7 @@ long.term.rotations[, c("field.id", "n.year", "rel.Cfac.rotation_2021-2025")]
 ## -----------------------------------------------------------------------------
 CoveR::rotations.pattern(
   df.rotations = long.term.rotations,
+  save.result  = FALSE,
   verbose      = FALSE
 )[, c("field.id", "rotation.crop_name", "pattern.rotation.crop_name", "n.cycle", "n.repeat")]
 
@@ -759,4 +815,22 @@ local.rotations.patterns[, c("pattern.rotation.crop_name", "n.field", "surf.tota
 
 ## -----------------------------------------------------------------------------
 local.rotations.patterns[, c("pattern.rotation.crop_name", "n.field", "Cfac.surf.weighted", "Cfac.mean", "Cfac.sd", "Cfac.cumulated")]
+
+## -----------------------------------------------------------------------------
+r.DEM <- system.file("extdata", "example_parcels_DEM.tif", package = "CoveR")
+
+r.Cfactor.map <- CoveR::rasterise.fields.Cfactor(
+  v.fields        = v.fields.2025,
+  col.v.fields.id = "field.id",
+  r.reference     = r.DEM,
+  df.Cfactor      = rotation.2025,
+  col.Cfactor     = "rel.Cfac.annual_2025",
+  verbose = TRUE
+)
+
+## -----------------------------------------------------------------------------
+terra::plot(r.Cfactor.map, col = terra::map.pal("oranges", 100)) ; terra::text(v.fields, "field.id", cex = 0.6)
+
+## -----------------------------------------------------------------------------
+citation(package = "CoveR")
 

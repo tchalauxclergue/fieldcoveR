@@ -2,7 +2,7 @@
 #'
 #' @description
 #' Groups the field-level rotations returned by
-#' \code{\link{compute.long.term.rotations}} by the crop succession they
+#' \code{\link{compute.rotations.Cfactor}} by the crop succession they
 #' follow, and describes each of them: how many fields it covers, the surface
 #' it occupies, and the distribution of the long-term C-factor across those
 #' fields.
@@ -10,7 +10,7 @@
 #' @details
 #' \strong{Grouping.} Fields are grouped on their crop succession, i.e. the
 #' \code{rotation.*} columns produced by
-#' \code{\link{compute.long.term.rotations}}. When several of them are present
+#' \code{\link{compute.rotations.Cfactor}}. When several of them are present
 #' (typically \code{rotation.crop_code} and \code{rotation.crop_name}) they
 #' describe the very same succession, so grouping on all of them is equivalent
 #' to grouping on any one - and keeps both labels in the output.
@@ -51,7 +51,7 @@
 #' successions of a study area come first.
 #'
 #' @param df.rotations data.frame, or a CSV file path: the field-level
-#'   rotations returned by \code{\link{compute.long.term.rotations}}.
+#'   rotations returned by \code{\link{compute.rotations.Cfactor}}.
 #' @param col.rotation Character vector or \code{NULL}. Columns holding the
 #'   crop succession to group on. If \code{NULL} (default), every column whose
 #'   name starts with \code{"rotation."} is used.
@@ -66,7 +66,7 @@
 #'   \code{col.rotation}.
 #' @param sep Character. Separator between successive crops within the
 #'   succession (default \code{" > "}), as used by
-#'   \code{\link{compute.long.term.rotations}}. Only used when
+#'   \code{\link{compute.rotations.Cfactor}}. Only used when
 #'   \code{detect.pattern = TRUE}.
 #' @param col.Cfactor Character or \code{NULL}. Column holding the long-term
 #'   C-factor. If \code{NULL} (default), the column whose name starts with
@@ -85,8 +85,8 @@
 #' @param save.dir Character. Directory to save the output CSV to. Defaults to
 #'   \code{getwd()} if missing.
 #' @param note Character. Optional suffix appended to the output filename.
-#' @param save.result Logical. If \code{TRUE} (default), saves the result to a
-#'   CSV file in \code{save.dir}.
+#' @param save.result Logical. If \code{TRUE}, saves the result to a
+#'   CSV file in \code{save.dir} (default \code{FALSE}).
 #' @param return.result Logical. If \code{TRUE} (default), returns the result;
 #'   if \code{FALSE}, returns \code{invisible(NULL)}.
 #' @param fileNA Character string. The string to use for missing values in the
@@ -122,11 +122,11 @@
 #'   result is still saved if \code{save.result = TRUE}).
 #'
 #' @seealso \code{\link{rotations.pattern}},
-#'   \code{\link{compute.long.term.rotations}}
+#'   \code{\link{compute.rotations.Cfactor}}
 #'
 #' @examples
 #' \dontrun{
-#' rotations <- compute.long.term.rotations(
+#' rotations <- compute.rotations.Cfactor(
 #'   df.Cfactor        = list(res.2022, res.2023, res.2024, res.2025),
 #'   col.df.crops.type = c("crop_code", "crop_name")
 #' )
@@ -155,7 +155,7 @@ rotations.statistics <- function(
     digits.surf              = 2,
     save.dir,
     note,
-    save.result              = TRUE,
+    save.result              = FALSE,
     return.result            = TRUE,
     fileNA                   = "NA",
     fileEncoding             = "",
@@ -192,7 +192,7 @@ rotations.statistics <- function(
   if (length(col.rotation) == 0) {
     stop("No crop succession column found in 'df.rotations'. Expected one or more ",
          "columns starting with 'rotation.', as produced by ",
-         "'compute.long.term.rotations()' - see 'col.rotation'. Available columns: ",
+         "'compute.rotations.Cfactor()' - see 'col.rotation'. Available columns: ",
          paste(names(df.rotations), collapse = ", "))
   }
 
@@ -217,6 +217,10 @@ rotations.statistics <- function(
       col.reference = col.reference,
       sep           = sep,
       prefix        = "pattern.",
+      # the field-level patterns are an intermediate here: only the statistics
+      # below are saved. Call 'rotations.pattern()' directly to keep them.
+      save.result   = FALSE,
+      return.result = TRUE,
       verbose       = verbose
     )
 

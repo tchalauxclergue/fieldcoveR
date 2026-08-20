@@ -75,6 +75,7 @@ archived on [Zenodo](https://doi.org/10.5281/zenodo.20555208).
   - [Building the crop dictionary](#building-the-crop-dictionary)
   - [Computing field C-factors](#computing-field-c-factors)
   - [Rasterising field C-factors](#rasterising-field-c-factors)
+  - [Long-term crop rotations](#long-term-crop-rotations)
 - [Getting help](#getting-help)
 - [Citation](#citation)
 - [References](#references)
@@ -88,19 +89,11 @@ archived on [Zenodo](https://doi.org/10.5281/zenodo.20555208).
 1.  Download and install/update [R](https://cran.r-project.org/) and
     [RStudio](https://posit.co/downloads).
 
-2.  `CoveR` relies on the `SedConnectivity` package for its raster
-    operations, distributed via
-    [GitHub](https://github.com/tchalauxclergue/SedConnectivity) (SAGA
-    is not required for `CoveR`).
-
-3.  Open R and run:
+2.  Open R and run:
 
 ``` r
 #install.packages(devtools)
 library(devtools)
-
-# 'CoveR' relies on 'SedConnectivity', also distributed via GitHub
-devtools::install_github("tchalauxclergue/SedConnectivity")
 
 # Install the latest version of 'CoveR' from GitHub
 devtools::install_github("tchalauxclergue/CoveR")
@@ -334,7 +327,67 @@ C-factor computed and rasterised with CoveR. Darker colours indicate
 higher values.</em></figcaption>
 </figure>
 
-## Getting help
+### Long-term crop rotations
+
+A rotation spans several years: the same field carries a different crop
+each year, and its C-factor is the mean of the annual values - the
+division by $t$, the length of the rotation, in the USLE equation.
+
+`compute.rotations.Cfactor()` combines one field-level result per year
+into a single row per field: the succession of crops, every annual
+C-factor, and the long-term value. Each element can be a complete result
+list, a `$field.simplified` table, or the path to a saved CSV - so years
+computed in previous sessions can be combined without re-running
+anything.
+
+``` r
+long.term <- CoveR::compute.rotations.Cfactor(
+  # one 'compute.fields.Cfactor.rotation()' result per year
+  df.Cfactor        = list(rotation.2021, rotation.2022, rotation.2023, rotation.2024, rotation.2025),
+  col.df.crops.type = c("crop_code", "crop_name"),
+  col.df.crops.surf = "area_ha",
+  save.dir          = save.dir,
+  note              = "example"
+)
+
+long.term[, c("field.id", "rotation.crop_name", "n.year", "rel.Cfac.rotation_2021-2025")]
+```
+
+The years are read from the suffix of the annual C-factor columns
+(`rel.Cfac.annual_2025` $\rightarrow$ `2025`) and the elements reordered
+chronologically, so the succession always reads from the earliest to the
+latest year.
+
+`rotations.statistics()` then describes each rotation practised in the
+area - how many fields follow it, the surface it occupies, and the
+distribution of its C-factor:
+
+``` r
+stats <- CoveR::rotations.statistics(
+  df.rotations      = long.term,
+  col.df.crops.surf = "area_ha",
+  save.dir          = save.dir,
+  note              = "example"
+)
+
+stats[, c("pattern.rotation.crop_name", "n.cycle", "n.field", "surf.total", "Cfac.surf.weighted")]
+```
+
+The observation window rarely starts where a rotation does, so two
+fields following the same cycle one year apart show different
+successions. `rotations.statistics()` therefore calls
+`rotations.pattern()` first, which reduces each succession to the
+shortest cycle it repeats and writes it in a canonical form:
+`"wheat > barley > potato > wheat > barley"` and
+`"barley > potato > wheat > barley > potato"` are recognised as the same
+three-year rotation, while `"barley > wheat > potato"` - the same crops
+in another order - stays distinct. Set `detect.pattern = FALSE` to group
+the raw successions instead.
+
+> [!NOTE]
+> `Cfac.mean` gives every field the same weight and describes the *fields* following a rotation, whereas `Cfac.surf.weighted` weights each field by its area and describes the *land* under it - the value to carry into an erosion budget.
+
+## Getting help and ideas
 
 If you encounter a clear bug, have a question or suggestion, please
 either open an [Issue](https://github.com/tchalauxclergue/CoveR/issues)
@@ -366,10 +419,3 @@ citation(package = "CoveR")
 #>     doi = {10.5281/zenodo.},
 #>   }
 ```
-
-## References
-
-- Auerswald, K., Ebertseder, F., Levin, K., Yuan, Y., Prasuhn, V.,
-  Plambeck, N. O., Menzel, A., & Kainz, M. (2021). Summable C factors
-  for contemporary soil use. Soil and Tillage Research, 213, 105155.
-  <https://doi.org/10.1016/j.still.2021.105155>

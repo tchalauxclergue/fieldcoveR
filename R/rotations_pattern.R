@@ -1,7 +1,7 @@
 #' Recognise the Underlying Pattern of a Crop Succession
 #'
 #' @description
-#' Finds, for every field of a \code{\link{compute.long.term.rotations}}
+#' Finds, for every field of a \code{\link{compute.rotations.Cfactor}}
 #' result, the shortest crop cycle its succession repeats, and expresses that
 #' cycle in a canonical form. Fields that follow the same rotation but were
 #' observed from a different point of the cycle therefore end up with the same
@@ -47,7 +47,7 @@
 #' assumption rather than an observation.
 #'
 #' @param df.rotations data.frame, or a CSV file path: the field-level
-#'   rotations returned by \code{\link{compute.long.term.rotations}}.
+#'   rotations returned by \code{\link{compute.rotations.Cfactor}}.
 #' @param col.rotation Character vector or \code{NULL}. Columns holding the
 #'   crop succession. If \code{NULL} (default), every column whose name starts
 #'   with \code{"rotation."} is used.
@@ -56,9 +56,23 @@
 #'   If \code{NULL} (default), the first one.
 #' @param sep Character. Separator between successive crops within the
 #'   succession (default \code{" > "}), as used by
-#'   \code{\link{compute.long.term.rotations}}.
+#'   \code{\link{compute.rotations.Cfactor}}.
 #' @param prefix Character. Prefix of the columns added to
 #'   \code{df.rotations} (default \code{"pattern."}).
+#' @param save.dir Character. Directory to save the output CSV to. Defaults to
+#'   \code{getwd()} if missing.
+#' @param note Character. Optional suffix appended to the output filename.
+#' @param save.result Logical. If \code{TRUE}, saves the result to a
+#'   CSV file in \code{save.dir}. \code{\link{rotations.statistics}} calls
+#'   this function with \code{save.result = FALSE}, so that summarising the
+#'   rotations does not silently write a second file (default \code{FALSE}).
+#' @param return.result Logical. If \code{TRUE} (default), returns the result;
+#'   if \code{FALSE}, returns \code{invisible(NULL)}.
+#' @param fileNA Character string. The string to use for missing values in the
+#'   data (default: \code{"NA"}).
+#' @param fileEncoding Character string. If non-empty declares the encoding to
+#'   be used on a file (not a connection) so the character data can be
+#'   re-encoded as they are written. See \code{\link[base]{file}}.
 #' @param verbose Logical. If \code{TRUE} (default), reports how many distinct
 #'   patterns were recognised.
 #'
@@ -72,8 +86,11 @@
 #'       observation window (\code{1} means no repetition was observed).
 #'   }
 #'
+#'   If \code{return.result = FALSE}, invisibly returns \code{NULL} (the
+#'   result is still saved if \code{save.result = TRUE}).
+#'
 #' @seealso \code{\link{rotations.statistics}},
-#'   \code{\link{compute.long.term.rotations}}
+#'   \code{\link{compute.rotations.Cfactor}}
 #'
 #' @examples
 #' rotations <- data.frame(
@@ -86,7 +103,7 @@
 #'   stringsAsFactors = FALSE
 #' )
 #'
-#' rotations.pattern(rotations, verbose = FALSE)
+#' rotations.pattern(rotations, save.result = FALSE, verbose = FALSE)
 #'
 #' @author Thomas Chalaux-Clergue
 #'
@@ -97,6 +114,12 @@ rotations.pattern <- function(
     col.reference = NULL,
     sep           = " > ",
     prefix        = "pattern.",
+    save.dir,
+    note,
+    save.result   = FALSE,
+    return.result = TRUE,
+    fileNA        = "NA",
+    fileEncoding  = "",
     verbose       = TRUE
 ) {
 
@@ -126,7 +149,7 @@ rotations.pattern <- function(
   if (length(col.rotation) == 0) {
     stop("No crop succession column found in 'df.rotations'. Expected one or more ",
          "columns starting with 'rotation.', as produced by ",
-         "'compute.long.term.rotations()' - see 'col.rotation'. Available columns: ",
+         "'compute.rotations.Cfactor()' - see 'col.rotation'. Available columns: ",
          paste(names(df.rotations), collapse = ", "))
   }
 
@@ -251,6 +274,38 @@ rotations.pattern <- function(
                " succession(s) were the same cycle seen from another year.")
       } else { "" }
     )
+  }
+
+
+  # ----- Save -----
+
+  if (save.result) {
+
+    if (missing(save.dir)) {
+      save.dir <- getwd()
+    } else if (!dir.exists(save.dir)) {
+      stop("'save.dir' do not exists")
+    }
+
+    base.name <- "Cfactor_rotations-pattern"
+    if (!missing(note)) {
+      base.name <- paste(base.name, note, sep = "_")
+    }
+
+    utils::write.csv(
+      x            = result,
+      file         = file.path(save.dir, paste0(base.name, ".csv")),
+      row.names    = FALSE,
+      na           = fileNA,
+      fileEncoding = fileEncoding
+    )
+  }
+
+
+  # ----- Return -----
+
+  if (!return.result) {
+    return(invisible(NULL))
   }
 
   return(result)

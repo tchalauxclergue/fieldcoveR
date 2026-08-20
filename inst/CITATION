@@ -1,6 +1,6 @@
 citHeader("To cite the 'CoveR' package in publications please use:")
 citEntry(textVersion = paste("Chalaux-Clergue & Seufferheld (2026). ",
-                             "CoveR: A R package for calculating field-scale cover-management (C) factor, ",
+                             "{CoveR}: A R package for calculating field-scale cover-management (C) factor, ",
                              "Zenodo [Package]: https://doi.org/10.5281/zenodo.",
                              "Github [Package]: https://github.com/tchalauxclergue/CoveR, ",
                              " Version = 1.0.0", ".", sep=""))

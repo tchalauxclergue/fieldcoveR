@@ -10,12 +10,18 @@ rotations.pattern(
   col.reference = NULL,
   sep = " > ",
   prefix = "pattern.",
+  save.dir,
+  note,
+  save.result = FALSE,
+  return.result = TRUE,
+  fileNA = "NA",
+  fileEncoding = "",
   verbose = TRUE
 )
 }
 \arguments{
 \item{df.rotations}{data.frame, or a CSV file path: the field-level
-rotations returned by \code{\link{compute.long.term.rotations}}.}
+rotations returned by \code{\link{compute.rotations.Cfactor}}.}
 
 \item{col.rotation}{Character vector or \code{NULL}. Columns holding the
 crop succession. If \code{NULL} (default), every column whose name starts
@@ -27,10 +33,30 @@ If \code{NULL} (default), the first one.}
 
 \item{sep}{Character. Separator between successive crops within the
 succession (default \code{" > "}), as used by
-\code{\link{compute.long.term.rotations}}.}
+\code{\link{compute.rotations.Cfactor}}.}
 
 \item{prefix}{Character. Prefix of the columns added to
 \code{df.rotations} (default \code{"pattern."}).}
+
+\item{save.dir}{Character. Directory to save the output CSV to. Defaults to
+\code{getwd()} if missing.}
+
+\item{note}{Character. Optional suffix appended to the output filename.}
+
+\item{save.result}{Logical. If \code{TRUE}, saves the result to a
+CSV file in \code{save.dir}. \code{\link{rotations.statistics}} calls
+this function with \code{save.result = FALSE}, so that summarising the
+rotations does not silently write a second file (default \code{FALSE}).}
+
+\item{return.result}{Logical. If \code{TRUE} (default), returns the result;
+if \code{FALSE}, returns \code{invisible(NULL)}.}
+
+\item{fileNA}{Character string. The string to use for missing values in the
+data (default: \code{"NA"}).}
+
+\item{fileEncoding}{Character string. If non-empty declares the encoding to
+be used on a file (not a connection) so the character data can be
+re-encoded as they are written. See \code{\link[base]{file}}.}
 
 \item{verbose}{Logical. If \code{TRUE} (default), reports how many distinct
 patterns were recognised.}
@@ -44,9 +70,12 @@ patterns were recognised.}
     \item \code{n.repeat}: how many times the cycle is covered by the
       observation window (\code{1} means no repetition was observed).
   }
+
+  If \code{return.result = FALSE}, invisibly returns \code{NULL} (the
+  result is still saved if \code{save.result = TRUE}).
 }
 \description{
-Finds, for every field of a \code{\link{compute.long.term.rotations}}
+Finds, for every field of a \code{\link{compute.rotations.Cfactor}}
 result, the shortest crop cycle its succession repeats, and expresses that
 cycle in a canonical form. Fields that follow the same rotation but were
 observed from a different point of the cycle therefore end up with the same
@@ -102,12 +131,12 @@ rotations <- data.frame(
   stringsAsFactors = FALSE
 )
 
-rotations.pattern(rotations, verbose = FALSE)
+rotations.pattern(rotations, save.result = FALSE, verbose = FALSE)
 
 }
 \seealso{
 \code{\link{rotations.statistics}},
-  \code{\link{compute.long.term.rotations}}
+  \code{\link{compute.rotations.Cfactor}}
 }
 \author{
 Thomas Chalaux-Clergue
