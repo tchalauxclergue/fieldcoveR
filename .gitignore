@@ -2,13 +2,14 @@
 .Rhistory
 .RData
 .Ruserdata
+.Rprofile
+renv.lock
 /inst/tempdata/*
 /R_dev
 .positai
 /R/archive
 sandbox.Rmd
 /tempdata/*
-
 # Vignettes files
 vignettes/*.R
 vignettes/*.html
