@@ -3,7 +3,7 @@ Package: CoveR
 Title: A R package for calculating field-scale cover-management (C) factor
 Version: 1.0.0
 DOI:
-Date: 2026-07
+Date: 2026-08-20
 Authors@R: c(
   person("Thomas", "Chalaux-Clergue", role = c("aut", "cre", "cph"), email = "thomas.chalaux@uni-a.de", comment = c(ORCID = "0000-0003-3525-832X")),
   person("Kay", "Seufferheld", role = c("ctb"), email = "kay.seufferheld@uni-a.de", comment = c(ORCID = "0009-0007-2555-7314"))

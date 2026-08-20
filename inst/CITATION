@@ -13,7 +13,7 @@ bibentry(bibtype = "Manual",
                             family = "Seufferheld",
                             email = "kay.sufferheld@uni-a.de")),
          year   = 2026,
-         month  = 7,
+         month  = 8,
          note   = "{R}~package version 1.0.0",
          doi    = "10.5281/zenodo.",
 )

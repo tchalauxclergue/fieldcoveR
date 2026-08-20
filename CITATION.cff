@@ -10,5 +10,5 @@ authors:
 title: "{CoveR}: A {R} package for calculating field-scale cover-management (C) factor"
 version: 1.0.0
 doi: 10.5281/zenodo.
-date-released: 2026-08
+date-released: 2026-08-20
 url: "https://github.com/tchalauxclergue/CoveR"
