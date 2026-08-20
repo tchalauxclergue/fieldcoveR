@@ -17,6 +17,7 @@ periods.merger(
   save.dir,
   note,
   year,
+  save.result = TRUE,
   return.result = TRUE,
   fileNA = "NA",
   fileEncoding = ""

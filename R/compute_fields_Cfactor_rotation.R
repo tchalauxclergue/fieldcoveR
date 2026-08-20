@@ -262,6 +262,7 @@ compute.fields.Cfactor.rotation <- function(
     save.dir         = save.dir,
     note             = note,
     year             = year,
+    save.result      = save.intermediate,
     return.result    = TRUE,
     fileNA           = fileNA,
     fileEncoding     = fileEncoding

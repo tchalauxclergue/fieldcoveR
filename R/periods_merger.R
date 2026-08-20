@@ -77,6 +77,7 @@ periods.merger <- function(
     save.dir,
     note,
     year,
+    save.result       = TRUE,
     return.result     = TRUE,
     fileNA            = "NA",
     fileEncoding      = ""
@@ -185,24 +186,25 @@ periods.merger <- function(
     rownames(final.result) <- NULL
   }
 
+  if (save.result) {
+    if (!missing(save.dir)) {
+      file.name <- "Cfactor"
+      if (!missing(year)) {
+        file.name <- paste(file.name, year, sep = "_")
+      }
+      file.name <- paste(file.name, "merged_fields", sep = "_")
+      if (!missing(note)) {
+        file.name <- paste(file.name, note, sep = "_")
+      }
 
-  if (!missing(save.dir)) {
-    file.name <- "Cfactor"
-    if (!missing(year)) {
-      file.name <- paste(file.name, year, sep = "_")
+      utils::write.csv(
+        x = final.result,
+        file = file.path(save.dir, paste0(file.name, ".csv")),
+        row.names = FALSE,
+        na = fileNA,
+        fileEncoding = fileEncoding
+      )
     }
-    file.name <- paste(file.name, "merged_fields", sep = "_")
-    if (!missing(note)) {
-      file.name <- paste(file.name, note, sep = "_")
-    }
-
-    utils::write.csv(
-      x = final.result,
-      file = file.path(save.dir, paste0(file.name, ".csv")),
-      row.names = FALSE,
-      na = fileNA,
-      fileEncoding = fileEncoding
-    )
   }
 
   if (return.result) {

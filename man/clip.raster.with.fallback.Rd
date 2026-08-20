@@ -22,7 +22,7 @@ clip.raster.with.fallback(
 the clipping extent/mask.}
 
 \item{method}{Character. Clipping method passed to
-\code{SedConnectivity::r.clipper.single()} (e.g. \code{"mask"} or
+\code{CoveR::r.clipper.single()} (e.g. \code{"mask"} or
 \code{"extent"}).}
 
 \item{snap}{Character. Preferred snapping rule (one of \code{"near"},
@@ -50,14 +50,14 @@ A list with:
   }
 }
 \description{
-Wraps \code{SedConnectivity::r.clipper.single()} to clip \code{r} by
+Wraps \code{CoveR::r.clipper.single()} to clip \code{r} by
 \code{clip.by}, retrying with alternative \code{snap} options
 (\code{"near"}, \code{"in"}, \code{"out"}) whenever the requested option
 produces an all-\code{NaN} raster (e.g. due to a slight extent/alignment
 mismatch between \code{r} and \code{clip.by}).
 }
 \seealso{
-\code{\link[SedConnectivity]{r.clipper.single}}
+\code{\link[CoveR]{r.clipper.single}}
 }
 \author{
 Thomas Chalaux-Clergue

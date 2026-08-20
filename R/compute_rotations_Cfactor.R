@@ -1,4 +1,4 @@
-#' Compute the Long-Term C-Factor of a Crop Rotation
+#' Compute the long-term C-factor of a crop rotations
 #'
 #' @description
 #' Combines the field-level results of several consecutive years into one row
@@ -110,7 +110,7 @@
 #' @examples
 #' \dontrun{
 #' # one 'compute.fields.Cfactor.rotation()' run per year
-#' rotations <- compute.long.term.rotations(
+#' rotations <- compute.rotations.Cfactor(
 #'   df.Cfactor        = list(res.2021, res.2022, res.2023, res.2024),
 #'   col.df.crops.type = c("crop_code", "crop_name"),
 #'   save.dir          = "./outputs/",
@@ -123,7 +123,7 @@
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
-compute.long.term.rotations <- function(
+compute.rotations.Cfactor <- function(
     df.Cfactor,
     col.df.crops.type,
     col.df.Cfactor.id      = "field.id",

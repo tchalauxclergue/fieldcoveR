@@ -6,3 +6,5 @@
 /R_dev
 .positai
 /R/archive
+sandbox.Rmd
+/tempdata/*

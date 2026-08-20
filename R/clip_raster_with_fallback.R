@@ -1,7 +1,7 @@
 #' Clip a Raster, Falling Back Across Snap Options if the Result is Empty
 #'
 #' @description
-#' Wraps \code{SedConnectivity::r.clipper.single()} to clip \code{r} by
+#' Wraps \code{CoveR::r.clipper.single()} to clip \code{r} by
 #' \code{clip.by}, retrying with alternative \code{snap} options
 #' (\code{"near"}, \code{"in"}, \code{"out"}) whenever the requested option
 #' produces an all-\code{NaN} raster (e.g. due to a slight extent/alignment
@@ -11,7 +11,7 @@
 #' @param clip.by A \code{SpatVector}, \code{SpatRaster}, or file path used as
 #'   the clipping extent/mask.
 #' @param method Character. Clipping method passed to
-#'   \code{SedConnectivity::r.clipper.single()} (e.g. \code{"mask"} or
+#'   \code{CoveR::r.clipper.single()} (e.g. \code{"mask"} or
 #'   \code{"extent"}).
 #' @param snap Character. Preferred snapping rule (one of \code{"near"},
 #'   \code{"in"}, \code{"out"}), tried first; the remaining options are tried
@@ -33,7 +33,7 @@
 #'       returned raster.
 #'   }
 #'
-#' @seealso \code{\link[SedConnectivity]{r.clipper.single}}
+#' @seealso \code{\link[CoveR]{r.clipper.single}}
 #'
 #' @author Thomas Chalaux-Clergue
 #'
@@ -52,7 +52,7 @@ clip.raster.with.fallback <- function(
   snap.options <- c(snap, setdiff(c("near", "in", "out"), snap))
 
   for (snap.option in snap.options) {
-    r.result <- SedConnectivity::r.clipper.single(
+    r.result <- CoveR::r.clipper.single(
       r = r,
       clip.by       = clip.by,
       method        = method,

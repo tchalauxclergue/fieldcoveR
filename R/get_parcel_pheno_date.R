@@ -93,7 +93,7 @@ get.parcel.pheno.date <- function(
         "CRS mismatch:\n",
         "  Raster : ", terra::crs(r.pheno,  proj = TRUE), "\n",
         "  Vector : ", terra::crs(v.parcel, proj = TRUE), "\n",
-        "Reproject one input before clipping (see SedConnectivity::r.reproject)."
+        "Reproject one input before clipping (see r.reproject)."
       )
     }
   }
