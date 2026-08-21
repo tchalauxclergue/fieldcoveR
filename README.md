@@ -96,7 +96,8 @@ archived on [Zenodo](https://doi.org/10.5281/zenodo.20555208).
 library(devtools)
 
 # Install the latest version of 'CoveR' from GitHub
-devtools::install_github("tchalauxclergue/CoveR")
+# 'build_vignettes = TRUE' also builds the introduction vignette (see Usage)
+devtools::install_github("tchalauxclergue/CoveR", build_vignettes = TRUE)
 ```
 
 Alternatively, download the `.tar.gz` file of the latest
@@ -122,6 +123,21 @@ of a study area, and `rasterise.fields.Cfactor()`, which turns the
 resulting values into a raster. All the other functions of the package
 are the building blocks of the first one and can be used on their own -
 see `help(package = "CoveR")` for the complete list.
+
+> [!TIP]
+> The **`introduction` vignette** goes through the whole calculation step by step - from the phenological stages of a single crop up to the C-factor map of a study area - on the example data set shipped with the package. It is the recommended starting point.
+
+``` r
+# open the introduction vignette
+vignette("introduction", package = "CoveR")
+
+# or list every vignette shipped with the package
+browseVignettes("CoveR")
+```
+
+The vignette is built at installation time, so `CoveR` has to be
+installed with `build_vignettes = TRUE` (see
+[Installation](#installation)) for the commands above to find it.
 
 ### Required data
 
@@ -414,7 +430,7 @@ citation(package = "CoveR")
 #>     title = {{CoveR}: A {R} package for calculating field-scale cover-management (C) factor},
 #>     author = {Thomas Chalaux-Clergue and Kay Seufferheld},
 #>     year = {2026},
-#>     month = {7},
+#>     month = {8},
 #>     note = {{R}~package version 1.0.0},
 #>     doi = {10.5281/zenodo.},
 #>   }

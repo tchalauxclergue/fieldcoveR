@@ -318,9 +318,12 @@ pattern <- as.character(unlist(c(new.pheno.label, new.pheno.stage.codes[stage.na
 
 pattern
 ```
+
 The phenological file should then contains all of the `pattern` informations regardless of the order.
 
 ```{r}
+library(fs)
+
 path.to.new.pheno <- fs::path_package("extdata/phenology", package = "CoveR")
 
 r.pheno.SB <- CoveR::get.or.cache.raster(

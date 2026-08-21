@@ -6,3 +6,5 @@
 ^\.claude$
 ^\R\archive
 ^\tempdata
+sandbox.Rmd
+README.Rmd
