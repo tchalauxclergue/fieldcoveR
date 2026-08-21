@@ -51,6 +51,12 @@ test_that("compute.fields.Cfactor.rotation()", {
 
     testthat::expect_setequal(names(computed), names(expected))
 
+    # stop here when the column sets differ: the subsetting below would throw
+    # 'undefined columns selected' and bury the expectation that just failed
+    if (!setequal(names(computed), names(expected))) {
+      return(invisible(NULL))
+    }
+
     expected <- expected[names(computed)]
 
     for (nm in names(computed)) {
@@ -168,8 +174,23 @@ test_that("compute.fields.Cfactor.rotation()", {
   testthat::expect_equal(anyDuplicated(merged$field.id), 0L)
   testthat::expect_setequal(merged$field.id, harvest.simp$field.id)
 
-  # The merge keeps the structure of a '$field.simplified' table
-  testthat::expect_setequal(names(merged), names(harvest.simp))
+  # The merge keeps the structure of a '$field.simplified' table, plus the
+  # identity of the following crop taken from the preparation run.
+  cols.following <- grep("^main\\.following\\.", names(merged), value = TRUE)
+  cols.main      <- grep("^main\\.", names(harvest.simp), value = TRUE)
+
+  testthat::expect_setequal(setdiff(names(merged), cols.following), names(harvest.simp))
+  testthat::expect_setequal(cols.following, sub("^main\\.", "main.following.", cols.main))
+
+  # 'main.*' describes the crop harvested during the year, 'main.following.*'
+  # the one prepared at the end of it.
+  for (nm in cols.main) {
+    testthat::expect_equal(
+      merged[[sub("^main\\.", "main.following.", nm)]],
+      preparation.simp[match(merged$field.id, preparation.simp$field.id), ][[nm]],
+      label = paste("merged /", nm)
+    )
+  }
 
   # C-factor values stay within their physical bounds
   cols.rel.cfac <- grep(paste0("^rel\\.Cfac\\.", resolution, "_"), names(merged), value = TRUE)

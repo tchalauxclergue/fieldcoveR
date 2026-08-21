@@ -18,11 +18,11 @@ test_that("compute.fields.Cfactor()", {
   path.to.new.pheno   <- test_path("data", "phenology")
   path.erosivity.data <- test_path("data", "erosivity")
 
-  # Nothing is saved here ('save.result = FALSE'), but 'save.dir' is still used
-  # to cache the reprojected rasters - so point it at a temporary directory
-  # rather than leaving cache folders inside the package.
-  # save.dir <- test_path("data", "saved_results") # when generating the test
+  # when generating the test
+  # save.dir <- test_path("data", "saved_results") ; save.result <- TRUE
   save.dir <- file.path(tempdir(), "CoveR-test-cache")
+  save.result <- FALSE
+
   dir.create(save.dir, showWarnings = FALSE, recursive = TRUE)
 
 
@@ -52,6 +52,12 @@ test_that("compute.fields.Cfactor()", {
     row.names(expected) <- NULL
 
     testthat::expect_setequal(names(computed), names(expected))
+
+    # stop here when the column sets differ: the subsetting below would throw
+    # 'undefined columns selected' and bury the expectation that just failed
+    if (!setequal(names(computed), names(expected))) {
+      return(invisible(NULL))
+    }
 
     expected <- expected[names(computed)]
 
@@ -110,8 +116,7 @@ test_that("compute.fields.Cfactor()", {
     digits.Cfac           = 3,
     save.dir              = save.dir,
     note                  = "test",
-    save.result           = FALSE,
-    # save.result           = TRUE, # when generating the test
+    save.result           = save.result,
     return.result         = TRUE,
     verbose               = FALSE,
     use.expected.cols     = TRUE

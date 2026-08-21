@@ -1,4 +1,4 @@
-"field.id","year","year.focus","period.focus","resolution","crop_code","crop_name","n.crop","any.ref.Cfactor","area_ha","rel.Cfac.month_2025-01","rel.Cfac.month_2025-02","rel.Cfac.month_2025-03","rel.Cfac.month_2025-04","rel.Cfac.month_2025-05","rel.Cfac.month_2025-06","rel.Cfac.month_2025-07","rel.Cfac.month_2025-08","rel.Cfac.month_2025-09","rel.Cfac.month_2025-10","rel.Cfac.month_2025-11","rel.Cfac.month_2025-12","rel.Cfac.annual_2025"
-"DEBYLI000001","2026","2025","preparation","month","114","Winter spelt",2,FALSE,2.26,0,0,0,0,0,0,0,0,0,0.025,0.03,0.026,0.081
-"DEBYLI000002","2026","2025","preparation","month","56","Buffer strip",3,TRUE,3.78,0,0,0,0,0,0,0,0,0,0.022,0.026,0.026,0.084
-"DEBYLI000003","2026","2025","preparation","month","311","Winter rapeseed",1,FALSE,1.73,0,0,0,0,0,0,0,0.026,0.035,0.027,0.002,0.002,0.092
+"field.id","year","year.focus","period.focus","resolution","main.crop_code","main.crop_name","n.crop","any.ref.Cfactor","area_ha","rel.Cfac.month_2025-01","rel.Cfac.month_2025-02","rel.Cfac.month_2025-03","rel.Cfac.month_2025-04","rel.Cfac.month_2025-05","rel.Cfac.month_2025-06","rel.Cfac.month_2025-07","rel.Cfac.month_2025-08","rel.Cfac.month_2025-09","rel.Cfac.month_2025-10","rel.Cfac.month_2025-11","rel.Cfac.month_2025-12","rel.Cfac.annual_2025"
+"TCC000001","2026","2025","preparation","month","114","Winter spelt",2,FALSE,2.26,0,0,0,0,0,0,0,0,0,0.019,0.019,0.026,0.064
+"TCC000002","2026","2025","preparation","month","115","Winter wheat",3,TRUE,3.78,0,0,0,0,0,0,0,0,0,0.018,0.017,0.022,0.067
+"TCC000003","2026","2025","preparation","month","311","Winter rapeseed",1,FALSE,1.73,0,0,0,0,0,0,0,0.023,0.026,0.02,0.002,0.002,0.073
