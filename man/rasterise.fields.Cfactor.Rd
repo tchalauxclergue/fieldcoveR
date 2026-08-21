@@ -79,7 +79,7 @@ A \code{SpatRaster} with the C-factor values rasterised onto
 Attaches a C-factor value to each field polygon in \code{v.fields} (by
 matching field IDs against \code{df.Cfactor}), then rasterises the result
 onto the grid of \code{r.reference} via
-\code{\link[SedConnectivity]{v.to.raster}}: cells overlapping a field get
+\code{\link[terra]{rasterize}}: cells overlapping a field get
 that field's C-factor value, and every other cell (outside any field, or
 inside a field with no matching C-factor) is set to \code{background}
 (\code{NA} by default).
@@ -100,7 +100,7 @@ and \code{col.df.Cfactor.id}.
 }
 \seealso{
 \code{\link{compute.fields.Cfactor}},
-  \code{\link[SedConnectivity]{v.to.raster}}
+  \code{\link[terra]{rasterize}}
 }
 \author{
 Thomas Chalaux-Clergue

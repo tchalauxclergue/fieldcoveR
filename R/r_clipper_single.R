@@ -1,9 +1,7 @@
 #' Clip a single raster to a spatial extent or mask
 #'
 #' Crops and optionally masks a \code{SpatRaster} using a single vector or
-#' raster object. This function is the core clipping engine called by
-#' \code{r.clipper}. It can also be used directly for single clipping
-#' operations.
+#' raster object.
 #'
 #' @param r A \code{SpatRaster} object to clip.
 #' @param clip.by A \code{SpatVector}, \code{SpatRaster}, or file path to a
@@ -44,8 +42,6 @@
 #'
 #' @return A \code{SpatRaster} if \code{return.result = TRUE}, otherwise
 #'   \code{NULL} invisibly.
-#'
-#' @seealso \code{\link{r.clipper}}
 #'
 #' @importFrom terra rast vect crop mask resample same.crs crs writeRaster tmpFiles
 #'

@@ -8,3 +8,4 @@
 ^\tempdata
 sandbox.Rmd
 README.Rmd
+^LICENSE$

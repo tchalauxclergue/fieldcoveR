@@ -4,7 +4,7 @@
 #' Attaches a C-factor value to each field polygon in \code{v.fields} (by
 #' matching field IDs against \code{df.Cfactor}), then rasterises the result
 #' onto the grid of \code{r.reference} via
-#' \code{\link[SedConnectivity]{v.to.raster}}: cells overlapping a field get
+#' \code{\link[terra]{rasterize}}: cells overlapping a field get
 #' that field's C-factor value, and every other cell (outside any field, or
 #' inside a field with no matching C-factor) is set to \code{background}
 #' (\code{NA} by default).
@@ -61,7 +61,7 @@
 #'   \code{return.result = FALSE}.
 #'
 #' @seealso \code{\link{compute.fields.Cfactor}},
-#'   \code{\link[SedConnectivity]{v.to.raster}}
+#'   \code{\link[terra]{rasterize}}
 #'
 #' @author Thomas Chalaux-Clergue
 #'
@@ -152,27 +152,82 @@ rasterise.fields.Cfactor <- function(
   v.fields[["..rasterise.Cfactor.."]] <- df.Cfactor[[col.Cfactor]][matched.idx]
 
 
-  # ----- Rasterise (delegates to SedConnectivity::v.to.raster()) -----
+  # ----- Rasterise onto the reference grid -----
 
-  args.v.to.raster <- list(
-    v                  = v.fields,
-    reference          = r.reference,
-    field              = "..rasterise.Cfactor..",
-    background         = background,
-    note               = note,
-    overwrite          = overwrite,
-    r.datatype         = r.datatype,
-    r.gdal.compression = r.gdal.compression,
-    return.result      = return.result,
-    verbose            = verbose
+  if (is.character(r.reference)) {
+    if (!file.exists(r.reference)) {
+      stop("The file path provided for 'r.reference' does not exist: ", r.reference)
+    }
+    if (verbose) message("Loading 'r.reference' from path: ", r.reference)
+    r.reference <- terra::rast(r.reference)
+
+  } else if (!inherits(r.reference, "SpatRaster")) {
+    stop(
+      "'r.reference' must be either:\n",
+      "  - a SpatRaster object, or\n",
+      "  - a valid file path (character string) to a raster file."
+    )
+  }
+
+  # An empty raster carrying the reference's geometry: the output inherits its
+  # extent, resolution and coordinate reference system.
+  r.template <- terra::rast(
+    extent     = terra::ext(r.reference),
+    resolution = terra::res(r.reference),
+    crs        = terra::crs(r.reference)
   )
 
-  # Only forward output.path/file.name if actually supplied, so
-  # v.to.raster()'s own missing()-based "don't save" behaviour still applies.
-  if (!missing(output.path)) {
-    args.v.to.raster$output.path <- output.path
+  if (!terra::same.crs(v.fields, r.reference)) {
+    warning(
+      "The CRS of 'v.fields' does not match the CRS of 'r.reference'.\n",
+      "  'v.fields' CRS   : ", terra::crs(v.fields, describe = TRUE)$name, "\n",
+      "  'r.reference' CRS: ", terra::crs(r.reference, describe = TRUE)$name, "\n",
+      "'v.fields' will be reprojected to match 'r.reference'."
+    )
+    v.fields <- terra::project(v.fields, terra::crs(r.reference))
+    if (verbose) message("'v.fields' reprojected to match the CRS of 'r.reference'.")
   }
-  args.v.to.raster$file.name <- if (!missing(file.name)) file.name else "Cfactor_rasterised"
 
-  do.call(SedConnectivity::v.to.raster, args.v.to.raster)
+  r.Cfactor <- terra::rasterize(
+    x          = v.fields,
+    y          = r.template,
+    field      = "..rasterise.Cfactor..",
+    background = background
+  )
+
+
+  # ----- Save -----
+
+  if (!missing(output.path)) {
+
+    if (!dir.exists(output.path)) {
+      stop("The specified 'output.path' does not exist: ", output.path, "\n No file was saved.")
+    }
+
+    out.name <- if (!missing(file.name)) { file.name } else { "Cfactor_rasterised" }
+    if (!is.null(note)) {
+      out.name <- paste(out.name, note, sep = "_")
+    }
+
+    full.path <- file.path(output.path, paste0(out.name, ".tif"))
+
+    terra::writeRaster(
+      r.Cfactor,
+      filename  = full.path,
+      overwrite = overwrite,
+      datatype  = r.datatype,
+      gdal      = r.gdal.compression
+    )
+
+    if (verbose) message("Raster saved at: ", full.path)
+  }
+
+
+  # ----- Return -----
+
+  if (!return.result) {
+    return(invisible(NULL))
+  }
+
+  return(r.Cfactor)
 }

@@ -23,6 +23,16 @@
 #'   \code{df.fields.crops} identifying a crop (e.g. a crop code and/or its
 #'   label). Used to build the distinct rows of the returned table, and to
 #'   sort it.
+#' @param col.dictionary.is.cov Character. Name of the empty column added for
+#'   the cover-crop status, to be filled in by the user (default
+#'   \code{"is.cover.crop"}). It is the column
+#'   \code{\link{compute.fields.Cfactor}} expects under
+#'   \code{col.dictionary.is.cov}.
+#' @param col.dictionary.is.ovwint Character. Name of the empty column added
+#'   for the overwintering status, to be filled in by the user (default
+#'   \code{"is.overwintering"}). It is the column
+#'   \code{\link{compute.fields.Cfactor}} expects under
+#'   \code{col.dictionary.is.ovwint}.
 #' @param save.dir Character. Directory to save the output CSV file to. If
 #'   missing, the result is not saved to disk.
 #' @param note Character. Optional suffix appended to the output filename.
@@ -81,7 +91,6 @@ dictionary.foundations.builder <- function(
     fileEncoding  = ""
 ) {
 
-  require(dplyr)
 
   # If df.fields.crops is a vector of path, load all elements
   if (is.character(df.fields.crops)) {

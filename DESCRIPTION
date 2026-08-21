@@ -39,7 +39,6 @@ Suggests:
   knitr (>= 1.51),
   rmarkdown (>= 2.31),
   testthat (>= 3.0.0)
-LazyData: true
 LazyLoad: yes
 VignetteBuilder: knitr
 RoxygenNote: 8.0.0

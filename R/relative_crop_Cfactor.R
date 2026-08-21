@@ -46,6 +46,8 @@
 #' @seealso \code{\link{simplify.fields.Cfactor}},
 #'   \code{\link{compute.fields.Cfactor}}
 #'
+#' @import dplyr
+#'
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
@@ -58,8 +60,6 @@ relative.crop.Cfactor <- function(
     digits.rel.dur = 4,
     digits.Cfac    = 2
 ) {
-
-  require(dplyr)
 
   # Select columns of C factor
   cols.Cfac       <- colnames(df.field.cultivation)[grepl(paste0("Cfac.", resolution), colnames(df.field.cultivation))]

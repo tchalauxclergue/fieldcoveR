@@ -61,6 +61,9 @@ rasters to. Defaults to \code{getwd()} if missing.}
 
 \item{year}{Numeric or Character. Optional suffix appended to output filenames.}
 
+\item{save.result}{Logical. If \code{TRUE} (default), saves the merged
+table to a CSV file in \code{save.dir}.}
+
 \item{return.result}{Logical. If \code{TRUE} (default), returns results as
 a list; if \code{FALSE}, returns \code{invisible(NULL)}.}
 

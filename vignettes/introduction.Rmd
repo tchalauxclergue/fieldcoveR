@@ -322,9 +322,7 @@ pattern
 The phenological file should then contains all of the `pattern` informations regardless of the order.
 
 ```{r}
-library(fs)
-
-path.to.new.pheno <- fs::path_package("extdata/phenology", package = "CoveR")
+path.to.new.pheno <- system.file("extdata", "phenology", package = "CoveR")
 
 r.pheno.SB <- CoveR::get.or.cache.raster(
   patterns         = pattern, # file patterns
@@ -685,7 +683,7 @@ erosivity.pattern
 
 
 ```{r, message=FALSE}
-path.erosivity.data <- fs::path_package("extdata/erosivity", package = "CoveR")
+path.erosivity.data <- system.file("extdata", "erosivity", package = "CoveR")
 
 # Get erosivity files
 r.erosivity.data <- stats::setNames(lapply(erosivity.pattern, function(x) {

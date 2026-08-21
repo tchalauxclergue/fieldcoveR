@@ -37,6 +37,8 @@
 #' @seealso \code{\link{relative.crop.Cfactor}},
 #'   \code{\link{compute.fields.Cfactor}}
 #'
+#' @import dplyr
+#'
 #' @author Thomas Chalaux-Clergue
 #'
 #' @export
@@ -49,9 +51,7 @@ simplify.fields.Cfactor <- function(
     missing.ids = character(0)
 ) {
 
-  require(dplyr)
-
-  cols.rel.cfac        <- colnames(df.field.cultivation.rel)[grepl(paste0("rel.Cfac.", resolution), colnames(df.field.cultivation.rel))]
+  cols.rel.cfac       <- colnames(df.field.cultivation.rel)[grepl(paste0("rel.Cfac.", resolution), colnames(df.field.cultivation.rel))]
   cols.rel.cfac.annual <- colnames(df.field.cultivation.rel)[grepl(paste0("rel.Cfac.annual"), colnames(df.field.cultivation.rel))]
 
   col.description <- c("field.id", "year", "year.focus", "period.focus", "resolution")
@@ -67,14 +67,14 @@ simplify.fields.Cfactor <- function(
     dplyr::arrange(dplyr::desc(.data[[col.df.crops.surf]]), .by_group = TRUE) %>%
     dplyr::summarise(
       dplyr::across(
-        .cols = all_of(col.df.crops.type),
+        .cols = dplyr::all_of(col.df.crops.type),
         .fns = dplyr::first,
         .names = "main.{.col}"
       ),
       n.crop = dplyr::n(),
       any.ref.Cfactor = any(is.na(.data[[cols.rel.cfac[[1]]]])),
       dplyr::across(
-        .cols = all_of(c(col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual)),
+        .cols = dplyr::all_of(c(col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual)),
         .fns = ~ sum(as.numeric(.), na.rm = TRUE)
       ),
       .groups = 'drop'

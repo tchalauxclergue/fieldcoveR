@@ -137,7 +137,7 @@ get.fields.erosivity <- function(
           "CRS mismatch:\n",
           "  Raster : ", terra::crs(r.erosivity[[i]],  proj = TRUE), "\n",
           "  Vector : ", terra::crs(v.fields, proj = TRUE), "\n",
-          "Reproject one input before extracting (see SedConnectivity::r.reproject)."
+          "Reproject one input before extracting (see terra::project)."
         )
       }
     }

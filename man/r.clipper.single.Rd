@@ -82,12 +82,7 @@ A \code{SpatRaster} if \code{return.result = TRUE}, otherwise
 }
 \description{
 Crops and optionally masks a \code{SpatRaster} using a single vector or
-raster object. This function is the core clipping engine called by
-\code{r.clipper}. It can also be used directly for single clipping
-operations.
-}
-\seealso{
-\code{\link{r.clipper}}
+raster object.
 }
 \author{
 Thomas Chalaux-Clergue
