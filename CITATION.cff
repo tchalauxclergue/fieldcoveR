@@ -7,7 +7,7 @@ authors:
 - family-names: "Seufferheld"
   given-names: "Kay"
   orcid: "https://orcid.org/0009-0007-2555-7314"
-title: "{CoveR}: A {R} package for calculating field-scale cover-management (C) factor"
+title: "{CoveR}: Field-scale cover-management (C) factor calculation from cultivated crops"
 version: 1.0.0
 doi: 10.5281/zenodo.
 date-released: 2026-08-20

@@ -42,8 +42,9 @@ Features:
 - Computes per-field, per-crop C-factors from crop declarations (e.g. IACS/InVeKoS records), phenology, Soil Loss Ratios and rainfall erosivity, at any temporal resolution.
 - Refines reference phenological dates with spatially explicit observations, using whichever of the two cycle ends is available.
 - Robust to incomplete crop information: fields or crops with no match in the reference data are returned as `NA` rather than aborting the whole run, and are reported back to the user.
-- Merges the crop rotation of a calendar year - a "harvest" and a "preparation" period - into one continuous annual C-factor (`compute.fields.Cfactor.rotation()`).
+- Merges the crop rotation of a calendar year - a "harvest" and a "preparation" period - into one continuous annual C-factor (`compute.rotations.Cfactor()`).
 - Parallelised counterparts (`.parallel` suffix) of the above, for regions covering many thousands of fields.
+- Recognise field rotation patterns at field level (`rotations.patterns()`) and calculate statistics across the dataset (`retations.statistics()`).
 - Rasterises field-level C-factors onto a reference raster grid (`rasterise.fields.Cfactor()`).
 - Helps build and validate the crop dictionary (`dictionary.foundations.builder()`, `dictionary.checker()`).
 - Ships with reference phenology, Soil Loss Ratio and annual C-factor tables for Germany.
@@ -81,12 +82,10 @@ The `CoveR` package is available in this [GitHub](https://github.com/tchalauxcle
 2. Open R and run:
 
 ```{r, eval = FALSE}
-#install.packages(devtools)
-library(devtools)
+# install.packages("pak")
 
 # Install the latest version of 'CoveR' from GitHub
-# 'build_vignettes = TRUE' also builds the introduction vignette (see Usage)
-devtools::install_github("tchalauxclergue/CoveR", build_vignettes = TRUE)
+pak::pkg_install("tchalauxclergue/CoveR")
 ```
 
 Alternatively, download the `.tar.gz` file of the latest [release](https://github.com/tchalauxclergue/CoveR/releases/tag/1.0.0) or from [Zenodo](https://doi.org/10.5281/zenodo.20555208).
@@ -97,7 +96,7 @@ Or install it from the console, using the path to the downloaded file:
 
 ```{r install local, eval=FALSE}
 # 'path_to_file' should be modified accordingly to your working environment
-devtools::install_local("path_to_file/CoveR_1.0.0.tar.gz", repos = NULL)
+pak::local_install("path_to_file/CoveR_1.0.0.tar.gz")
 ```
 
 
@@ -127,22 +126,27 @@ The vignette is built at installation time, so `CoveR` has to be installed with 
 Computing the C-factor of a set of fields draws on three kinds of input:
 
 - **Field data**
-  * **Field polygons** (`v.fields`): a vector layer of the fields, with a column of unique field identifiers.
-  * **Field crop records** (`df.fields.crops`): one row per field and per crop, giving the field identifier, the crop identity, and the surface it is cultivated on. A field may carry several crops.
-  * **Crop dictionary** (`df.dictionary`): links each crop of `df.fields.crops` to its entry in the three reference tables below, and flags whether it is a cover crop and whether it overwinters.
+  * Field polygons (`v.fields`): a vector layer of the fields, with a column of unique field identifiers.
+  * Field crop records (`df.fields.crops`): one row per field and per crop, giving the field identifier, the crop identity, and the surface it is cultivated on. A field may carry several crops.
+  * Crop dictionary (`df.dictionary`): links each crop of `df.fields.crops` to its entry in the three reference tables below, and flags whether it is a cover crop and whether it overwinters.
 
 - **Reference data**
-  * **Reference annual C-factors** (`ref.Cfactor`): a single annual value per crop, used for crops that have no phenological data (e.g. grassland, fallow, cover crops).
-  * **Reference phenological stage dates** (`ref.pheno.data`): the typical date of each phenological stage of a crop.
-  * **Reference Soil Loss Ratios** (`ref.SLR.data`): the SLR (%) associated with each phenological stage of a crop.
+  * Reference annual C-factors (`ref.Cfactor`): a single annual value per crop, used for crops that have no phenological data (e.g. grassland, fallow, cover crops).
+  * Reference phenological stage dates (`ref.pheno.data`): the typical date of each phenological stage of a crop.
+  * Reference Soil Loss Ratios (`ref.SLR.data`): the SLR (%) associated with each phenological stage of a crop.
 
 - **Observed data**
-  * **Rainfall erosivity** (`path.erosivity.data`): one raster per period of the year (e.g. twelve rasters for a monthly resolution).
-  * **Observed phenological dates** (`path.to.new.pheno`): rasters of the observed start and end dates of the crop cycle, together with the table linking each crop to its raster label (`ref.new.pheno.data`).
+  * Rainfall erosivity (`path.erosivity.data`): one raster per period of the year (e.g. twelve rasters for a monthly resolution).
+  * Observed phenological date (`path.to.new.pheno`): rasters of the observed start and end dates of the crop cycle, together with the table linking each crop to its raster label (`ref.new.pheno.data`).
 
-The field data and the dictionary are always required. Of the rest, only `ref.Cfactor` is strictly needed: on its own it yields an annual C-factor per field. Adding the phenological stage dates, their Soil Loss Ratios and rainfall erosivity (`ref.pheno.data`, `ref.SLR.data`, `path.erosivity.data`) is what makes a resolution-wise C-factor possible.
 
-Observed phenological dates are optional, and refine the reference calendar: they correspond to the first and/or the last phenological stage of `ref.pheno.data` (e.g. sowing and harvest). Only one of the two is enough - the reference date is used for the other end of the cycle.
+Depending on the input data provided, the package offers three levels of C-factor calculation:
+
+- Reference-only calculation: if only `ref.Cfactor` is provided, each crop is assigned its reference annual C-factor directly, without further temporal refinement.
+
+- Temporally-resolved calculation: when phenological stage dates (`ref.pheno.data`), Soil Loss Ratios (`ref.SLR.data`), and rainfall erosivity (`path.erosivity.data`) are also provided, the C-factor is calculated according to the temporal resolution indicated (e.g. monthly), distributing the crop's SLR across phenological stages along crop development and weighting it by the corresponding relative rainfall erosivity of the year.
+
+- Observation-adjusted calculation: if observed phenological dates are further provided (via `path.to.new.pheno` as raster), either for crop preparation, harvest, or both, the reference phenological stages adapted to align with these observations. Refining the timing of the C-factor calculation to better reflect field conditions.
 
 Every input is given either as a file path or as an already-loaded object, and is paired with `col.*` arguments naming the relevant columns - so none of these tables has to follow a particular naming convention.
 
