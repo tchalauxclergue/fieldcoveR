@@ -1,4 +1,4 @@
-#' Summarise Relative Crop C-Factors per Field
+#' Summarise relative crop C-factors per field
 #'
 #' @description
 #' Given the per-crop relative C-factor table produced by

@@ -2,7 +2,7 @@
 % Please edit documentation in R/multiply_by_resolution.R
 \name{multiply.by.resolution}
 \alias{multiply.by.resolution}
-\title{Multiply Two Period-Indexed Vectors Element-Wise}
+\title{Multiply two period-indexed vectors element-wise}
 \usage{
 multiply.by.resolution(
   x,

@@ -1,4 +1,4 @@
-#' Number of Days in Each Month of a Year
+#' Number of days in each month of a year
 #'
 #' Returns the number of days in each of the 12 months of \code{year},
 #' accounting for leap years.

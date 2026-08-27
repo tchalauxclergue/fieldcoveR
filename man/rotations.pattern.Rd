@@ -2,7 +2,7 @@
 % Please edit documentation in R/rotations_pattern.R
 \name{rotations.pattern}
 \alias{rotations.pattern}
-\title{Recognise the Underlying Pattern of a Crop Succession}
+\title{Recognise the underlying pattern of a crop succession}
 \usage{
 rotations.pattern(
   df.rotations,

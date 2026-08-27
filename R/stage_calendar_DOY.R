@@ -1,4 +1,4 @@
-#' Build a Daily Calendar of Phenological Stage Labels for a Year
+#' Build a daily calendar of phenological stage labels for a year
 #'
 #' Given a set of phenological stage dates, builds a day-by-day calendar
 #' spanning the target calendar year, where each day is labelled with the

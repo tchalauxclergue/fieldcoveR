@@ -2,7 +2,7 @@
 % Please edit documentation in R/days_in_months.R
 \name{days.in.months}
 \alias{days.in.months}
-\title{Number of Days in Each Month of a Year}
+\title{Number of days in each month of a year}
 \usage{
 days.in.months(year, month.label, month.format = "text")
 }

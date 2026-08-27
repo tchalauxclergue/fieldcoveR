@@ -1,4 +1,4 @@
-#' Compute a Crop's C-Factor from Phenology, SLR and Erosivity
+#' Compute a crop's C-factor from phenology, SLR and erosivity
 #'
 #' @description
 #' Computes the RUSLE cover-management factor (C-factor) for a single crop
@@ -195,7 +195,7 @@ compute.crop.Cfactor <- function(
 
   pheno.data.crop <- tryCatch(
     expr = {
-      CoveR::crop.finder(
+      fieldcoveR::crop.finder(
         data            = ref.pheno.data,
         columns         = col.ref.pheno,
         values          = pheno.values,
@@ -203,7 +203,7 @@ compute.crop.Cfactor <- function(
       )
     },
     error = function(e) {
-      stop("Failed to find reference phenological data with 'CoveR::ref.pheno.data'. Error: ", conditionMessage(e))
+      stop("Failed to find reference phenological data with 'fieldcoveR::ref.pheno.data'. Error: ", conditionMessage(e))
     }
   )
 
@@ -343,7 +343,7 @@ compute.crop.Cfactor <- function(
 
       pheno.data.crop <- tryCatch(
         expr = {
-          CoveR::adapt.pheno.dates(
+          fieldcoveR::adapt.pheno.dates(
             ref.pheno.data       = ref.pheno.data,
             pheno.columns        = col.ref.pheno,
             pheno.values         = pheno.values,
@@ -363,7 +363,7 @@ compute.crop.Cfactor <- function(
           )
         },
         error = function(e) {
-          stop("Failed to adapt phenological stage with 'CoveR::adapt.pheno.dates'. Error: ", conditionMessage(e))
+          stop("Failed to adapt phenological stage with 'fieldcoveR::adapt.pheno.dates'. Error: ", conditionMessage(e))
         }
       )
 
@@ -383,7 +383,7 @@ compute.crop.Cfactor <- function(
 
     stage.calendar <- tryCatch(
       expr = {
-        CoveR::stage.calendar.DOY(
+        fieldcoveR::stage.calendar.DOY(
           stage.dates   = pheno.stage.dates,
           year          = year,
           period.focus  = period.focus,
@@ -396,7 +396,7 @@ compute.crop.Cfactor <- function(
         )
       },
       error = function(e) {
-        stop("Failed to generate calendar phenological stages with 'CoveR::stage.calendar.DOY'. Error: ", conditionMessage(e))
+        stop("Failed to generate calendar phenological stages with 'fieldcoveR::stage.calendar.DOY'. Error: ", conditionMessage(e))
       }
     )
 
@@ -417,7 +417,7 @@ compute.crop.Cfactor <- function(
     # Extract SLR information from reference
     crop.SLR.ref <- tryCatch(
       expr = {
-        CoveR::crop.finder(
+        fieldcoveR::crop.finder(
           data    = ref.SLR.data,
           columns = SLR.cols,
           values  = SLR.values,
@@ -434,7 +434,7 @@ compute.crop.Cfactor <- function(
 
     calendar.SLR <- tryCatch(
       expr = {
-        CoveR::fill.in.calendar(
+        fieldcoveR::fill.in.calendar(
           stage.calendar  = calendar.stage,
           filling.stages  = crop.SLR,
           unnamed         = TRUE,
@@ -443,7 +443,7 @@ compute.crop.Cfactor <- function(
         )
       },
       error = function(e) {
-        stop("Failed to built SLR calendar with 'CoveR::fill.in.calendar'. Error: ", conditionMessage(e))
+        stop("Failed to built SLR calendar with 'fieldcoveR::fill.in.calendar'. Error: ", conditionMessage(e))
       }
     )
 
@@ -453,7 +453,7 @@ compute.crop.Cfactor <- function(
 
     aggr.SLR <- tryCatch(
       expr = {
-        CoveR::aggregate.by.resolution(
+        fieldcoveR::aggregate.by.resolution(
           x            = calendar.SLR,
           year         = focus.year,
           resolution   = resolution,
@@ -464,7 +464,7 @@ compute.crop.Cfactor <- function(
         )
       },
       error = function(e) {
-        stop("Failed to aggregate SLR calendar with 'CoveR::aggregate.by.resolution'. Error: ", conditionMessage(e))
+        stop("Failed to aggregate SLR calendar with 'fieldcoveR::aggregate.by.resolution'. Error: ", conditionMessage(e))
       }
     )
 
@@ -490,7 +490,7 @@ compute.crop.Cfactor <- function(
 
   aggr.REI <- tryCatch(
     expr = {
-      CoveR::relative.by.resolution(
+      fieldcoveR::relative.by.resolution(
         x             = erosivity.values,
         year          = focus.year,
         resolution    = resolution,
@@ -501,7 +501,7 @@ compute.crop.Cfactor <- function(
       )
     },
     error = function(e) {
-      stop("Failed to aggregate erosivity and calculate REI data with 'CoveR::relative.by.resolution'. Error: ", conditionMessage(e))
+      stop("Failed to aggregate erosivity and calculate REI data with 'fieldcoveR::relative.by.resolution'. Error: ", conditionMessage(e))
     }
   )
 
@@ -515,7 +515,7 @@ compute.crop.Cfactor <- function(
 
     aggr.Cfac <- tryCatch(
       expr = {
-        CoveR::multiply.by.resolution(
+        fieldcoveR::multiply.by.resolution(
           x            = aggr.SLR / SLR.ratio,
           y            = aggr.REI,
           resolution   = resolution,
@@ -525,7 +525,7 @@ compute.crop.Cfactor <- function(
         )
       },
       error = function(e) {
-        stop("Failed to calculate '", resolution,"' SLR x REI with 'CoveR::multiply.by.resolution'. Error: ", conditionMessage(e))
+        stop("Failed to calculate '", resolution,"' SLR x REI with 'fieldcoveR::multiply.by.resolution'. Error: ", conditionMessage(e))
       }
     )
 
@@ -541,7 +541,7 @@ compute.crop.Cfactor <- function(
 
       Cfactor.annual.crop <- tryCatch(
         expr = {
-          unlist(CoveR::crop.finder(
+          unlist(fieldcoveR::crop.finder(
             data            = ref.Cfactor,
             columns         = col.ref.Cfactor,
             values          = crop.Cfac.value, # should be extracted from crop information
@@ -549,7 +549,7 @@ compute.crop.Cfactor <- function(
           ))
         },
         error = function(e) {
-          stop("Failed to find reference C-factor with 'CoveR::crop.finder'. Error: ", conditionMessage(e))
+          stop("Failed to find reference C-factor with 'fieldcoveR::crop.finder'. Error: ", conditionMessage(e))
         }
       )
       Cfactor.annual <- Cfactor.annual.crop[col.ref.Cfactor.val]

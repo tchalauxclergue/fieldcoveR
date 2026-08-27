@@ -2,7 +2,7 @@
 % Please edit documentation in R/simplify_fields_Cfactor.R
 \name{simplify.fields.Cfactor}
 \alias{simplify.fields.Cfactor}
-\title{Summarise Relative Crop C-Factors per Field}
+\title{Summarise relative crop C-factors per field}
 \usage{
 simplify.fields.Cfactor(
   df.field.cultivation.rel,

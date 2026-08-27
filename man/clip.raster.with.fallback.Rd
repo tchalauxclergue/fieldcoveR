@@ -2,7 +2,7 @@
 % Please edit documentation in R/clip_raster_with_fallback.R
 \name{clip.raster.with.fallback}
 \alias{clip.raster.with.fallback}
-\title{Clip a Raster, Falling Back Across Snap Options if the Result is Empty}
+\title{Clip a raster, falling back across snap options if the result is empty}
 \usage{
 clip.raster.with.fallback(
   r,
@@ -22,7 +22,7 @@ clip.raster.with.fallback(
 the clipping extent/mask.}
 
 \item{method}{Character. Clipping method passed to
-\code{CoveR::r.clipper.single()} (e.g. \code{"mask"} or
+\code{fieldcoveR::r.clipper.single()} (e.g. \code{"mask"} or
 \code{"extent"}).}
 
 \item{snap}{Character. Preferred snapping rule (one of \code{"near"},
@@ -50,14 +50,14 @@ A list with:
   }
 }
 \description{
-Wraps \code{CoveR::r.clipper.single()} to clip \code{r} by
+Wraps \code{fieldcoveR::r.clipper.single()} to clip \code{r} by
 \code{clip.by}, retrying with alternative \code{snap} options
 (\code{"near"}, \code{"in"}, \code{"out"}) whenever the requested option
 produces an all-\code{NaN} raster (e.g. due to a slight extent/alignment
 mismatch between \code{r} and \code{clip.by}).
 }
 \seealso{
-\code{\link[CoveR]{r.clipper.single}}
+\code{\link[fieldcoveR]{r.clipper.single}}
 }
 \author{
 Thomas Chalaux-Clergue

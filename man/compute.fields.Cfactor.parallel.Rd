@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute_fields_Cfactor_parallel.R
 \name{compute.fields.Cfactor.parallel}
 \alias{compute.fields.Cfactor.parallel}
-\title{Compute C-Factor for Multiple Fields and Crops (Parallel Version)}
+\title{Compute C-factor for multiple fields and crops (parallel version)}
 \usage{
 compute.fields.Cfactor.parallel(
   year,

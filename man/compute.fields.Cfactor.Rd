@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute_fields_Cfactor.R
 \name{compute.fields.Cfactor}
 \alias{compute.fields.Cfactor}
-\title{Compute C-Factor for Multiple Fields and Crops}
+\title{Compute C-factor for multiple fields and crops}
 \usage{
 compute.fields.Cfactor(
   year,

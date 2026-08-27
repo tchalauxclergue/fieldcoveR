@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_fields_erosivity_parallel.R
 \name{get.fields.erosivity.parallel}
 \alias{get.fields.erosivity.parallel}
-\title{Extract Period-Wise Rainfall Erosivity Values for All Fields at Once (Parallel Version)}
+\title{Extract period-wise rainfall erosivity values for all fields at once (parallel Version)}
 \usage{
 get.fields.erosivity.parallel(
   r.erosivity,

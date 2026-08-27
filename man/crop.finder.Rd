@@ -2,7 +2,7 @@
 % Please edit documentation in R/crop_finder.R
 \name{crop.finder}
 \alias{crop.finder}
-\title{Find Row(s) in a Reference Table Matching a Set of Column-Value Pairs}
+\title{Find row(s) in a reference table matching a set of column-value pairs}
 \usage{
 crop.finder(data, columns, values, single.mode = TRUE, ignore.no.match = FALSE)
 }

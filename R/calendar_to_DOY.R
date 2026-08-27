@@ -1,4 +1,4 @@
-#' Convert Calendar Date(s) to Day of Year (DOY)
+#' Convert calendar date(s) to day of year (DOY)
 #'
 #' Converts date strings (e.g. \code{"15-Apr"}) to their day-of-year number
 #' (1-366) for a given year.

@@ -1,4 +1,4 @@
-#' Extract an Observed Phenological Stage Date for a Parcel
+#' Extract an observed phenological stage date for a parcel
 #'
 #' Summarises a phenology raster (values expected to be day-of-year) over
 #' \code{v.parcel}, and optionally converts the resulting day-of-year to a
@@ -100,7 +100,7 @@ get.parcel.pheno.date <- function(
 
   # ----- Extract v.parcel value from r.pheno -----
 
-  dates <- CoveR::parcel.raster.value(
+  dates <- fieldcoveR::parcel.raster.value(
     r.value      = r.pheno,
     v.parcel     = v.parcel,
     clip.method  = clip.method,
@@ -118,7 +118,7 @@ get.parcel.pheno.date <- function(
 
   if (!missing(date.to.format)) {
 
-    calendar.date <- CoveR::DOY.to.calendar(
+    calendar.date <- fieldcoveR::DOY.to.calendar(
       date      = dates,
       year      = year,
       to.format = date.to.format

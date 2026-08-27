@@ -1,4 +1,4 @@
-#' Label Each Day of a Year by Its Aggregation Period
+#' Label each day of a year by its aggregation period
 #'
 #' Assigns every day of \code{year} to a period label at the requested
 #' temporal \code{resolution} (e.g. which week, month, or 2-month block it

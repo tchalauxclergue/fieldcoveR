@@ -2,7 +2,7 @@
 % Please edit documentation in R/rotations_statistics.R
 \name{rotations.statistics}
 \alias{rotations.statistics}
-\title{Summarise Fields and C-Factors per Crop Rotation}
+\title{Summarise fields and C-factors per crop rotation}
 \usage{
 rotations.statistics(
   df.rotations,

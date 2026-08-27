@@ -1,4 +1,4 @@
-#' Extract Parcel Polygon(s) from a SpatVector
+#' Extract parcel polygon(s) from a SpatVector
 #'
 #' Retrieves one or more parcel polygons from a SpatVector (or a file path to
 #' one) by matching \code{parcel.id} against \code{v.id.column}.

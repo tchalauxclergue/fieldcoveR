@@ -1,4 +1,4 @@
-#' Adapt Reference Phenological Stage Dates to an Observed Cultivation Cycle
+#' Adapt reference phenological stage dates to an observed cultivation cycle
 #'
 #' Transfers the relative timing of phenological stages from a reference
 #' crop record (\code{ref.pheno.data}) onto an observed cultivation cycle
@@ -163,7 +163,7 @@ adapt.pheno.dates <- function(
 
   # ---------- Step 1: Extract relevant crop row in ref  -----------
 
-  crop.row.ref <- CoveR::crop.finder(
+  crop.row.ref <- fieldcoveR::crop.finder(
     data    = ref.pheno.data,
     columns = pheno.columns,
     values  = pheno.values
@@ -179,7 +179,7 @@ adapt.pheno.dates <- function(
 
   # ---------- Step 2: Calculate all stage duration (days)  -----------
 
-  stages.duration.ref <- CoveR::pheno.stages.duration(
+  stages.duration.ref <- fieldcoveR::pheno.stages.duration(
     stages.date          = crop.row.ref[all.stages] |> unlist(),
     all.stages           = all.stages,
     year                 = year,
@@ -274,7 +274,7 @@ adapt.pheno.dates <- function(
   }
 
   # use the date from new.stage.start.date and fit with new.stage.end.date
-  stage.dates.obs <- CoveR::duration.to.DOY(
+  stage.dates.obs <- fieldcoveR::duration.to.DOY(
     stages.duration      = stages.duration.obs,
     new.stage.start.date = new.stage.start.date,
     stage.start          = stage.start,

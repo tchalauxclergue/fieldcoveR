@@ -1,4 +1,4 @@
-#' Summarise a Raster's Values Within a Parcel
+#' Summarise a raster's values within a parcel
 #'
 #' Clips \code{r.value} to \code{v.parcel} (via
 #' \code{\link{clip.raster.with.fallback}}) and summarises the clipped cell
@@ -64,13 +64,13 @@ parcel.raster.value <- function(
         "CRS mismatch:\n",
         "  Raster : ", terra::crs(r.value,  proj = TRUE), "\n",
         "  Vector : ", terra::crs(v.parcel, proj = TRUE), "\n",
-        "Reproject one input before clipping (see CoveR::r.reproject)."
+        "Reproject one input before clipping (see fieldcoveR::r.reproject)."
       )
     }
   }
 
   # ---- CLIP ----
-  clip.result <- CoveR::clip.raster.with.fallback(
+  clip.result <- fieldcoveR::clip.raster.with.fallback(
     r              = r.value,
     clip.by        = v.parcel,
     method         = clip.method,

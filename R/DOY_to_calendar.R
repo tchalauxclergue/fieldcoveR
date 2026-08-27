@@ -1,6 +1,6 @@
-#' Convert Day of Year (DOY) to Calendar Date(s)
+#' Convert day of year (DOY) to calendar date(s)
 #'
-#' Converts day-of-year number(s) (1-366) back to formatted calendar date
+#' Converts day-of-year number(s) (1-365/366) back to formatted calendar date
 #' strings for a given year.
 #'
 #' @param date Numeric vector of day-of-year values.

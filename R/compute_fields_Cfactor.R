@@ -1,4 +1,4 @@
-#' Compute C-Factor for Multiple Fields and Crops
+#' Compute C-factor for multiple fields and crops
 #'
 #' @description
 #' Computes the RUSLE C-factor for every field in \code{v.fields} and every
@@ -395,7 +395,7 @@ compute.fields.Cfactor <- function(
       resolution.erosivity <- resolution
     }
 
-    erosivity.pattern <- CoveR::generate.date.patterns(
+    erosivity.pattern <- fieldcoveR::generate.date.patterns(
       year       = year,
       resolution = resolution.erosivity,
       verbose    = verbose.detailed
@@ -407,14 +407,14 @@ compute.fields.Cfactor <- function(
 
     # Get erosivity files
     r.erosivity.data <- stats::setNames(lapply(erosivity.pattern, function(x) {
-      CoveR::get.or.cache.raster(
+      fieldcoveR::get.or.cache.raster(
         patterns         = x,
         path.to.raw      = path.erosivity.data,
         file.format      = r.file.format,
         ref              = v.fields,
         epsg.code        = ref.epsg.code,
         save.dir         = save.dir,
-        cache.subdir     = "CoveR/Erosivity",
+        cache.subdir     = "fieldcoveR/Erosivity",
         verbose          = verbose,
         verbose.detailed = verbose.detailed
       )
@@ -435,7 +435,7 @@ compute.fields.Cfactor <- function(
   # periods, not with the number of fields.
   v.fields.obs <- v.fields[unlist(v.fields[[col.v.fields.id]]) %in% all.fids.obs, ]
 
-  all.fields.erosivity <- CoveR::get.fields.erosivity(
+  all.fields.erosivity <- fieldcoveR::get.fields.erosivity(
     r.erosivity     = r.erosivity.data,
     v.fields        = v.fields.obs,
     col.v.fields.id = col.v.fields.id,
@@ -476,7 +476,7 @@ compute.fields.Cfactor <- function(
     fid <- all.fids.obs[[i]]
 
     # Extract parcel polygon
-    v.parcel <- CoveR::get.parcel.polygon(
+    v.parcel <- fieldcoveR::get.parcel.polygon(
       parcel.id   = fid,
       v.parcels   = v.fields,
       v.id.column = col.v.fields.id,
@@ -549,7 +549,7 @@ compute.fields.Cfactor <- function(
       target.Cfac <- tryCatch(
         expr = {
 
-          crop.info <- unlist(CoveR::crop.finder(
+          crop.info <- unlist(fieldcoveR::crop.finder(
             data    = df.dictionary,
             columns = col.dictionary,
             values  = target.crop[col.dictionary]
@@ -557,7 +557,7 @@ compute.fields.Cfactor <- function(
 
           SLR.values <- crop.info[col.SLR]
 
-          CoveR::compute.field.crop.Cfactor(
+          fieldcoveR::compute.field.crop.Cfactor(
             year                     = year.focus,
             field.id                 = fid,
             v.parcel                 = v.parcel,
@@ -676,7 +676,7 @@ compute.fields.Cfactor <- function(
   all.columns <- unique(unlist(lapply(all.field.cultivation, names)))
 
   # To standardize columns
-  date.pattern <- CoveR::generate.date.patterns(
+  date.pattern <- fieldcoveR::generate.date.patterns(
     year       = year,
     resolution = resolution,
     sep        = "-",
@@ -749,7 +749,7 @@ compute.fields.Cfactor <- function(
 
   # ----- Calculate relative C factors -----
 
-  df.field.cultivation.rel <- CoveR::relative.crop.Cfactor(
+  df.field.cultivation.rel <- fieldcoveR::relative.crop.Cfactor(
     df.field.cultivation = df.field.cultivation,
     resolution           = resolution,
     col.df.crops.type    = col.df.crops.type,
@@ -759,7 +759,7 @@ compute.fields.Cfactor <- function(
     digits.Cfac          = digits.Cfac
   )
 
-  df.field.cultivation.rel.simp <- CoveR::simplify.fields.Cfactor(
+  df.field.cultivation.rel.simp <- fieldcoveR::simplify.fields.Cfactor(
     df.field.cultivation.rel = df.field.cultivation.rel,
     resolution               = resolution,
     col.df.crops.type        = col.df.crops.type,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/period_labeller.R
 \name{period.labeller}
 \alias{period.labeller}
-\title{Label Each Day of a Year by Its Aggregation Period}
+\title{Label each day of a year by its aggregation period}
 \usage{
 period.labeller(
   year,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/relative_by_resolution.R
 \name{relative.by.resolution}
 \alias{relative.by.resolution}
-\title{Compute Period-Relative Shares of an Annual Total}
+\title{Compute period-relative shares of an annual total}
 \usage{
 relative.by.resolution(
   x,

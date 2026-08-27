@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute_field_crop_Cfactor.R
 \name{compute.field.crop.Cfactor}
 \alias{compute.field.crop.Cfactor}
-\title{Compute the C-Factor for One Crop on One Field}
+\title{Compute the C-factor for one crop on one field}
 \usage{
 compute.field.crop.Cfactor(
   year,
@@ -229,7 +229,7 @@ progress messages.}
 within each step (default \code{FALSE}).}
 
 \item{verbose.inner}{Logical. If \code{TRUE}, passed as \code{verbose} to
-internal \code{CoveR} calls (default \code{FALSE}).}
+internal \code{fieldcoveR} calls (default \code{FALSE}).}
 
 \item{...}{Additional arguments passed to
 \code{\link{get.parcel.pheno.date}} and \code{\link{get.parcel.erosivity}}.}

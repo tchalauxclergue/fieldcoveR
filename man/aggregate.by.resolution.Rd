@@ -2,7 +2,7 @@
 % Please edit documentation in R/aggregate_by_resolution.R
 \name{aggregate.by.resolution}
 \alias{aggregate.by.resolution}
-\title{Aggregate a Daily Series to a Coarser Temporal Resolution}
+\title{Aggregate a daily series to a coarser temporal resolution}
 \usage{
 \method{aggregate}{by.resolution}(
   x,

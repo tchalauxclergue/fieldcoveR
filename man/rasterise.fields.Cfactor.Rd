@@ -2,7 +2,7 @@
 % Please edit documentation in R/rasterise_fields_Cfactor.R
 \name{rasterise.fields.Cfactor}
 \alias{rasterise.fields.Cfactor}
-\title{Rasterise Field Polygons Using C-Factor Values}
+\title{Rasterise field polygons using C-factor values}
 \usage{
 rasterise.fields.Cfactor(
   v.fields,

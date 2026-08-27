@@ -1,4 +1,4 @@
-#' Extract Period-Wise Rainfall Erosivity Values for a Parcel
+#' Extract period-wise rainfall erosivity values for a parcel
 #'
 #' Given one raster per period of \code{year} at the requested
 #' \code{resolution}, summarises each raster over \code{v.parcel} to obtain a
@@ -57,7 +57,7 @@ get.parcel.erosivity <- function(
   resolution <- match.arg(resolution)
 
   # Get the expected number of file in r.erosivity
-  period.length <- CoveR::period.labeller(year = year, resolution = resolution, type = "duration")
+  period.length <- fieldcoveR::period.labeller(year = year, resolution = resolution, type = "duration")
 
   if ( length(r.erosivity) != period.length) {
     stop("The number of expected files in `r.erosivity` differs from `resolution` (", resolution, ") what is expected (", length(r.erosivity), " != ", period.length, ").")
@@ -125,7 +125,7 @@ get.parcel.erosivity <- function(
       }
     }
 
-    val.ero[i] <- CoveR::parcel.raster.value(
+    val.ero[i] <- fieldcoveR::parcel.raster.value(
       r.value          = r.erosivity[[i]],
       v.parcel         = v.parcel,
       clip.method      = clip.method,
@@ -140,7 +140,7 @@ get.parcel.erosivity <- function(
   }
 
   # Generate appropriate labels
-  new.labels <- CoveR::period.labeller(
+  new.labels <- fieldcoveR::period.labeller(
     year       = year,
     resolution = resolution,
     type       = "unique"

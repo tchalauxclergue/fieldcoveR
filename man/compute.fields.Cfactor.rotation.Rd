@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute_fields_Cfactor_rotation.R
 \name{compute.fields.Cfactor.rotation}
 \alias{compute.fields.Cfactor.rotation}
-\title{Compute C-Factor for Multiple Fields, Merging the Harvest and Preparation Periods}
+\title{Compute C-factor for multiple fields, merging the harvest and preparation periods}
 \usage{
 compute.fields.Cfactor.rotation(
   year,

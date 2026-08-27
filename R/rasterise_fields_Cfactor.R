@@ -1,4 +1,4 @@
-#' Rasterise Field Polygons Using C-Factor Values
+#' Rasterise field polygons using C-factor values
 #'
 #' @description
 #' Attaches a C-factor value to each field polygon in \code{v.fields} (by

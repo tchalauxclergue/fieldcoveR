@@ -2,7 +2,7 @@
 % Please edit documentation in R/find_my_file.R
 \name{find.my.file}
 \alias{find.my.file}
-\title{Find a Single File Matching a Set of Patterns}
+\title{Find a single file matching a set of patterns}
 \usage{
 find.my.file(path, patterns, extension = NULL, verbose = TRUE)
 }

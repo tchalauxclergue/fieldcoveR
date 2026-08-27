@@ -1,8 +1,8 @@
 # In-memory cache of rasters resolved by get.or.cache.raster(), for the
 # lifetime of the current R session (internal, not exported).
-.coveR.raster.cache <- new.env(parent = emptyenv())
+.fieldcoveR.raster.cache <- new.env(parent = emptyenv())
 
-#' Load a Raster, Reprojecting and Caching it if Needed
+#' Load a raster, reprojecting and caching it if needed
 #'
 #' Finds a raster file matching \code{patterns} under \code{path.to.raw} and
 #' loads it, reusing a previously-reprojected copy from
@@ -76,11 +76,11 @@ get.or.cache.raster <- function(
       sep = "::"
     )
 
-    if (exists(cache.key, envir = .coveR.raster.cache, inherits = FALSE)) {
+    if (exists(cache.key, envir = .fieldcoveR.raster.cache, inherits = FALSE)) {
       if (verbose.detailed) {
         message("Using in-memory cached raster", if (nzchar(label)) paste0(" for '", label, "'"), ".")
       }
-      return(get(cache.key, envir = .coveR.raster.cache, inherits = FALSE))
+      return(get(cache.key, envir = .fieldcoveR.raster.cache, inherits = FALSE))
     }
   }
 
@@ -88,7 +88,7 @@ get.or.cache.raster <- function(
   if (!is.null(save.dir)) {
 
     existing.reprojected.file <- suppressMessages(
-      CoveR::find.my.file(
+      fieldcoveR::find.my.file(
         path      = file.path(save.dir, cache.subdir),
         patterns  = c(patterns, epsg.code),
         extension = file.format,
@@ -107,7 +107,7 @@ get.or.cache.raster <- function(
 
   # ----- If not found, look for the raw file -----
   if (is.null(path.raster)) {
-    path.raster <- CoveR::find.my.file(
+    path.raster <- fieldcoveR::find.my.file(
       path      = path.to.raw,
       patterns  = patterns,
       extension = file.format,
@@ -128,7 +128,7 @@ get.or.cache.raster <- function(
       }
 
       r <- suppressMessages(
-        CoveR::r.reproject(
+        fieldcoveR::r.reproject(
           r             = r,
           crs.to        = ref,
           return.result = TRUE
@@ -148,7 +148,7 @@ get.or.cache.raster <- function(
       file.name <- paste0(file.name, "_", epsg.code, file.format)
 
       r <- suppressMessages(
-        CoveR::r.reproject(
+        fieldcoveR::r.reproject(
           r             = r,
           crs.to        = ref,
           output.path   = output.path,
@@ -160,7 +160,7 @@ get.or.cache.raster <- function(
   }
 
   if (use.memory.cache) {
-    assign(cache.key, r, envir = .coveR.raster.cache)
+    assign(cache.key, r, envir = .fieldcoveR.raster.cache)
   }
 
   return(r)

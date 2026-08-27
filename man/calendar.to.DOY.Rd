@@ -2,7 +2,7 @@
 % Please edit documentation in R/calendar_to_DOY.R
 \name{calendar.to.DOY}
 \alias{calendar.to.DOY}
-\title{Convert Calendar Date(s) to Day of Year (DOY)}
+\title{Convert calendar date(s) to day of year (DOY)}
 \usage{
 calendar.to.DOY(date, year, format = "\%d-\%b")
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/duration_to_DOY.R
 \name{duration.to.DOY}
 \alias{duration.to.DOY}
-\title{Reconstruct Phenological Stage Dates from Stage Durations}
+\title{Reconstruct phenological stage dates from stage durations}
 \usage{
 duration.to.DOY(
   stages.duration,

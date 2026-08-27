@@ -2,7 +2,7 @@
 % Please edit documentation in R/prepare_fields_erosivity.R
 \name{prepare.fields.erosivity}
 \alias{prepare.fields.erosivity}
-\title{Prepare a User-Supplied Erosivity Table for All Fields}
+\title{Prepare a user-supplied erosivity table for all fields}
 \usage{
 prepare.fields.erosivity(
   df.erosivity,

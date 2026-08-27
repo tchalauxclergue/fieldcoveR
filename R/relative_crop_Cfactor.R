@@ -1,4 +1,4 @@
-#' Compute Surface-Weighted Relative C-Factor per Crop
+#' Compute surface-weighted relative C-factor per crop
 #'
 #' @description
 #' Given a field-crop C-factor table (one row per field-crop combination, as

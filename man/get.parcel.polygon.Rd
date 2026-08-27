@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_parcel_polygon.R
 \name{get.parcel.polygon}
 \alias{get.parcel.polygon}
-\title{Extract Parcel Polygon(s) from a SpatVector}
+\title{Extract parcel polygon(s) from a SpatVector}
 \usage{
 get.parcel.polygon(parcel.id, v.parcels, v.id.column, verbose = TRUE)
 }

@@ -1,4 +1,4 @@
-#' Multiply Two Period-Indexed Vectors Element-Wise
+#' Multiply two period-indexed vectors element-wise
 #'
 #' Multiplies \code{x} and \code{y} period-by-period (e.g. SLR and REI values
 #' per month to obtain a per-period C-factor). If both are named, their names
@@ -66,7 +66,7 @@ multiply.by.resolution <- function(
       stop("`x` and/or `y` are unnamed: `year` must be provided to generate period labels from `resolution`.")
     }
 
-    labels <- CoveR::period.labeller(
+    labels <- fieldcoveR::period.labeller(
       year       = year,
       resolution = resolution,
       type       = "label"

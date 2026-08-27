@@ -1,4 +1,4 @@
-#' Extract Period-Wise Rainfall Erosivity Values for All Fields at Once (Parallel Version)
+#' Extract period-wise rainfall erosivity values for all fields at once (parallel Version)
 #'
 #' @description
 #' Parallel counterpart of \code{\link{get.fields.erosivity}}: distributes the
@@ -57,7 +57,7 @@ get.fields.erosivity.parallel <- function(
 
   resolution <- match.arg(resolution)
 
-  period.length <- CoveR::period.labeller(year = year, resolution = resolution, type = "duration")
+  period.length <- fieldcoveR::period.labeller(year = year, resolution = resolution, type = "duration")
 
   if ( length(r.erosivity) != period.length) {
     stop("The number of expected files in `r.erosivity` differs from `resolution` (", resolution, ") what is expected (", length(r.erosivity), " != ", period.length, ").")
@@ -200,7 +200,7 @@ get.fields.erosivity.parallel <- function(
 
   val.ero <- round(as.data.frame(val.ero), digits = raster.digits)
 
-  new.labels <- CoveR::period.labeller(
+  new.labels <- fieldcoveR::period.labeller(
     year       = year,
     resolution = resolution,
     type       = "unique"

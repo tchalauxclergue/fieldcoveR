@@ -2,7 +2,7 @@
 % Please edit documentation in R/periods_merger.R
 \name{periods.merger}
 \alias{periods.merger}
-\title{Merge Per-Field "harvest"/"preparation" Period Rows into a Single Row}
+\title{Merge per-field cultivation period rows into a single row}
 \usage{
 periods.merger(
   df,

@@ -1,4 +1,4 @@
-#' Prepare a User-Supplied Erosivity Table for All Fields
+#' Prepare a user-supplied erosivity table for all fields
 #'
 #' @description
 #' Table-based counterpart to \code{\link{get.fields.erosivity}}: instead of
@@ -101,7 +101,7 @@ prepare.fields.erosivity <- function(
 
   # ----- Match the period columns -----
 
-  expected.labels <- CoveR::period.labeller(
+  expected.labels <- fieldcoveR::period.labeller(
     year       = year,
     resolution = resolution,
     type       = "unique"

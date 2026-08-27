@@ -1,5 +1,5 @@
 Type: Package
-Package: CoveR
+Package: fieldcoveR
 Title: Field-scale cover-management (C) factor calculation from cultivated crops
 Version: 1.0.0
 Authors@R: c(
@@ -22,14 +22,14 @@ Description: Provides a streamlined and flexible workflow for calculating
     approach follows Auerswald et al. (2021)
     <doi:10.1016/j.still.2021.105155>. AI tools were used to improve code and
     documentation ('MistralAI' and 'Anthropic Claude').
-URL: https://github.com/tchalauxclergue/CoveR,
+URL: https://github.com/tchalauxclergue/fieldcoveR,
     https://doi.org/10.5281/zenodo.20555208
-BugReports: https://github.com/tchalauxclergue/CoveR/issues
+BugReports: https://github.com/tchalauxclergue/fieldcoveR/issues
 License: CeCILL 2.1
 Depends: R (>= 4.1.0)
 Encoding: UTF-8
 Imports:
-  terra (>= 1.9-27),
+  terra (>= 1.9-46),
   dplyr (>= 1.2.1),
   parallel
 Suggests:

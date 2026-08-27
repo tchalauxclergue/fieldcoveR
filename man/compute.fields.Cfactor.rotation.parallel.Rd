@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute_fields_Cfactor_rotation_parallel.R
 \name{compute.fields.Cfactor.rotation.parallel}
 \alias{compute.fields.Cfactor.rotation.parallel}
-\title{Compute C-Factor for Multiple Fields, Merging the Harvest and Preparation Periods (Parallel Version)}
+\title{Compute C-factor for multiple fields, merging the harvest and preparation periods (parallel version)}
 \usage{
 compute.fields.Cfactor.rotation.parallel(
   year,

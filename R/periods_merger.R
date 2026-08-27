@@ -1,4 +1,4 @@
-#' Merge Per-Field "harvest"/"preparation" Period Rows into a Single Row
+#' Merge per-field cultivation period rows into a single row
 #'
 #' @description
 #' For each field in \code{df}, merges the row computed for the

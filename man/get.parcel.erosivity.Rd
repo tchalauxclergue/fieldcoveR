@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_parcel_erosivity.R
 \name{get.parcel.erosivity}
 \alias{get.parcel.erosivity}
-\title{Extract Period-Wise Rainfall Erosivity Values for a Parcel}
+\title{Extract period-wise rainfall erosivity values for a parcel}
 \usage{
 get.parcel.erosivity(
   r.erosivity,

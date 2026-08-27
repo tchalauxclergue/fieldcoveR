@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_parcel_pheno_date.R
 \name{get.parcel.pheno.date}
 \alias{get.parcel.pheno.date}
-\title{Extract an Observed Phenological Stage Date for a Parcel}
+\title{Extract an observed phenological stage date for a parcel}
 \usage{
 get.parcel.pheno.date(
   r.pheno,

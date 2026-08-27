@@ -2,7 +2,7 @@
 % Please edit documentation in R/dictionary_checker.R
 \name{dictionary.checker}
 \alias{dictionary.checker}
-\title{Check a Crop Dictionary for Errors and Dead-End Combinations}
+\title{Check a crop dictionary for errors and dead-end combinations}
 \usage{
 dictionary.checker(
   df.dictionary,

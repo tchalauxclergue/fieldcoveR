@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_or_cache_raster.R
 \name{get.or.cache.raster}
 \alias{get.or.cache.raster}
-\title{Load a Raster, Reprojecting and Caching it if Needed}
+\title{Load a raster, reprojecting and caching it if needed}
 \usage{
 get.or.cache.raster(
   patterns,

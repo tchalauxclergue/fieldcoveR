@@ -1,4 +1,4 @@
-#' Fill a Stage Calendar with Values per Stage
+#' Fill a stage calendar with values per stage
 #'
 #' Replaces each day of a stage-label calendar (as produced by
 #' \code{\link{stage.calendar.DOY}}) with the value associated with its stage

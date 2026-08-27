@@ -1,4 +1,4 @@
-#' Compute the Duration (in Days) Between Consecutive Phenological Stages
+#' Compute the duration (in days) between consecutive phenological stages
 #'
 #' Converts a set of phenological stage dates to day-of-year, corrects for at
 #' most one year-boundary crossing (overwintering), and derives the duration
@@ -55,7 +55,7 @@ pheno.stages.duration <- function(
 
   # ----------- Step 2: Compute raw DOYs for active stages only -----------
 
-  raw.doys <- CoveR::calendar.to.DOY(
+  raw.doys <- fieldcoveR::calendar.to.DOY(
     date   = active.dates,
     year   = year,
     format = date.format

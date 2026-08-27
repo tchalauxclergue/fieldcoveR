@@ -2,7 +2,7 @@
 % Please edit documentation in R/pheno_stages_duration.R
 \name{pheno.stages.duration}
 \alias{pheno.stages.duration}
-\title{Compute the Duration (in Days) Between Consecutive Phenological Stages}
+\title{Compute the duration (in days) between consecutive phenological stages}
 \usage{
 pheno.stages.duration(
   stages.date,

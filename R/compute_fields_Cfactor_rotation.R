@@ -1,4 +1,4 @@
-#' Compute C-Factor for Multiple Fields, Merging the Harvest and Preparation Periods
+#' Compute C-factor for multiple fields, merging the harvest and preparation periods
 #'
 #' @description
 #' For crop rotations involving an overwintering crop (e.g. maize harvested in
@@ -183,7 +183,7 @@ compute.fields.Cfactor.rotation <- function(
 
   if (verbose) message("\n=== [HARVEST] Computing C-factor for ", year, " (harvest focus) ===")
 
-  res.harvest <- CoveR::compute.fields.Cfactor(
+  res.harvest <- fieldcoveR::compute.fields.Cfactor(
     year                = year,
     period.focus        = "harvest",
     resolution          = resolution,
@@ -212,7 +212,7 @@ compute.fields.Cfactor.rotation <- function(
 
   if (verbose) message("\n=== [PREPARATION] Computing C-factor for ", year.next, " (preparation focus, anchored to ", year, ") ===")
 
-  res.preparation <- CoveR::compute.fields.Cfactor(
+  res.preparation <- fieldcoveR::compute.fields.Cfactor(
     year                = year,
     period.focus        = "preparation",
     resolution          = resolution,
@@ -249,7 +249,7 @@ compute.fields.Cfactor.rotation <- function(
     stop("Could not identify the resolution-wise/annual relative C-factor columns to merge in '$field.simplified' - check 'resolution' and 'year'.")
   }
 
-  field.simplified <- CoveR::periods.merger(
+  field.simplified <- fieldcoveR::periods.merger(
     df               = list(res.harvest$field.simplified, res.preparation$field.simplified),
     field.id         = "field.id",
     col.values       = cols.rel.cfac,

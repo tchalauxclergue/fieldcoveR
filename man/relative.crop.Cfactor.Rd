@@ -2,7 +2,7 @@
 % Please edit documentation in R/relative_crop_Cfactor.R
 \name{relative.crop.Cfactor}
 \alias{relative.crop.Cfactor}
-\title{Compute Surface-Weighted Relative C-Factor per Crop}
+\title{Compute surface-weighted relative C-factor per crop}
 \usage{
 relative.crop.Cfactor(
   df.field.cultivation,

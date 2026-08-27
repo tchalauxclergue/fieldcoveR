@@ -2,7 +2,7 @@
 % Please edit documentation in R/fill_in_calendar.R
 \name{fill.in.calendar}
 \alias{fill.in.calendar}
-\title{Fill a Stage Calendar with Values per Stage}
+\title{Fill a stage calendar with values per stage}
 \usage{
 fill.in.calendar(
   stage.calendar,

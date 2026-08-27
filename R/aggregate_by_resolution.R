@@ -1,4 +1,4 @@
-#' Aggregate a Daily Series to a Coarser Temporal Resolution
+#' Aggregate a daily series to a coarser temporal resolution
 #'
 #' Groups a full-year daily vector \code{x} into periods of the requested
 #' \code{resolution} (e.g. weeks, months) and aggregates each period with
@@ -73,7 +73,7 @@ aggregate.by.resolution <- function(
 
   # ----- Build grouping index -----
 
-  group <- CoveR::period.labeller(
+  group <- fieldcoveR::period.labeller(
     year = year,
     resolution = resolution,
     type = "label"

@@ -1,4 +1,4 @@
-#' Compute the C-Factor for One Crop on One Field
+#' Compute the C-factor for one crop on one field
 #'
 #' @description
 #' Computes the RUSLE C-factor for a single crop grown on a single parcel
@@ -137,7 +137,7 @@
 #' @param verbose.detailed Logical. If \code{TRUE}, prints detailed messages
 #'   within each step (default \code{FALSE}).
 #' @param verbose.inner Logical. If \code{TRUE}, passed as \code{verbose} to
-#'   internal \code{CoveR} calls (default \code{FALSE}).
+#'   internal \code{fieldcoveR} calls (default \code{FALSE}).
 #' @param ... Additional arguments passed to
 #'   \code{\link{get.parcel.pheno.date}} and \code{\link{get.parcel.erosivity}}.
 #'
@@ -278,7 +278,7 @@ compute.field.crop.Cfactor <- function(
 
     target.info <- tryCatch(
       expr = {
-        unlist(CoveR::crop.finder(
+        unlist(fieldcoveR::crop.finder(
           data    = df.dictionary,
           columns = col.dictionary,
           values  = target.crop
@@ -321,7 +321,7 @@ compute.field.crop.Cfactor <- function(
 
   pheno.data.target <- tryCatch(
     expr = {
-      unlist(CoveR::crop.finder(
+      unlist(fieldcoveR::crop.finder(
         data            = ref.pheno.data,
         columns         = col.ref.pheno,
         values          = target.info[col.ref.pheno],
@@ -386,7 +386,7 @@ compute.field.crop.Cfactor <- function(
     # Get phenological information from 'ref.new.pheno.data'
     new.pheno.data.target <- tryCatch(
       expr = {
-        unlist(CoveR::crop.finder(
+        unlist(fieldcoveR::crop.finder(
           data            = ref.new.pheno.data,
           columns         = col.new.pheno,
           values          = target.info[col.new.pheno],
@@ -449,14 +449,14 @@ compute.field.crop.Cfactor <- function(
 
           r.pheno <- tryCatch(
             expr = {suppressMessages(
-              CoveR::get.or.cache.raster(
+              fieldcoveR::get.or.cache.raster(
                 patterns         = pattern,
                 path.to.raw      = path.to.new.pheno,
                 file.format      = r.file.format,
                 ref              = v.parcel,
                 epsg.code        = ref.epsg.code,
                 save.dir         = save.dir,
-                cache.subdir     = "CoveR/Phenology",
+                cache.subdir     = "fieldcoveR/Phenology",
                 label            = stage.name,
                 verbose          = verbose,
                 verbose.detailed = verbose.inner
@@ -493,7 +493,7 @@ compute.field.crop.Cfactor <- function(
         # Extract phenological date from raster
         new.pheno.dates[[stage.name]] <- tryCatch(
           expr = {suppressMessages(
-            CoveR::get.parcel.pheno.date(
+            fieldcoveR::get.parcel.pheno.date(
               r.pheno        = r.pheno,
               v.parcel       = v.parcel,
               year           = year,
@@ -621,14 +621,14 @@ compute.field.crop.Cfactor <- function(
       r.erosivity.data <- stats::setNames(lapply(erosivity.pattern, function(x) {
         tryCatch(
           expr = {suppressMessages(
-        CoveR::get.or.cache.raster(
+        fieldcoveR::get.or.cache.raster(
           patterns         = x,
           path.to.raw      = path.erosivity.data,
           file.format      = r.file.format,
           ref              = v.parcel,
           epsg.code        = ref.epsg.code,
           save.dir         = save.dir,
-          cache.subdir     = "CoveR/Erosivity",
+          cache.subdir     = "fieldcoveR/Erosivity",
           verbose          = verbose,
           verbose.detailed = verbose.detailed
         )
@@ -666,7 +666,7 @@ compute.field.crop.Cfactor <- function(
     # Extract erosivity values from rasters
     erosivity.values <- tryCatch(
       expr = {
-        CoveR::get.parcel.erosivity(
+        fieldcoveR::get.parcel.erosivity(
           r.erosivity      = r.erosivity.data,
           v.parcel         = v.parcel,
           year             = year.focus,
@@ -707,7 +707,7 @@ compute.field.crop.Cfactor <- function(
   # Compute C-factor
   crop.Cfactor <- tryCatch(
     expr = {
-      CoveR::compute.crop.Cfactor(
+      fieldcoveR::compute.crop.Cfactor(
         year                 = year,
         # Phenology
         ref.pheno.data       = ref.pheno.data,

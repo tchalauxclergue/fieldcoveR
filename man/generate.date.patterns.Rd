@@ -2,7 +2,7 @@
 % Please edit documentation in R/generate_date_pattern.R
 \name{generate.date.patterns}
 \alias{generate.date.patterns}
-\title{Generate Date-Pattern Labels for a Year at a Given Temporal Resolution}
+\title{Generate date-pattern labels for a year at a given temporal resolution}
 \usage{
 generate.date.patterns(
   year,

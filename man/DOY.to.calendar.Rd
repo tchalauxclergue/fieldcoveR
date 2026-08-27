@@ -2,7 +2,7 @@
 % Please edit documentation in R/DOY_to_calendar.R
 \name{DOY.to.calendar}
 \alias{DOY.to.calendar}
-\title{Convert Day of Year (DOY) to Calendar Date(s)}
+\title{Convert day of year (DOY) to calendar date(s)}
 \usage{
 DOY.to.calendar(date, year, to.format = "\%d-\%b")
 }
@@ -19,7 +19,7 @@ leap years).}
 Character vector of formatted dates, same length as \code{date}.
 }
 \description{
-Converts day-of-year number(s) (1-366) back to formatted calendar date
+Converts day-of-year number(s) (1-365/366) back to formatted calendar date
 strings for a given year.
 }
 \examples{

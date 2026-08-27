@@ -1,10 +1,10 @@
 ---
-title: "An introduction to CoveR package"
+title: "An introduction to fieldcoveR package"
 output: rmarkdown::html_vignette
 description: |
   General structure of field-wise C-factor calculation.
 vignette: >
-  %\VignetteIndexEntry{An introduction to CoveR package}
+  %\VignetteIndexEntry{An introduction to fieldcoveR package}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---
@@ -28,7 +28,7 @@ library(terra)
 
 ## Introduction
 
-This vignette aims to describe how the `CoveR` package performs crop C-factor following its phenological development and local characteristics (local practices and rainfall erosivity).
+This vignette aims to describe how the `fieldcoveR` package performs crop C-factor following its phenological development and local characteristics (local practices and rainfall erosivity).
 
 First, a step-by-step adaptation of crop phenological development to local practices and computation of C-factor is described. This is followed by the introduction of a set of functions designed to automatically compute C-factor from one crop (`compute.crop.Cfactor()`), one or several crops in a field (`compute.fiel.crop.Cfactor()`), to several crops across several fields (`compute.fields.Cfactor()`).
 
@@ -62,14 +62,14 @@ where $REI_{~i}$ is the relative fraction of the long-term rainfall erosivity du
 For most of the cultivated crop or common situations, it is then possible to find reference annual C-factor in the literature according to regions. Here is an example for C-factor for declared crop in Germany (compiled by Rheinlandpfalz Landesamt für Geologie und Bergau from [Auerswald & Kainz (1998)](https://mediatum.ub.tum.de/1400031), [Auerswald & Schwab (1999)](), [Stumpf & Auerswald (2006)](https://doi.org/10.1007/BF03241348), [TLL (2007)](http://www.tll.de/verstola/content/verstola/methodik/dabag/c-faktor/c-tabelle.html), and [LWK NRW (2012)](https://www.landwirt-schaftskammer.de/landwirtschaft/ackerbau/boden/c-faktoren.htm)):
 
 ```{r}
-ref.Cfactor <- read.csv(system.file("extdata", "KTA_Schluessel_2020_bis_2024_mit_CFaktor.csv", package = "CoveR"))
+ref.Cfactor <- read.csv(system.file("extdata", "KTA_Schluessel_2020_bis_2024_mit_CFaktor.csv", package = "fieldcoveR"))
 
 ref.Cfactor[30:35, c(1, 3, 5)]
 ```
 
 In this dataset, the C-factor were assigned on the basis of annual surveys as part of the InVeKoS program, assuming that a conventional tillage using a plough since tillage techniques is not indicated in InVeKoS records. Therefore, here on a long-term average, "Winter soft wheat" (or Winter Wheat) has a annual C-factor of 0.12.
 
-The following vignette describes the calculation of the C-factor at crop level annual following phenological development using the `CoveR` package.
+The following vignette describes the calculation of the C-factor at crop level annual following phenological development using the `fieldcoveR` package.
 
 
 ### 2. Example dataset
@@ -84,7 +84,7 @@ The package includes a small example area of three fields, used throughout this 
 Since the erosivity is monthly resolved (`resolution.erosivity`), the following calculations are going to follow a *month* time step (`resolution`).
 
 ```{r}
-library(CoveR)
+library(fieldcoveR)
 
 year       <- 2025
 resolution <- "month"
@@ -93,7 +93,7 @@ resolution <- "month"
 The example dataset includes three fields:
 
 ```{r}
-v.fields <- terra::vect(system.file("extdata", "example_parcels_2025.gpkg", package = "CoveR"))
+v.fields <- terra::vect(system.file("extdata", "example_parcels_2025.gpkg", package = "fieldcoveR"))
 
 # Working CRS
 ref.info <- terra::crs(v.fields, describe = TRUE)
@@ -105,7 +105,7 @@ terra::plot(v.fields, col = c("#FFEFC5", "#A0AE71", "#DDAA95"), main = paste0("I
 As a field may carry several crops, the final C-factor of the field is computed as a crop-specific surface-weighted sum of each field/crop combination, after calculating crop C-factor:
 
 ```{r}
-df.fields.crops <- read.csv(system.file("extdata", "example_crop_2025.csv", package = "CoveR"))
+df.fields.crops <- read.csv(system.file("extdata", "example_crop_2025.csv", package = "fieldcoveR"))
 
 df.fields.crops
 ```
@@ -119,10 +119,10 @@ The field `TCC000001` accounts for two crops (*winter spelt* and *silage maize*)
 
 ### 3. Building a dictionary
 
-To link between reference data and study site data, the `CoveR` package relies on a **dictionary** data frame. In the dictionary, every crop (identified with `crop_code` and `crop_name` as in `df.fields.crops`) are associated with the different reference data frame with relevant columns. The foundation of the dictionary can be generated with `dictionary.foundations.builder()`:
+To link between reference data and study site data, the `fieldcoveR` package relies on a **dictionary** data frame. In the dictionary, every crop (identified with `crop_code` and `crop_name` as in `df.fields.crops`) are associated with the different reference data frame with relevant columns. The foundation of the dictionary can be generated with `dictionary.foundations.builder()`:
 
 ```{r, eval = FALSE}
-CoveR::dictionary.foundations.builder(
+fieldcoveR::dictionary.foundations.builder(
   df.fields.crops   = df.fields.crops,
   col.df.crops.type = c("crop_code", "crop_name"),
   save.dir          = save.dir, # need to be defined
@@ -133,7 +133,7 @@ CoveR::dictionary.foundations.builder(
 # in manual mode - run this chunk
 col.df.crops.type <- c("crop_code", "crop_name")
 
-CoveR::dictionary.foundations.builder(
+fieldcoveR::dictionary.foundations.builder(
   df.fields.crops   = df.fields.crops,
   col.df.crops.type = col.df.crops.type
 )
@@ -142,7 +142,7 @@ CoveR::dictionary.foundations.builder(
 We then recommend to manually complete the dictionary according to your reference data, adding the columns used to match each crop against the phenological stage dates (`ref.pheno.data`), the soil loss ratios (`ref.SLR.data`) and the reference annual C-factor (`ref.Cfactor`). Here is the resulting dictionary in this example:
 
 ```{r}
-df.dictionary <- read.csv(system.file("extdata", "example_dictionary.csv", package = "CoveR"))
+df.dictionary <- read.csv(system.file("extdata", "example_dictionary.csv", package = "fieldcoveR"))
 
 df.dictionary
 ```
@@ -158,7 +158,7 @@ The let's focus on the field "TCC000002" for the example:
 target.crop <- c("crop_code" = 115, "crop_name" = "Winter wheat")
 
 # Defining the field polygon vector
-v.parcel <- CoveR::get.parcel.polygon(
+v.parcel <- fieldcoveR::get.parcel.polygon(
   parcel.id   = "TCC000002",
   v.parcels   = v.fields,
   v.id.column = "field.id",
@@ -196,7 +196,7 @@ stage.end   <- "H"  # last stage of the cultivation cycle
 According to the crop type, the soil preparation and harvest methods, or residues management result in varying SLR values across major crop types. Here are soil loss ratios (in %/**p**e**rc**entage) according to the crop (`Cultivation_group`), cultivation type (`Cultivation_type`), previous crop (`Previous_crop`) and phenological stage adapted from [Auerswald et al. (2021)](https://doi.org/10.1016/j.still.2021.105155) (data from [Auerswald and Kainz (1998)](http://refhub.elsevier.com/S0167-1987(21)00228-2/sbref0020) and [Wishmeirer and Smith (1978)](http://refhub.elsevier.com/S0167-1987(21)00228-2/sbref0275))):
 
 ```{r}
-ref.SLR.data <- read.csv(system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "CoveR"), fileEncoding = "UTF-8-BOM")
+ref.SLR.data <- read.csv(system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "fieldcoveR"), fileEncoding = "UTF-8-BOM")
 
 head(ref.SLR.data[, 1:9])
 ```
@@ -209,7 +209,7 @@ In this data set the SLR are indicated as percentage (%) despite the name (i.e. 
 According to the crop, each phenological stage is not reached or performed at the same date. Here is an example of reference phenological stage dates which are typical within Germany as reported by [Auerswald et al. (2021)](https://doi.org/10.1016/j.still.2021.105155) (the table was adapted for code handling):
 
 ```{r}
-ref.pheno.data <- read.csv(system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", package = "CoveR"), fileEncoding = "UTF-8-BOM")
+ref.pheno.data <- read.csv(system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", package = "fieldcoveR"), fileEncoding = "UTF-8-BOM")
 
 head(ref.pheno.data[c(1:3, 16, 20), 1:9])
 ```
@@ -219,7 +219,7 @@ head(ref.pheno.data[c(1:3, 16, 20), 1:9])
 First let's extract phenological dates of the winter wheat, which in the dictionary is associated to the following values used in `ref.pheno.data`:
 
 ```{r}
-crop.info <- CoveR::crop.finder(
+crop.info <- fieldcoveR::crop.finder(
   data    = df.dictionary,
   columns = c("crop_code", "crop_name"), # col.df.crops.type
   values  = target.crop
@@ -234,7 +234,7 @@ Then for the `ref.pheno.data` columns `c("Category", "Group", "Crop")` the value
 col.ref.pheno <- c("Category", "Group", "Crop")
 pheno.values  <- unlist(crop.info[col.ref.pheno])
 
-pheno.dates <- CoveR::crop.finder(
+pheno.dates <- fieldcoveR::crop.finder(
   data    = ref.pheno.data,
   columns = col.ref.pheno,
   values  = pheno.values
@@ -249,7 +249,7 @@ The same crop information gives the row of `ref.SLR.data` to use:
 col.SLR    <- c("Cultivation_group", "Cultivation_type", "Previous_crop")
 SLR.values <- unlist(crop.info[col.SLR])
 
-crop.SLR.ref <- CoveR::crop.finder(
+crop.SLR.ref <- fieldcoveR::crop.finder(
   data    = ref.SLR.data,
   columns = col.SLR,
   values  = SLR.values
@@ -289,7 +289,7 @@ In this example, the data comes from the Julius-Kuhn Institute (JKI), who has a 
 # Defining the coding system
 new.pheno.stage.codes <- c("preparation" = 10, "harvest" = 24)
 
-ref.new.pheno.data <- read.csv(system.file("extdata", "JKI_CropCode.csv", package = "CoveR"), fileEncoding = "UTF-8-BOM")
+ref.new.pheno.data <- read.csv(system.file("extdata", "JKI_CropCode.csv", package = "fieldcoveR"), fileEncoding = "UTF-8-BOM")
 head(ref.new.pheno.data)
 ```
 
@@ -298,7 +298,7 @@ Since the JKI crop coding system (`"Crop"` and `"Code"`) was purposely associate
 ```{r}
 col.new.pheno.val <- c("Code")
 
-new.pheno.data.target <- CoveR::crop.finder(
+new.pheno.data.target <- fieldcoveR::crop.finder(
   data    = ref.new.pheno.data,
   columns = col.ref.pheno,
   values  = pheno.values
@@ -322,26 +322,26 @@ pattern
 The phenological file should then contains all of the `pattern` informations regardless of the order.
 
 ```{r}
-path.to.new.pheno <- system.file("extdata", "phenology", package = "CoveR")
+path.to.new.pheno <- system.file("extdata", "phenology", package = "fieldcoveR")
 
-r.pheno.SB <- CoveR::get.or.cache.raster(
+r.pheno.SB <- fieldcoveR::get.or.cache.raster(
   patterns         = pattern, # file patterns
   path.to.raw      = path.to.new.pheno,
   file.format      = ".tif",
   ref              = v.parcel,
   epsg.code        = ref.epsg.code,
   # save.dir         = save.dir,
-  # cache.subdir     = "CoveR/Phenology",
+  # cache.subdir     = "fieldcoveR/Phenology",
   label            = stage.name,
   verbose          = TRUE
 )
 
 ```
 
-The `get.or.cache.raster()` function compares the CRS of the new phenological stage raster and of the parcel(s) vector, if they differ it automatically reproject the raster to the CRS of the vector. When specifying a `save.dir`, the reprojected raster is saved in a new folder (conventionally `"CoveR/Phenology"`). This new folder is used a 'cache', so, if the file is called again, `get.or.cache.raster()` will check if the file already exist in the cache folder and load it if it is the case. This help to reduce computation.
+The `get.or.cache.raster()` function compares the CRS of the new phenological stage raster and of the parcel(s) vector, if they differ it automatically reproject the raster to the CRS of the vector. When specifying a `save.dir`, the reprojected raster is saved in a new folder (conventionally `"fieldcoveR/Phenology"`). This new folder is used a 'cache', so, if the file is called again, `get.or.cache.raster()` will check if the file already exist in the cache folder and load it if it is the case. This help to reduce computation.
 
 ```{r}
-new.pheno.SB.date <- CoveR::get.parcel.pheno.date(
+new.pheno.SB.date <- fieldcoveR::get.parcel.pheno.date(
   r.pheno        = r.pheno.SB,
   v.parcel       = v.parcel,
   year           = year.focus,
@@ -369,7 +369,7 @@ Remark: Only one of the two dates is enough. Whichever end of the cycle is missi
 ```{r}
 stages.date <- unlist(pheno.dates[all.stages])
 
-ref.durations <- CoveR::pheno.stages.duration(
+ref.durations <- fieldcoveR::pheno.stages.duration(
   stages.date          = stages.date,
   all.stages           = all.stages,
   year                 = year,
@@ -480,7 +480,7 @@ obs.durations <- obs.floor.durations
 The `duration.to.DOY()` function turns those durations back into dates: the cultivation stages are placed by cumulating durations forward from `stage.start`, and the preparation stage(s) by subtracting backwards from it.
 
 ```{r}
-new.stage.dates <- CoveR::duration.to.DOY(
+new.stage.dates <- fieldcoveR::duration.to.DOY(
   stages.duration      = obs.durations,
   new.stage.start.date = new.stage.start.date,
   stage.start          = stage.start,
@@ -506,7 +506,7 @@ new.stage.dates$DOY
 All of the above - matching the crop, computing the durations, rescaling them and rebuilding the dates - is wrapped by `adapt.pheno.dates()`: 
 
 ```{r}
-adapted.pheno <- CoveR::adapt.pheno.dates(
+adapted.pheno <- fieldcoveR::adapt.pheno.dates(
   ref.pheno.data       = ref.pheno.data,
   pheno.columns        = col.ref.pheno,
   pheno.values         = pheno.values,
@@ -548,7 +548,7 @@ The `stage.calendar.DOY()` function expands those phenological stage dates into 
 The `period.focus` argument decides which end of the cycle the `year` refers to: `"harvest"` for the crop harvested during `year`, or `"preparation"` for the crop sown at the end of `year` and harvested the next one.
 
 ```{r}
-stage.calendar <- CoveR::stage.calendar.DOY(
+stage.calendar <- fieldcoveR::stage.calendar.DOY(
   stage.dates  = stage.dates,
   year         = year,
   period.focus = "harvest",
@@ -571,7 +571,7 @@ In this daily calendar, the last stage is prolonged until the end of the year as
 when the period.focus is set to `"preparation"` the `calendar.stage` is focused on stages that occurred during the previous year (here 2024):
 
 ```{r}
-stage.calendar <- CoveR::stage.calendar.DOY(
+stage.calendar <- fieldcoveR::stage.calendar.DOY(
   stage.dates  = stage.dates,
   year         = year - 1L,
   period.focus = "preparation",
@@ -600,7 +600,7 @@ In this `"preparation"` daily calendar, all days before the first stage (here `"
 `fill.in.calendar()` replaces each stage label of the daily calendar by the SLR value of that stage, giving a daily SLR series:
 
 ```{r}
-calendar.SLR.harv <- CoveR::fill.in.calendar(
+calendar.SLR.harv <- fieldcoveR::fill.in.calendar(
   stage.calendar = calendar.stage.harv,
   filling.stages = crop.SLR,
   unnamed        = TRUE,
@@ -614,7 +614,7 @@ calendar.SLR.harv
 And respectively the preparation phase is:
 
 ```{r}
-calendar.SLR.prep <- CoveR::fill.in.calendar(
+calendar.SLR.prep <- fieldcoveR::fill.in.calendar(
   stage.calendar = calendar.stage.prep,
   filling.stages = crop.SLR,
   unnamed        = TRUE,
@@ -630,7 +630,7 @@ calendar.SLR.prep
 The `aggregate.by.resolution()` function aggregates that daily series to the working `resolution` - here the mean SLR of each month, which is the default and the recommended aggregation:
 
 ```{r}
-aggr.SLR.harv <- CoveR::aggregate.by.resolution(
+aggr.SLR.harv <- fieldcoveR::aggregate.by.resolution(
   x            = calendar.SLR.harv,
   year         = focus.year,
   resolution   = resolution,
@@ -646,7 +646,7 @@ aggr.SLR.harv
 And for `"preparation"` period:
 
 ```{r}
-aggr.SLR.prep <- CoveR::aggregate.by.resolution(
+aggr.SLR.prep <- fieldcoveR::aggregate.by.resolution(
   x            = calendar.SLR.prep,
   year         = focus.year - 1L,
   resolution   = resolution,
@@ -671,7 +671,7 @@ To illustrate how the following functions, the `"harvest"` period is going to be
 Rainfall erosivity is provided as one raster per period of the year. `get.parcel.erosivity()` summarises each of them over the parcel and returns one value per period, named after the period labels of the year:
 
 ```{r}
-erosivity.pattern <- CoveR::generate.date.patterns(
+erosivity.pattern <- fieldcoveR::generate.date.patterns(
   year       = year,
   resolution = resolution
 )
@@ -681,25 +681,25 @@ erosivity.pattern
 
 
 ```{r, message=FALSE}
-path.erosivity.data <- system.file("extdata", "erosivity", package = "CoveR")
+path.erosivity.data <- system.file("extdata", "erosivity", package = "fieldcoveR")
 
 # Get erosivity files
 r.erosivity.data <- stats::setNames(lapply(erosivity.pattern, function(x) {
-  CoveR::get.or.cache.raster(
+  fieldcoveR::get.or.cache.raster(
     patterns         = x,
     path.to.raw      = path.erosivity.data,
     file.format      = ".tif",
     ref              = v.fields,
     epsg.code        = ref.epsg.code,
     # save.dir         = save.dir, # to set to use the cache behaviour of the function
-    # cache.subdir     = "CoveR/Erosivity",
+    # cache.subdir     = "fieldcoveR/Erosivity",
     verbose          = FALSE
   )
 }),
 nm = erosivity.pattern)
 
 # Extract field mean erosivity values
-erosivity.values <- CoveR::get.parcel.erosivity(
+erosivity.values <- fieldcoveR::get.parcel.erosivity(
   r.erosivity   = r.erosivity.data,
   v.parcel      = v.parcel,
   year          = focus.year,
@@ -719,7 +719,7 @@ Note: When calculating C-factor on many field, `get.fields.erosivity()` is able 
 The C-factor uses the *relative* erosivity index (REI): the share of the annual erosivity that falls within each period. `relative.by.resolution()` aggregates the series to `resolution` if it is finer (e.g. daily erosivity towards monthly), then divides each period by the annual total:
 
 ```{r}
-REI <- CoveR::relative.by.resolution(
+REI <- fieldcoveR::relative.by.resolution(
   x             = erosivity.values,
   year          = focus.year,
   resolution    = resolution,
@@ -747,7 +747,7 @@ sum(aggr.REI)
 The C-factor of each period is the product of its soil loss ratio (as a ratio, hence the division by 100) and its share of the annual erosivity. `multiply.by.resolution()` performs that product period by period:
 
 ```{r}
-aggr.Cfac.harv <- CoveR::multiply.by.resolution(
+aggr.Cfac.harv <- fieldcoveR::multiply.by.resolution(
   x            = aggr.SLR.harv / 100, # the SLR format is automatically recognised in `comute.crop.Cfactor()`
   y            = aggr.REI,
   resolution   = resolution,
@@ -774,7 +774,7 @@ Below is an example considering a `"preparation"` period in 2025 using the same 
 aggr.REI.prep <- aggr.REI
 names(aggr.REI.prep) <- names(aggr.SLR.prep)
 
-aggr.Cfac.prep <- CoveR::multiply.by.resolution(
+aggr.Cfac.prep <- fieldcoveR::multiply.by.resolution(
   x            = aggr.SLR.prep / 100, # the SLR format is automatically recognised in `comute.crop.Cfactor()`
   y            = aggr.REI.prep,
   resolution   = resolution,
@@ -814,7 +814,7 @@ Cfactor.annual.prep
 Because the REI sums to 1 over the year, this annual value is directly comparable to the reference annual C-factors of `ref.Cfactor`, and the period-wise values can be summed over any sub-period of interest.
 
 ```{r}
-CoveR::crop.finder(
+fieldcoveR::crop.finder(
   data    = ref.Cfactor,
   columns = "Fruchtart_eng",
   values  = "Winter soft wheat"
@@ -831,7 +831,7 @@ In this example, considering the full cultivation of winter wheat (i.e. 0.025 + 
 `compute.crop.Cfactor()` includes all the steps above in a single call: matching the crop in the reference tables, adapting the phenological calendar, filling it with SLR values, aggregating, computing the REI and multiplying the two.
 
 ```{r}
-crop.Cfactor <- CoveR::compute.crop.Cfactor(
+crop.Cfactor <- fieldcoveR::compute.crop.Cfactor(
   year                 = year,
   # Phenology
   ref.pheno.data       = ref.pheno.data,
@@ -885,7 +885,7 @@ Some land uses do not have cultivation cycle to describe or are not described (e
 This value can be found by applying `crop.finder()` on `ref.Cfactor` data frame, using the column shared by the dictionary and the reference table:
 
 ```{r}
-CoveR::crop.finder(
+fieldcoveR::crop.finder(
   data    = ref.Cfactor,
   columns = "Fruchtart_eng",
   values  = "Meadows"
@@ -897,7 +897,7 @@ In the results, such crops carry a value in the annual column (`Cfac.annual_[yea
 Cover crops (`is.cover.crop = TRUE`) are treated slightly differently: when they have no phenological data, a full-year soil cover is assumed rather than falling back on `ref.Cfactor`.
 
 ```{r}
-meadow.Cfactor <- CoveR::compute.crop.Cfactor(
+meadow.Cfactor <- fieldcoveR::compute.crop.Cfactor(
   year                 = year,
   # Phenology
   ref.pheno.data       = ref.pheno.data,
@@ -942,15 +942,15 @@ The `compute.field.crop.Cfactor()` function adds the spatial layer to the previo
 
 ```{r, include = FALSE}
 # needed but not showed in the introduction
-df.dictionary <- system.file("extdata", "example_dictionary.csv", package = "CoveR")
-ref.Cfactor  <- system.file("extdata", "KTA_Schluessel_2020_bis_2024_mit_CFaktor.csv", package = "CoveR")
-ref.pheno.data <- system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", package = "CoveR")
-ref.new.pheno.data <- system.file("extdata", "JKI_CropCode.csv", package = "CoveR")
-ref.SLR.data <- system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "CoveR")
+df.dictionary <- system.file("extdata", "example_dictionary.csv", package = "fieldcoveR")
+ref.Cfactor  <- system.file("extdata", "KTA_Schluessel_2020_bis_2024_mit_CFaktor.csv", package = "fieldcoveR")
+ref.pheno.data <- system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany.csv", package = "fieldcoveR")
+ref.new.pheno.data <- system.file("extdata", "JKI_CropCode.csv", package = "fieldcoveR")
+ref.SLR.data <- system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "fieldcoveR")
 ```
 
 ```{r}
-field.crop.Cfactor <- CoveR::compute.field.crop.Cfactor(
+field.crop.Cfactor <- fieldcoveR::compute.field.crop.Cfactor(
   year                     = year,
   field.id                 = "TCC000002",
   v.parcel                 = v.parcel,
@@ -971,7 +971,7 @@ field.crop.Cfactor <- CoveR::compute.field.crop.Cfactor(
   col.ref.pheno            = col.ref.pheno,
   pheno.date.format        = pheno.date.format,
   # Observed phenology
-  path.to.new.pheno        = system.file("extdata", "phenology", package = "CoveR"),
+  path.to.new.pheno        = system.file("extdata", "phenology", package = "fieldcoveR"),
   new.pheno.stage.codes    = c("preparation" = 10, "harvest" = 24),
   ref.new.pheno.data       = read.csv(ref.new.pheno.data),
   col.new.pheno            = col.ref.pheno,
@@ -980,7 +980,7 @@ field.crop.Cfactor <- CoveR::compute.field.crop.Cfactor(
   ref.SLR.data             = read.csv(ref.SLR.data),
   col.SLR                  = col.SLR,
   # Erosivity
-  path.erosivity.data      = system.file("extdata", "erosivity", package = "CoveR"),
+  path.erosivity.data      = system.file("extdata", "erosivity", package = "fieldcoveR"),
   resolution.erosivity     = resolution,
   # Stages
   all.stages               = all.stages,
@@ -1003,7 +1003,7 @@ If a piece of information is missing - no phenology raster covering the parcel, 
 The `compute.fields.Cfactor()` function runs the previous functions over every field of the study area and every crop declared on it, then aggregates the crops of each field by their cultivated surface.
 
 ```{r}
-results <- CoveR::compute.fields.Cfactor(
+results <- fieldcoveR::compute.fields.Cfactor(
   year                     = year,
   period.focus             = "harvest",
   resolution               = resolution,
@@ -1030,13 +1030,13 @@ results <- CoveR::compute.fields.Cfactor(
   ref.SLR.data             = ref.SLR.data,
   col.SLR                  = col.SLR,
   # Observed phenology
-  path.to.new.pheno        = system.file("extdata", "phenology", package = "CoveR"),
+  path.to.new.pheno        = system.file("extdata", "phenology", package = "fieldcoveR"),
   new.pheno.stage.codes    = c("preparation" = 10, "harvest" = 24),
   ref.new.pheno.data       = ref.new.pheno.data,
   col.new.pheno            = col.ref.pheno,
   col.new.pheno.val        = "Code",
   # Erosivity
-  path.erosivity.data      = system.file("extdata", "erosivity", package = "CoveR"),
+  path.erosivity.data      = system.file("extdata", "erosivity", package = "fieldcoveR"),
   resolution.erosivity     = resolution,
   # Output
   digits.Cfac              = 3,
@@ -1084,13 +1084,13 @@ The function `compute.fields.Cfactor.rotation()` performs both and merges them p
 
 ```{r, include = FALSE}
 # needed but not showed in the introduction
-v.fields.2025 <- system.file("extdata", "example_parcels_2025.gpkg", package = "CoveR")
-v.fields.2026 <- system.file("extdata", "example_parcels_2026.gpkg", package = "CoveR")
-df.fields.crops.2025 <- system.file("extdata", "example_crop_2025.csv", package = "CoveR")
-df.fields.crops.2026 <- system.file("extdata", "example_crop_2026.csv", package = "CoveR")
+v.fields.2025 <- system.file("extdata", "example_parcels_2025.gpkg", package = "fieldcoveR")
+v.fields.2026 <- system.file("extdata", "example_parcels_2026.gpkg", package = "fieldcoveR")
+df.fields.crops.2025 <- system.file("extdata", "example_crop_2025.csv", package = "fieldcoveR")
+df.fields.crops.2026 <- system.file("extdata", "example_crop_2026.csv", package = "fieldcoveR")
 ```
 ```{r, warning=FALSE}
-rotation.2025 <- CoveR::compute.fields.Cfactor.rotation(
+rotation.2025 <- fieldcoveR::compute.fields.Cfactor.rotation(
   year                     = year,
   resolution               = resolution,
   # One entry per year: 'year' feeds the harvest run, 'year + 1' the preparation run
@@ -1119,13 +1119,13 @@ rotation.2025 <- CoveR::compute.fields.Cfactor.rotation(
   ref.SLR.data             = ref.SLR.data,
   col.SLR                  = col.SLR,
   # Observed phenology
-  path.to.new.pheno        = system.file("extdata", "phenology", package = "CoveR"),
+  path.to.new.pheno        = system.file("extdata", "phenology", package = "fieldcoveR"),
   new.pheno.stage.codes    = c("preparation" = 10, "harvest" = 24),
   ref.new.pheno.data       = ref.new.pheno.data,
   col.new.pheno            = col.ref.pheno,
   col.new.pheno.val        = "Code",
   # Erosivity
-  path.erosivity.data      = system.file("extdata", "erosivity", package = "CoveR"),
+  path.erosivity.data      = system.file("extdata", "erosivity", package = "fieldcoveR"),
   resolution.erosivity     = resolution,
   # Output
   # save.dir                 = save.dir,
@@ -1158,7 +1158,7 @@ rotation.2025$field.simplified
 The field/crop loop is embarrassingly parallel: each field is independent of the others. For study areas with many thousands of fields, the function `compute.fields.Cfactor.parallel()` and `compute.fields.Cfactor.rotation.parallel()` distribute that loop over several CPU cores. They accept exactly the same arguments as their sequential counterparts, plus `n.cores`:
 
 ```{r, eval=FALSE}
-results <- CoveR::compute.fields.Cfactor.parallel(
+results <- fieldcoveR::compute.fields.Cfactor.parallel(
   # ... add the same arguments as compute.fields.Cfactor() to run ...
   n.cores = parallel::detectCores() - 1
 )
@@ -1166,7 +1166,7 @@ results <- CoveR::compute.fields.Cfactor.parallel(
 
 
 ```{r, eval=FALSE}
-rotation <- CoveR::compute.fields.Cfactor.rotation.parallel(
+rotation <- fieldcoveR::compute.fields.Cfactor.rotation.parallel(
   # ... add the same arguments as compute.fields.Cfactor.rotation() to run ...
   n.cores = parallel::detectCores() - 1
 )
@@ -1184,11 +1184,11 @@ The `compute.rotations.Cfactor()` function takes the field-level results of seve
 The package ships five years of merged results for a small area, as `compute.fields.Cfactor.rotation()` have saved them:
 
 ```{r}
-rotation.2021 <- read.csv(system.file("extdata", "example_field_merged_2021.csv", package = "CoveR"))
-rotation.2022 <- read.csv(system.file("extdata", "example_field_merged_2022.csv", package = "CoveR"))
-rotation.2023 <- read.csv(system.file("extdata", "example_field_merged_2023.csv", package = "CoveR"))
-rotation.2024 <- read.csv(system.file("extdata", "example_field_merged_2024.csv", package = "CoveR"))
-rotation.2025 <- read.csv(system.file("extdata", "example_field_merged_2025.csv", package = "CoveR"))
+rotation.2021 <- read.csv(system.file("extdata", "example_field_merged_2021.csv", package = "fieldcoveR"))
+rotation.2022 <- read.csv(system.file("extdata", "example_field_merged_2022.csv", package = "fieldcoveR"))
+rotation.2023 <- read.csv(system.file("extdata", "example_field_merged_2023.csv", package = "fieldcoveR"))
+rotation.2024 <- read.csv(system.file("extdata", "example_field_merged_2024.csv", package = "fieldcoveR"))
+rotation.2025 <- read.csv(system.file("extdata", "example_field_merged_2025.csv", package = "fieldcoveR"))
 
 rotation.2021
 ```
@@ -1196,7 +1196,7 @@ rotation.2021
 In the `compute.rotations.Cfactor()` function, each year given to `df.Cfactor` argument can be the complete result list from previous functions, since `$field.simplified` is taken automatically, the `$field.simplified` table itself, or the path to a saved CSV, so results computed in previous sessions can be combined without re-running anything.
 
 ```{r}
-long.term.rotations <- CoveR::compute.rotations.Cfactor(
+long.term.rotations <- fieldcoveR::compute.rotations.Cfactor(
   df.Cfactor             = list(rotation.2021, rotation.2022, rotation.2023, rotation.2024, rotation.2025),
   col.df.crops.type      = c("crop_code", "crop_name"),
   col.df.Cfactor.id      = "field.id",
@@ -1240,7 +1240,7 @@ The field-level table produced above describes each field on its own. `rotations
 The difficulty is that the observation window rarely starts where a rotation does. Two fields can follow the very same three-year cycle and still show different successions, simply because they are one year apart. Grouping the raw successions would count them twice. `rotations.statistics()` therefore calls `rotations.pattern()` first, which reduces every succession to the shortest cycle it repeats and writes that cycle in a canonical form - the same one whatever year the field started from:
 
 ```{r}
-CoveR::rotations.pattern(
+fieldcoveR::rotations.pattern(
   df.rotations = long.term.rotations,
   save.result  = FALSE,
   verbose      = FALSE
@@ -1254,7 +1254,7 @@ Two successions using the same crops in a *different order* remain two rotations
 The statistics are then computed on those patterns:
 
 ```{r}
-local.rotations.patterns <- CoveR::rotations.statistics(
+local.rotations.patterns <- fieldcoveR::rotations.statistics(
   df.rotations = long.term.rotations,
   save.result  = FALSE
 )
@@ -1285,9 +1285,9 @@ The `Cfac.mean` column treats every field alike, whatever its size, and so descr
 The field C-factors computed above can finally be turned into a map. Here the 2025 crop rotation C-factor is rasterised onto the grid of a 5 m digital elevation model given as reference (`r.reference`): the output inherits its resolution, extent and coordinate reference system, so that it can be combined directly with the other RUSLE factors. Everything that is not a field - and every field with no C-factor - is left at the `background` value, `NA` by default.
 
 ```{r}
-r.DEM <- system.file("extdata", "example_parcels_DEM.tif", package = "CoveR")
+r.DEM <- system.file("extdata", "example_parcels_DEM.tif", package = "fieldcoveR")
 
-r.Cfactor.map <- CoveR::rasterise.fields.Cfactor(
+r.Cfactor.map <- fieldcoveR::rasterise.fields.Cfactor(
   v.fields        = v.fields.2025,
   col.v.fields.id = "field.id",
   r.reference     = r.DEM,
@@ -1304,16 +1304,16 @@ terra::plot(r.Cfactor.map, col = terra::map.pal("oranges", 100)) ; terra::text(v
 
 ## Getting help, ideas and citation
 
-This vignette follows one path through the package. Every function has its own documentation page - `?compute.fields.Cfactor`, `?rotations.statistics`, and so on - and the complete list is given by `help(package = "CoveR")`.
+This vignette follows one path through the package. Every function has its own documentation page - `?compute.fields.Cfactor`, `?rotations.statistics`, and so on - and the complete list is given by `help(package = "fieldcoveR")`.
 
-**Help.** If you encounter a bug, please open an [Issue](https://github.com/tchalauxclergue/CoveR/issues) with a minimal reproducible example: the function called, the arguments given, and a small extract of the data that triggers it. Questions on how to apply `CoveR` to a particular data set are equally welcome there.
+**Help.** If you encounter a bug, please open an [Issue](https://github.com/tchalauxclergue/fieldcoveR/issues) with a minimal reproducible example: the function called, the arguments given, and a small extract of the data that triggers it. Questions on how to apply `fieldcoveR` to a particular data set are equally welcome there.
 
-**Ideas.** Suggestions are actively looked for, in particular reference data sets - phenological stage dates, Soil Loss Ratios or annual C-factors - established for regions other than Germany. `CoveR` makes no assumption about where its reference tables come from, so contributed ones can be shipped with the package and make it usable elsewhere. Feature requests and comments on the workflow are just as welcome, as an Issue or by email to [Thomas Chalaux-Clergue (thomas.chalaux@uni-a.de) and Kay Seufferheld (kay.seufferheld@uni-a.de)](mailto:thomas.chalaux@uni-a.de,%20kay.seufferheld@uni-a.de).
+**Ideas.** Suggestions are actively looked for, in particular reference data sets - phenological stage dates, Soil Loss Ratios or annual C-factors - established for regions other than Germany. `fieldcoveR` makes no assumption about where its reference tables come from, so contributed ones can be shipped with the package and make it usable elsewhere. Feature requests and comments on the workflow are just as welcome, as an Issue or by email to [Thomas Chalaux-Clergue (thomas.chalaux@uni-a.de) and Kay Seufferheld (kay.seufferheld@uni-a.de)](mailto:thomas.chalaux@uni-a.de,%20kay.seufferheld@uni-a.de).
 
-**Citation.** If `CoveR` contributed to a publication, please cite it:
+**Citation.** If `fieldcoveR` contributed to a publication, please cite it:
 
 ```{r}
-citation(package = "CoveR")
+citation(package = "fieldcoveR")
 ```
 
 

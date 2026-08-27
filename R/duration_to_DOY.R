@@ -1,4 +1,4 @@
-#' Reconstruct Phenological Stage Dates from Stage Durations
+#' Reconstruct phenological stage dates from stage durations
 #'
 #' Given the duration (in days) of each phenological stage and an observed
 #' anchor date for \code{stage.start} (and optionally \code{stage.end}),

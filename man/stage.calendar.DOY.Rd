@@ -2,7 +2,7 @@
 % Please edit documentation in R/stage_calendar_DOY.R
 \name{stage.calendar.DOY}
 \alias{stage.calendar.DOY}
-\title{Build a Daily Calendar of Phenological Stage Labels for a Year}
+\title{Build a daily calendar of phenological stage labels for a year}
 \usage{
 stage.calendar.DOY(
   stage.dates,

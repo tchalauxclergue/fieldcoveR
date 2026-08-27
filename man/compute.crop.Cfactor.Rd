@@ -2,7 +2,7 @@
 % Please edit documentation in R/compute_crop_Cfactor.R
 \name{compute.crop.Cfactor}
 \alias{compute.crop.Cfactor}
-\title{Compute a Crop's C-Factor from Phenology, SLR and Erosivity}
+\title{Compute a crop's C-factor from phenology, SLR and erosivity}
 \usage{
 compute.crop.Cfactor(
   year,

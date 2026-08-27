@@ -1,4 +1,4 @@
-#' Summarise Fields and C-Factors per Crop Rotation
+#' Summarise fields and C-factors per crop rotation
 #'
 #' @description
 #' Groups the field-level rotations returned by
@@ -211,7 +211,7 @@ rotations.statistics <- function(
 
   if (detect.pattern) {
 
-    df.rotations <- CoveR::rotations.pattern(
+    df.rotations <- fieldcoveR::rotations.pattern(
       df.rotations  = df.rotations,
       col.rotation  = col.rotation,
       col.reference = col.reference,

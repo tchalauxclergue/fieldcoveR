@@ -1,4 +1,4 @@
-#' Generate Date-Pattern Labels for a Year at a Given Temporal Resolution
+#' Generate date-pattern labels for a year at a given temporal resolution
 #'
 #' @description
 #' Builds the set of date-pattern strings (e.g. \code{"2018_01"} for January)

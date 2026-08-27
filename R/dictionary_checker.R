@@ -1,4 +1,4 @@
-#' Check a Crop Dictionary for Errors and Dead-End Combinations
+#' Check a crop dictionary for errors and dead-end combinations
 #'
 #' @description
 #' Audits \code{df.dictionary} for problems that would otherwise only surface
@@ -227,7 +227,7 @@ dictionary.checker <- function(
     }
 
     for (i in seq_len(n)) {
-      match.i <- CoveR::crop.finder(
+      match.i <- fieldcoveR::crop.finder(
         data            = ref.pheno.data,
         columns         = col.ref.pheno,
         values          = unlist(df.dictionary[i, col.ref.pheno, drop = FALSE]),
@@ -265,7 +265,7 @@ dictionary.checker <- function(
     }
 
     for (i in seq_len(n)) {
-      match.i <- CoveR::crop.finder(
+      match.i <- fieldcoveR::crop.finder(
         data            = ref.Cfactor,
         columns         = col.ref.Cfactor,
         values          = unlist(df.dictionary[i, col.ref.Cfactor, drop = FALSE]),
@@ -349,7 +349,7 @@ dictionary.checker <- function(
           if (!is.null(SLR.extra.values)) unlist(extra.grid[g, , drop = FALSE])
         )[col.SLR]
 
-        match.i <- CoveR::crop.finder(
+        match.i <- fieldcoveR::crop.finder(
           data            = ref.SLR.data,
           columns         = col.SLR,
           values          = values.i,

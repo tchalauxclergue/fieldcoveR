@@ -1,4 +1,4 @@
-#' Find a Single File Matching a Set of Patterns
+#' Find a single file matching a set of patterns
 #'
 #' @description
 #' Searches \code{path} for a file whose name matches all of \code{patterns}

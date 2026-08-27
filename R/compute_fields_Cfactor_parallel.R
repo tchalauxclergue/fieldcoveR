@@ -1,4 +1,4 @@
-#' Compute C-Factor for Multiple Fields and Crops (Parallel Version)
+#' Compute C-factor for multiple fields and crops (parallel version)
 #'
 #' @description
 #' Parallel counterpart of \code{\link{compute.fields.Cfactor}}: computes the
@@ -268,7 +268,7 @@ compute.fields.Cfactor.parallel <- function(
   cl <- parallel::makeCluster(n.cores)
   on.exit(parallel::stopCluster(cl), add = TRUE)
 
-  parallel::clusterEvalQ(cl, { library(CoveR); NULL })
+  parallel::clusterEvalQ(cl, { library(fieldcoveR); NULL })
 
 
 
@@ -285,7 +285,7 @@ compute.fields.Cfactor.parallel <- function(
       resolution.erosivity <- resolution
     }
 
-    erosivity.pattern <- CoveR::generate.date.patterns(
+    erosivity.pattern <- fieldcoveR::generate.date.patterns(
       year       = year,
       resolution = resolution.erosivity,
       verbose    = verbose.detailed
@@ -295,14 +295,14 @@ compute.fields.Cfactor.parallel <- function(
     ref.epsg.code <- paste0(ref.info$authority, ref.info$code)
 
     r.erosivity.data <- stats::setNames(lapply(erosivity.pattern, function(x) {
-      CoveR::get.or.cache.raster(
+      fieldcoveR::get.or.cache.raster(
         patterns         = x,
         path.to.raw      = path.erosivity.data,
         file.format      = r.file.format,
         ref              = v.fields,
         epsg.code        = ref.epsg.code,
         save.dir         = save.dir,
-        cache.subdir     = "CoveR/Erosivity",
+        cache.subdir     = "fieldcoveR/Erosivity",
         verbose          = verbose,
         verbose.detailed = verbose.detailed
       )
@@ -320,7 +320,7 @@ compute.fields.Cfactor.parallel <- function(
 
   # Erosivity extraction is itself parallelised across periods (independent
   # terra::extract() calls), reusing the cluster set up above.
-  all.fields.erosivity <- CoveR::get.fields.erosivity.parallel(
+  all.fields.erosivity <- fieldcoveR::get.fields.erosivity.parallel(
     r.erosivity     = r.erosivity.data,
     v.fields        = v.fields.obs,
     col.v.fields.id = col.v.fields.id,
@@ -374,7 +374,7 @@ compute.fields.Cfactor.parallel <- function(
 
   process.one.field <- function(fid) {
 
-    v.parcel <- CoveR::get.parcel.polygon(
+    v.parcel <- fieldcoveR::get.parcel.polygon(
       parcel.id   = fid,
       v.parcels   = v.fields,
       v.id.column = col.v.fields.id,
@@ -398,7 +398,7 @@ compute.fields.Cfactor.parallel <- function(
       target.Cfac <- tryCatch(
         expr = {
 
-          crop.info <- unlist(CoveR::crop.finder(
+          crop.info <- unlist(fieldcoveR::crop.finder(
             data    = df.dictionary,
             columns = col.dictionary,
             values  = target.crop[col.dictionary]
@@ -406,7 +406,7 @@ compute.fields.Cfactor.parallel <- function(
 
           SLR.values <- crop.info[col.SLR]
 
-          do.call(CoveR::compute.field.crop.Cfactor, c(
+          do.call(fieldcoveR::compute.field.crop.Cfactor, c(
             list(
               year                     = year.focus,
               field.id                 = fid,
@@ -546,7 +546,7 @@ compute.fields.Cfactor.parallel <- function(
   # Standardize columns
   all.columns <- unique(unlist(lapply(all.field.cultivation, names)))
 
-  date.pattern <- CoveR::generate.date.patterns(
+  date.pattern <- fieldcoveR::generate.date.patterns(
     year       = year,
     resolution = resolution,
     sep        = "-",
@@ -608,7 +608,7 @@ compute.fields.Cfactor.parallel <- function(
 
   # ----- Calculate relative C factors -----
 
-  df.field.cultivation.rel <- CoveR::relative.crop.Cfactor(
+  df.field.cultivation.rel <- fieldcoveR::relative.crop.Cfactor(
     df.field.cultivation = df.field.cultivation,
     resolution           = resolution,
     col.df.crops.type    = col.df.crops.type,
@@ -618,7 +618,7 @@ compute.fields.Cfactor.parallel <- function(
     digits.Cfac          = digits.Cfac
   )
 
-  df.field.cultivation.rel.simp <- CoveR::simplify.fields.Cfactor(
+  df.field.cultivation.rel.simp <- fieldcoveR::simplify.fields.Cfactor(
     df.field.cultivation.rel = df.field.cultivation.rel,
     resolution               = resolution,
     col.df.crops.type        = col.df.crops.type,

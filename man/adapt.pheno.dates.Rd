@@ -2,7 +2,7 @@
 % Please edit documentation in R/adapt_pheno_dates.R
 \name{adapt.pheno.dates}
 \alias{adapt.pheno.dates}
-\title{Adapt Reference Phenological Stage Dates to an Observed Cultivation Cycle}
+\title{Adapt reference phenological stage dates to an observed cultivation cycle}
 \usage{
 adapt.pheno.dates(
   ref.pheno.data,

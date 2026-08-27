@@ -2,7 +2,7 @@
 % Please edit documentation in R/parcel_raster_value.R
 \name{parcel.raster.value}
 \alias{parcel.raster.value}
-\title{Summarise a Raster's Values Within a Parcel}
+\title{Summarise a raster's values within a parcel}
 \usage{
 parcel.raster.value(
   r.value,

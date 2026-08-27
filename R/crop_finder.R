@@ -1,4 +1,4 @@
-#' Find Row(s) in a Reference Table Matching a Set of Column-Value Pairs
+#' Find row(s) in a reference table matching a set of column-value pairs
 #'
 #' Filters \code{data} to the row(s) where every column in \code{columns}
 #' equals its corresponding entry in \code{values} (logical AND across all

@@ -1,4 +1,4 @@
-#' Recognise the Underlying Pattern of a Crop Succession
+#' Recognise the underlying pattern of a crop succession
 #'
 #' @description
 #' Finds, for every field of a \code{\link{compute.rotations.Cfactor}}

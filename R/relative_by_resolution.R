@@ -1,4 +1,4 @@
-#' Compute Period-Relative Shares of an Annual Total
+#' Compute period-relative shares of an annual total
 #'
 #' Aggregates \code{x} to the requested \code{resolution} (if not already at
 #' that resolution) and expresses each period's aggregated value as a fraction
@@ -66,7 +66,7 @@ relative.by.resolution <- function(
 
   # ----- Determine whether `x` is already at target resolution -----
 
-  expected.labels <- CoveR::period.labeller(
+  expected.labels <- fieldcoveR::period.labeller(
     year       = year,
     resolution = resolution,
     type       = "label"
@@ -85,7 +85,7 @@ relative.by.resolution <- function(
     x.agg <- x[expected.labels.unique]
   } else {
     # aggregate finer-resolution `x` up to `resolution`
-    x.agg <- CoveR::aggregate.by.resolution(
+    x.agg <- fieldcoveR::aggregate.by.resolution(
       x            = x,
       year         = year,
       resolution   = resolution,

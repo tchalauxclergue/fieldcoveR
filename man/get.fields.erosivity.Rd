@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_fields_erosivity.R
 \name{get.fields.erosivity}
 \alias{get.fields.erosivity}
-\title{Extract Period-Wise Rainfall Erosivity Values for All Fields at Once}
+\title{Extract period-wise rainfall erosivity values for all fields at once}
 \usage{
 get.fields.erosivity(
   r.erosivity,
