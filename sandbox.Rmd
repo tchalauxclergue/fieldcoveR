@@ -1,5 +1,5 @@
 ---
-title: "CoveR sandbox"
+title: "fieldcoveR sandbox"
 author: "Thomas Chalaux-Clergue"
 date: "2025-11-16"
 output: html_document
@@ -8,7 +8,7 @@ output: html_document
 ```{r setup}
 library(terra)
 library(SedConnectivity)
-library(CoveR)
+library(fieldcoveR)
 ```
 
 
@@ -21,10 +21,10 @@ The `adapt.pheno.dates` function adapt reference phenological stages dates to ne
 The function returns a labelled vector containing the crop informations (as defined with `pheno.columns` and `phemo.values`), the cultivation year, the starting and ending dates (here: `Date.obs_SB` and `Date.obs_H`), duration of cultivation in days (`Cultiv.dur.obs_days`), if the crop is `overwintering`, the relative duration of each phenological stages (`Rel.dur_...`)
 
 ```{r, eval=FALSE}
-pheno.data.WinterWheat <- CoveR::adapt.pheno.dates(
-  ref.pheno.data       = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"),
-  pheno.columns        = c("Group", "Category", "Crop"),
-  pheno.values         = c("Small grain", "Fall cereals", "Wheat"),
+pheno.data.WinterWheat <- fieldcoveR::adapt.pheno.dates(
+  ref.pheno.data       = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"),
+  pheno.columns        = c("Category", "Group", "Crop"),
+  pheno.values         = c("Winter crop", "Small grain",  "Wheat"),
   new.stage.start.date = "05-Oct", # start stage
   new.stage.end.date   = "26-Jul", # final stage
   stage.start          = "SB",
@@ -45,8 +45,8 @@ pheno.data.WinterWheat
 Example of skipping stage:
 
 ```{r, eval=FALSE}
-pheno.data.SpringSpelt <- CoveR::adapt.pheno.dates(
-  ref.pheno.data       = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"),
+pheno.data.SpringSpelt <- fieldcoveR::adapt.pheno.dates(
+  ref.pheno.data       = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"),
   pheno.columns        = c("Group", "Category", "Crop"),
   pheno.values         = c("Field pea", "Row crops", "Field pea"),
   new.stage.start.date = "15-Mar", # start stage
@@ -84,14 +84,14 @@ crop.requests <- data.frame(
 # ----------- Step 2: Load reference data once -----------
 
 ref.data <- read.csv(
-  "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"
+  "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"
 )
 
 # ----------- Step 3: Iterate over crops -----------
 
 results.list <- Map(
   function(Group, Category, Crop, date.SS, date.FS, year) {
-    CoveR::adapt.pheno.dates(
+    fieldcoveR::adapt.pheno.dates(
       ref.pheno.data       = ref.data,
       pheno.columns        = c("Group", "Category", "Crop"),
       pheno.values         = c(Group, Category, Crop),
@@ -133,14 +133,19 @@ results.all
 Convert the stages 
 
 ```{r, eval=FALSE}
-calendar.WinterWheat.DOY.2015 <- CoveR::stage.calendar.DOY(
-  stage.dates = pheno.data.WinterWheat[paste0("Date.obs_", c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"))],
+
+adapted.stages <- paste0("Date.obs_", all.stages)
+pheno.stage.dates <- pheno.data.WinterWheat[adapted.stages]
+names(pheno.stage.dates) <- c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")
+
+calendar.WinterWheat.DOY.2015 <- fieldcoveR::stage.calendar.DOY(
+  stage.dates = pheno.stage.dates,
   year = 2015,
-  period.focus = "end",
+  period.focus = "harvest",
   stage.labels = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
   stage.start = "Date.obs_SB",
   stage.end = "Date.obs_H",
-  date.format  = "%Y-%m-%d", # "%d-%b"
+  date.format  = "%Y-%m-%d",
   return.year = TRUE,
   verbose = TRUE
 )
@@ -151,10 +156,10 @@ calendar.WinterWheat.DOY.2015
 Or to focus on the first period of the cultivation, which is the previous year since the winter wheat is an overwintering crop. Before the first stage when no stage are observed the value is NA.
 
 ```{r, eval=FALSE}
-calendar.WinterWheat.DOY.2014 <- CoveR::stage.calendar.DOY(
+calendar.WinterWheat.DOY.2014 <- fieldcoveR::stage.calendar.DOY(
   stage.dates = pheno.data.WinterWheat[paste0("Date.obs_", c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"))],
   year = 2015,
-  period.focus = "start",
+  period.focus = "preparation",
   stage.labels = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
   stage.start = "Date.obs_SB",
   stage.end = "Date.obs_H",
@@ -172,8 +177,8 @@ calendar.WinterWheat.DOY.2014
 Extract the SLR values for this crop. 
 
 ```{r, eval=FALSE}
-row.SLR.SmallGrainConv <- CoveR::crop.finder(
-  data    = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv"),
+row.SLR.SmallGrainConv <- fieldcoveR::crop.finder(
+  data    = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv"),
   columns = c("Crop", "Cultivation_type", "Previous_crop"),
   values  = c("Small grain", "conventional", "")
 )
@@ -183,7 +188,7 @@ row.SLR.SmallGrainConv
 
 
 ```{r, eval=FALSE}
-calendar.SLR.WinterWheat.2015 <- CoveR::fill.in.calendar(
+calendar.SLR.WinterWheat.2015 <- fieldcoveR::fill.in.calendar(
   stage.calendar = calendar.WinterWheat.DOY.2015$calendar,
   filling.stages = row.SLR.SmallGrainConv[c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")] |> unlist(),
   unnamed = TRUE,
@@ -199,7 +204,7 @@ Here since the filling values are percentages, this allows to use integer format
 object.size(calendar.SLR.WinterWheat.2015)
 ```
 ```{r, eval=FALSE}
-calendar.SLR.WinterWheat.2015 <- CoveR::fill.in.calendar(
+calendar.SLR.WinterWheat.2015 <- fieldcoveR::fill.in.calendar(
   stage.calendar = calendar.WinterWheat.DOY.2015$calendar,
   filling.stages = row.SLR.SmallGrainConv[c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")] |> unlist(),
   unnamed = TRUE,
@@ -213,7 +218,7 @@ Which is about two times smaller. This because float are 8 bytes while integer a
 Following example of SLR values for the first part of the cultivation phase
 
 ```{r, eval=FALSE}
-calendar.SLR.WinterWheat.2014 <- CoveR::fill.in.calendar(
+calendar.SLR.WinterWheat.2014 <- fieldcoveR::fill.in.calendar(
   stage.calendar = calendar.WinterWheat.DOY.2014$calendar,
   filling.stages = row.SLR.SmallGrainConv[c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")] |> unlist(),
   unnamed = TRUE,
@@ -230,7 +235,7 @@ calendar.SLR.WinterWheat.2014
 The function `aggregate.by.resolution` allows to aggregate the calendar values according to the selected `resolution` (day, week, 2 week, month, 2-month, 4-month, 6-month, year), and following a defined function (`FUN`)
 
 ```{r, eval=FALSE}
-SLR.WinterWheat.2015 <- CoveR::aggregate.by.resolution(
+SLR.WinterWheat.2015 <- fieldcoveR::aggregate.by.resolution(
   x            = calendar.SLR.WinterWheat.2015,
   year         = 2015,
   resolution   = "month",
@@ -245,7 +250,7 @@ SLR.WinterWheat.2015
 Example for 2 months aggregation. The label is the year and the first month of the aggregation
 
 ```{r, eval=FALSE}
-CoveR::aggregate.by.resolution(
+fieldcoveR::aggregate.by.resolution(
   x            = calendar.SLR.WinterWheat.2015,
   year         = 2015,
   resolution   = "2-month",
@@ -260,7 +265,7 @@ CoveR::aggregate.by.resolution(
 So when setting `na.rp = TRUE` the month September goes from 32 to 3, because the first stage (`F`) was `"05-Oct"`
 
 ```{r, eval=FALSE}
-SLR.WinterWheat.2014 <- CoveR::aggregate.by.resolution(
+SLR.WinterWheat.2014 <- fieldcoveR::aggregate.by.resolution(
   x          = calendar.SLR.WinterWheat.2014,
   year       = 2014,
   resolution = "month",
@@ -274,7 +279,7 @@ SLR.WinterWheat.2014
 ```
 
 ```{r, eval=FALSE}
-SLR.WinterWheat.2014 <- CoveR::aggregate.by.resolution(
+SLR.WinterWheat.2014 <- fieldcoveR::aggregate.by.resolution(
   x          = calendar.SLR.WinterWheat.2014,
   year       = 2014,
   resolution = "month",
@@ -293,9 +298,9 @@ SLR.WinterWheat.2014
 ### Monthly erosivity
 
 ```{r, eval=FALSE}
-daily.erosivity.2015 <- CoveR::simulate.daily.erosivity(year = 2015, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 10)
+daily.erosivity.2015 <- fieldcoveR::simulate.daily.erosivity(year = 2015, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 10)
 
-monthly.erosivity.2015 <- CoveR::aggregate.by.resolution(
+monthly.erosivity.2015 <- fieldcoveR::aggregate.by.resolution(
   x          = daily.erosivity.2015,
   year       = 2015,
   resolution = "month",
@@ -309,9 +314,9 @@ monthly.erosivity.2015 ; sum(daily.erosivity.2015)
 ```
 
 ```{r, eval=FALSE}
-daily.erosivity.2014 <- CoveR::simulate.daily.erosivity(year = 2014, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 97)
+daily.erosivity.2014 <- fieldcoveR::simulate.daily.erosivity(year = 2014, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 97)
 
-monthly.erosivity.2014 <- CoveR::aggregate.by.resolution(
+monthly.erosivity.2014 <- fieldcoveR::aggregate.by.resolution(
   x          = daily.erosivity.2014,
   year       = 2014,
   resolution = "month",
@@ -328,7 +333,7 @@ monthly.erosivity.2014 ; sum(daily.erosivity.2014)
 The function `relative.by.resolution` compute the relative proportion of each temporal `resolution` step over the year. If the data provided is not following the temporal resolution yet it is aggregated (`aggregate.FUN = sum`) following the `resolution`. The result is then a ratio
 
 ```{r, eval=FALSE}
-REI.2015 <- CoveR::relative.by.resolution(
+REI.2015 <- fieldcoveR::relative.by.resolution(
     x             = monthly.erosivity.2015,
     year          = 2015,
     resolution    = "month",
@@ -343,7 +348,7 @@ REI.2015
 Then this generated January 2015 represents 7.09 % of the annual erosivity (here equal to 406.1).
 
 ```{r, eval=FALSE}
-REI.2014 <- CoveR::relative.by.resolution(
+REI.2014 <- fieldcoveR::relative.by.resolution(
     x             = monthly.erosivity.2014,
     year          = 2014,
     resolution    = "month",
@@ -363,7 +368,7 @@ While it represents 4.99 % in this generated January 2014.
 
 
 ```{r, eval=FALSE}
-Cfac.WinterWheat.2015 <- CoveR::multiply.by.resolution(
+Cfac.WinterWheat.2015 <- fieldcoveR::multiply.by.resolution(
   x = SLR.WinterWheat.2015 / 100, # should be a ratio
   y = REI.2015,
   resolution = "month",
@@ -379,7 +384,7 @@ sum(Cfac.WinterWheat.2015) # the C factor for 2015
 
 
 ```{r, eval=FALSE}
-Cfac.WinterWheat.2014 <- CoveR::multiply.by.resolution(
+Cfac.WinterWheat.2014 <- fieldcoveR::multiply.by.resolution(
   x = SLR.WinterWheat.2014 / 100, # should be a ratio
   y = REI.2014,
   resolution = "month",
@@ -398,11 +403,11 @@ Interestingly, although just few months are cultivated in 2014, their relatively
 ## C factor calculation
 
 ```{r, eval=FALSE}
-ref.pheno.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv")
-ref.SLR.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv")
-daily.erosivity.2015 <- CoveR::simulate.daily.erosivity(year = 2015, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 10)
+ref.pheno.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv")
+ref.SLR.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv")
+daily.erosivity.2015 <- fieldcoveR::simulate.daily.erosivity(year = 2015, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 10)
 
-CoveR::compute.crop.Cfactor(
+fieldcoveR::compute.crop.Cfactor(
   ref.pheno.data       = ref.pheno.data,
   pheno.columns        = c("Group", "Category", "Crop"),
   pheno.values         = c("Small grain", "Fall cereals", "Wheat"),
@@ -435,11 +440,11 @@ CoveR::compute.crop.Cfactor(
 
 
 ```{r, eval=FALSE}
-ref.pheno.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv")
-ref.SLR.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv")
-daily.erosivity.2014 <- CoveR::simulate.daily.erosivity(year = 2014, p.rain = 0.05, peak.doy = 20, seasonal.amplitude = 1, seed = 10)
+ref.pheno.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv")
+ref.SLR.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv")
+daily.erosivity.2014 <- fieldcoveR::simulate.daily.erosivity(year = 2014, p.rain = 0.05, peak.doy = 20, seasonal.amplitude = 1, seed = 10)
 
-CoveR::compute.crop.Cfactor(
+fieldcoveR::compute.crop.Cfactor(
   ref.pheno.data       = ref.pheno.data,
   pheno.columns        = c("Group", "Category", "Crop"),
   pheno.values         = c("Small grain", "Fall cereals", "Wheat"),
@@ -473,11 +478,11 @@ CoveR::compute.crop.Cfactor(
 
 
 ```{r, eval=FALSE}
-ref.pheno.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv")
-ref.SLR.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv")
-daily.erosivity.2015 <- CoveR::simulate.daily.erosivity(year = 2015, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 10)
+ref.pheno.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv")
+ref.SLR.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv")
+daily.erosivity.2015 <- fieldcoveR::simulate.daily.erosivity(year = 2015, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 10)
 
-CoveR::compute.crop.Cfactor(
+fieldcoveR::compute.crop.Cfactor(
   ref.pheno.data       = ref.pheno.data,
   pheno.columns        = c("Group", "Category", "Crop"),
   pheno.values         = c("Maize", "Row crops", "Maize"),
@@ -511,11 +516,11 @@ CoveR::compute.crop.Cfactor(
 Case for a cover crop
 
 ```{r, eval=FALSE}
-ref.pheno.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv")
-ref.SLR.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv")
-daily.erosivity.2015 <- CoveR::simulate.daily.erosivity(year = 2015, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 10)
+ref.pheno.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv")
+ref.SLR.data <- read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv")
+daily.erosivity.2015 <- fieldcoveR::simulate.daily.erosivity(year = 2015, p.rain = 0.10, peak.doy = 30, seasonal.amplitude = 1, seed = 10)
 
-CoveR::compute.crop.Cfactor(
+fieldcoveR::compute.crop.Cfactor(
   ref.pheno.data       = ref.pheno.data,
   pheno.columns        = c("Group", "Category", "Crop"),
   pheno.values         = c("", "", ""), # <------------------------------------------------------------
@@ -569,7 +574,7 @@ path.invekos.2014 <- "C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Processed
 v.invekos.2014 <- terra::vect(path.invekos.2014)
 
 for (fid in field.ids) {
-  parcel.polygon[[fid]] <- CoveR::get.parcel.polygon(
+  parcel.polygon[[fid]] <- fieldcoveR::get.parcel.polygon(
     parcel.id   = fid,
     v.parcels   = path.invekos.2014,
     v.id.column = "fid_",
@@ -594,7 +599,7 @@ for (fid in field.ids) {
 Crash because the CRS do not fit
 
 ```{r, eval=FALSE}
-CoveR::parcel.raster.value(
+fieldcoveR::parcel.raster.value(
   r.value                = "C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/202/DOY_202-10_2015.tif",
   v.parcel               = parcel.polygon[[1]],
   FUN                    = "mean",
@@ -610,7 +615,7 @@ for (file in c("DOY_202-10_2015", "DOY_202-24_2015")) {
   SedConnectivity::r.reproject(
     r             = file.path("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022/202", paste0(file, ".tif")),
     crs.to        = parcel.polygon[[1]],
-    output.path   = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/CoveR/Phenology",
+    output.path   = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/fieldcoveR/Phenology",
     file.name     = paste0(file, "_EPSG25832.tif"),
     return.result = FALSE
   )
@@ -621,16 +626,16 @@ for (file in c("DOY_202-10_2015", "DOY_202-24_2015")) {
 
 
 ```{r, eval=FALSE}
-new.SB.202.2014 <- CoveR::get.parcel.pheno.date(
-  r.pheno        = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/CoveR/Phenology/DOY_202-10_2015_EPSG25832.tif",
+new.SB.202.2014 <- fieldcoveR::get.parcel.pheno.date(
+  r.pheno        = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/fieldcoveR/Phenology/DOY_202-10_2015_EPSG25832.tif",
   v.parcel       = parcel.polygon[[1]],
   year           = 2014,
   date.to.format = "%d-%b",
   verbose        = FALSE
 )
 
-new.H.202.2015 <- CoveR::get.parcel.pheno.date(
-  r.pheno        = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/CoveR/Phenology/DOY_202-24_2015_EPSG25832.tif",
+new.H.202.2015 <- fieldcoveR::get.parcel.pheno.date(
+  r.pheno        = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/fieldcoveR/Phenology/DOY_202-24_2015_EPSG25832.tif",
   v.parcel       = parcel.polygon[[1]],
   year           = 2015,
   date.to.format = "%d-%b",
@@ -671,7 +676,7 @@ for (file in file.names) {
   SedConnectivity::r.reproject(
     r             = file.path("C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/RUSLE_factors/Bavaria/long_term_average/2022/Landesanstalt_fuer_Landwirtschaft_LfL/Time_series_data/BY_Rfac_Raster", paste0(file, ".tif")),
     crs.to        = parcel.polygon[[1]],
-    output.path   = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/CoveR/Erosivity",
+    output.path   = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/fieldcoveR/Erosivity",
     file.name     = paste0(file, "_EPSG25832.tif"),
     return.result = FALSE
   )
@@ -687,8 +692,8 @@ monthly.ero <- list()
 # for (y in c(2014, 2015)) {
 for (y in c(2014:2015)) {
   
-  monthly.ero[[as.character(y)]] <- CoveR::get.parcel.erosivity(
-    r.erosivity   = file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/CoveR/Erosivity",sprintf("Rfac_Raster_%d_%s_EPSG25832.tif", y, sprintf("%02d", 1:12))),
+  monthly.ero[[as.character(y)]] <- fieldcoveR::get.parcel.erosivity(
+    r.erosivity   = file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/fieldcoveR/Erosivity",sprintf("Rfac_Raster_%d_%s_EPSG25832.tif", y, sprintf("%02d", 1:12))),
     v.parcel      = parcel.polygon[[1]],
     year          = y,
     resolution    = "month",
@@ -709,8 +714,8 @@ monthly.ero
 
 
 ```{r}
-CoveR::compute.crop.Cfactor(
-  ref.pheno.data       = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"),
+fieldcoveR::compute.crop.Cfactor(
+  ref.pheno.data       = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"),
   pheno.columns        = c("Category", "Group", "Crop"),
   pheno.values         = c("Row crop", "Silage maize", "Silage maize"),
   new.stage.start.date = "23-Apr",
@@ -720,7 +725,7 @@ CoveR::compute.crop.Cfactor(
   year                 = 2019,
   period.focus         = "end",
   pheno.date.format    = "%d-%b",
-  ref.SLR.data         = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv"),
+  ref.SLR.data         = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv"),
   SLR.columns          = c("Group", "Cultivation_type", "Previous_crop"),
   SLR.values           = c("Silage maize", "conventional", ""),
   dt.erosivity         = c("2019-01" = 3, "2019-02" = 1, "2019-03" = 2, "2019-04" = 36, "2019-05" = 30, "2019-06" = 30, "2019-07" = 5, "2019-08" = 31, "2019-09" = 10, "2019-10" = 10, "2019-11" = 1, "2019-12" = 3),
@@ -750,7 +755,7 @@ CoveR::compute.crop.Cfactor(
 ```{r, eval=FALSE}
 # ts <- Sys.time()
 profvis::profvis({
-  CoveR::compute.field.crop.Cfactor(
+  fieldcoveR::compute.field.crop.Cfactor(
   year                  = 2022,
   field.id              = "DEBYLI8648000009",
   v.parcel              = v.parcel.test,
@@ -760,10 +765,10 @@ profvis::profvis({
   dictionary.columns    = c("Nutzung_code", "Nutzung_besch"),
   col.dictionary.is.cov    = "is_cover_crop",
   col.dictionary.is.ovwint = "Overwintering",
-  ref.pheno.data        = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"),
+  ref.pheno.data        = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany.csv"),
   pheno.columns         = c("Group", "Category", "Crop"),
   pheno.date.format     = "%d-%b",
-  ref.new.pheno.data    = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/JKI_CropCode.csv"),
+  ref.new.pheno.data    = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/JKI_CropCode.csv"),
   new.pheno.columns     = c("Group", "Category", "Crop"),
   path.to.new.pheno     = "C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022",
   new.pheno.file.format = ".tif",
@@ -780,7 +785,7 @@ profvis::profvis({
   erosivity.resolution  = "month",
   erosivity.pattern     = NULL,
   erosivity.sep         = "_",
-  ref.SLR.data          = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv"),
+  ref.SLR.data          = read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv"),
   SLR.columns           = c("Crop_group", "Cultivation_type", "Previous_crop"),
   SLR.values            = c("Cultivation_type" = "conventional", "Previous_crop" = ""),
   pheno.skip.format     = "n.r.",
@@ -789,7 +794,7 @@ profvis::profvis({
   stage.end.duration    = 1L,
   digits.rel            = 4,
   round.Cfac            = 2,
-  save.dir              = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata",
+  save.dir              = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata",
   verbose               = FALSE,
   verbose.detailed      = FALSE,
   verbose.inner         = FALSE,
@@ -814,33 +819,33 @@ library(dplyr)
 
 for (file in c("2017", "2018", "2019")) {
   
-  # tempo <- read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata", paste0("Nutzung_", file, ".csv")))
+  # tempo <- read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata", paste0("Nutzung_", file, ".csv")))
   # filtered <- tempo %>% dplyr::filter(fid %in% all.fids)
-  # write.csv(filtered, file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata", paste0("Nutzung_subGlonn_", file, ".csv")), row.names = FALSE)
+  # write.csv(filtered, file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata", paste0("Nutzung_subGlonn_", file, ".csv")), row.names = FALSE)
   
   
-  # tempo <- read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata", paste0("AUM_", file, ".csv")))
+  # tempo <- read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata", paste0("AUM_", file, ".csv")))
   # filtered <- tempo %>% dplyr::filter(fid %in% all.fids)
-  # write.csv(filtered, file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata", paste0("AUM_subGlonn_", file, ".csv")), row.names = FALSE)
+  # write.csv(filtered, file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata", paste0("AUM_subGlonn_", file, ".csv")), row.names = FALSE)
   
-  tempo <- read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata", paste0("OEVF_", file, ".csv")))
+  tempo <- read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata", paste0("OEVF_", file, ".csv")))
   filtered <- tempo %>% dplyr::filter(fid %in% all.fids)
-  write.csv(filtered, file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata", paste0("OEVF_subGlonn_", file, ".csv")), row.names = FALSE)
+  write.csv(filtered, file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata", paste0("OEVF_subGlonn_", file, ".csv")), row.names = FALSE)
   
   tempo <- NULL
   filtered <- NULL
 }
 
-# read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/OEVF_subGlonn_2018.csv")
+# read.csv("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/OEVF_subGlonn_2018.csv")
 ```
 
 
 
 ```{r, eval=FALSE}
 dt.Nutzung <- dplyr::bind_rows(
-  read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/Nutzung_subGlonn_2017.csv")),
-  read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/Nutzung_subGlonn_2018.csv")),
-  read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/Nutzung_subGlonn_2019.csv"))
+  read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/Nutzung_subGlonn_2017.csv")),
+  read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/Nutzung_subGlonn_2018.csv")),
+  read.csv(file.path("C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/Nutzung_subGlonn_2019.csv"))
 )
 
 crop.types <- dt.Nutzung %>%
@@ -859,7 +864,7 @@ crop.types$nutz_besch_en <- traducteur(
 )$nutz_besch_en
 
 
-write.csv(crop.types, "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/InVeKos_subGlonn_code_translation.csv", row.names = FALSE)
+write.csv(crop.types, "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/InVeKos_subGlonn_code_translation.csv", row.names = FALSE)
 ```
 
 
@@ -868,7 +873,7 @@ write.csv(crop.types, "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdat
 ### Harvest period
 
 ```{r}
-dt.2018.harvest <- CoveR::compute.fields.Cfactor(
+dt.2018.harvest <- fieldcoveR::compute.fields.Cfactor(
     year                  = 2018,
     period.focus          = "harvest",
     resolution            = "month",
@@ -1101,36 +1106,163 @@ verbose              = verbose.inner
 
 
 
-### Preparation period
-
 ```{r}
-dt.2018.preparation <- CoveR::compute.fields.Cfactor(
+dt.2018.harvest <- fieldcoveR::compute.fields.Cfactor(
     year                  = 2018,
-    period.focus          = "preparation",
+    period.focus          = "harvest",
     resolution            = "month",
     # Polygons information
-    v.fields              = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/ATKIS_INVEKOS_subGlonn_2018_EPSG25832.gpkg",
+    # v.fields              = file.path(getwd(), "inst/tempdata/ATKIS_INVEKOS_testthat_2018_EPSG25832.gpkg"),
+    v.fields              = file.path(getwd(), "inst/tempdata/ATKIS_INVEKOS_subGlonn_2018_EPSG25832.gpkg"),
     col.v.fields.id       = "fid_",
     # Crop information
-    df.fields.crops       = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/Nutzung_subGlonn_2018.csv",
+    df.fields.crops       = file.path(getwd(), "inst/tempdata/Nutzung_subGlonn_2018.csv"),
     col.df.crops.id       = "fid",
     col.df.crops.type     = c("nutz_code", "nutz_besch"),
     col.df.crops.surf     = c("flaeche_nutz"),
     # Dictionary
-    df.dictionary         = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata/InVeKos_subGlonn_dictionary.csv",
+    df.dictionary         = file.path(getwd(), "inst/tempdata/InVeKos_subGlonn_dictionary.csv"),
     col.dictionary        = c("nutz_code", "nutz_besch"),
     # Phenology
-    ref.pheno.data        = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany_evolved.csv",
+    ref.pheno.data        = file.path(getwd(), "inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany_adapted.csv"),
+    col.ref.pheno         = c("Group", "Category", "Crop"),
+    pheno.date.format     = "%d-%b",
+    # Reference C factor
+    ref.Cfactor           = file.path(getwd(), "inst/extdata/KTA_Schluessel_2020_bis_2024_mit_CFaktor.csv"),
+    col.ref.Cfactor       = "Fruchtart",
+    col.ref.Cfactor.val   = "Cfactor",
+    # New phenology
+    path.to.new.pheno     = file.path(getwd(), "inst/tempdata/virtual_external_folder/PHASE/1993-2022"),
+    new.pheno.stage.codes = c("preparation" = 10, "harvest" = 24),
+    ref.new.pheno.data    = file.path(getwd(), "inst/extdata/JKI_CropCode.csv"),
+    col.new.pheno         = c("Group", "Category", "Crop"),
+    col.new.pheno.val     = c("Code"),
+    # Soil loss ratio
+    ref.SLR.data          = file.path(getwd(), "inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv"),
+    col.SLR               = c("Cultivation_group", "Cultivation_type", "Previous_crop"),
+    # Erosivity
+    path.erosivity.data   = file.path(getwd(), "inst/tempdata/virtual_external_folder/BY_Rfac_Raster"),
+    resolution.erosivity  = "month",
+    # Phenological stages
+    stage.start           = "SB",
+    stage.end             = "H",
+    all.stages            = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+    crop.stages           = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+    cover.stages          = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+    prep.stages           = c("F"),
+    pheno.skip.format     = "n.r.",
+    round.digits          = 2,
+    digits.field.surf     = 2,
+    digits.erosivity      = 0,
+    digits.rel.dur        = 4,
+    digits.Cfac           = 3,
+    r.file.format         = ".tif", # erosivity and phenology
+    save.dir              = file.path(getwd(), "inst/tempdata"),
+    note                  = "test",
+    save.result           = TRUE,
+    return.result         = TRUE,
+    verbose               = FALSE,
+    verbose.detailed      = FALSE,
+    use.expected.cols     = TRUE
+)
+
+dt.2018.harvest$crops
+```
+
+
+```{r}```{r}```{r}
+dt.2018.preparation <- fieldcoveR::compute.fields.Cfactor(
+    year                  = 2018,
+    period.focus          = "preparation",
+    resolution            = "month",
+    # Polygons information
+    # v.fields              = file.path(getwd(), "inst/tempdata/ATKIS_INVEKOS_testthat_2018_EPSG25832.gpkg"),
+    v.fields              = file.path(getwd(), "inst/tempdata/ATKIS_INVEKOS_subGlonn_2019_EPSG25832.gpkg"),
+    col.v.fields.id       = "fid_",
+    # Crop information
+    df.fields.crops       = file.path(getwd(), "inst/tempdata/Nutzung_subGlonn_2019.csv"),
+    col.df.crops.id       = "fid",
+    col.df.crops.type     = c("nutz_code", "nutz_besch"),
+    col.df.crops.surf     = c("flaeche_nutz"),
+    # Dictionary
+    df.dictionary         = file.path(getwd(), "inst/tempdata/InVeKos_subGlonn_dictionary.csv"),
+    col.dictionary        = c("nutz_code", "nutz_besch"),
+    # Phenology
+    ref.pheno.data        = file.path(getwd(), "inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany_adapted.csv"),
+    col.ref.pheno         = c("Group", "Category", "Crop"),
+    pheno.date.format     = "%d-%b",
+    # Reference C factor
+    ref.Cfactor           = file.path(getwd(), "inst/extdata/KTA_Schluessel_2020_bis_2024_mit_CFaktor.csv"),
+    col.ref.Cfactor       = "Fruchtart",
+    col.ref.Cfactor.val   = "Cfactor",
+    # New phenology
+    path.to.new.pheno     = file.path(getwd(), "inst/tempdata/virtual_external_folder/PHASE/1993-2022"),
+    new.pheno.stage.codes = c("preparation" = 10, "harvest" = 24),
+    ref.new.pheno.data    = file.path(getwd(), "inst/extdata/JKI_CropCode.csv"),
+    col.new.pheno         = c("Group", "Category", "Crop"),
+    col.new.pheno.val     = c("Code"),
+    # Soil loss ratio
+    ref.SLR.data          = file.path(getwd(), "inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv"),
+    col.SLR               = c("Cultivation_group", "Cultivation_type", "Previous_crop"),
+    # Erosivity
+    path.erosivity.data   = file.path(getwd(), "inst/tempdata/virtual_external_folder/BY_Rfac_Raster"),
+    resolution.erosivity  = "month",
+    # Phenological stages
+    stage.start           = "SB",
+    stage.end             = "H",
+    all.stages            = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+    crop.stages           = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+    cover.stages          = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+    prep.stages           = c("F"),
+    pheno.skip.format     = "n.r.",
+    round.digits          = 2,
+    digits.field.surf     = 2,
+    digits.erosivity      = 0,
+    digits.rel.dur        = 4,
+    digits.Cfac           = 3,
+    r.file.format         = ".tif", # erosivity and phenology
+    save.dir              = file.path(getwd(), "inst/tempdata"),
+    note                  = "test",
+    save.result           = TRUE,
+    return.result         = TRUE,
+    verbose               = FALSE,
+    verbose.detailed      = FALSE,
+    use.expected.cols     = TRUE
+)
+
+dt.2018.preparation
+```
+
+### Preparation period
+
+```{r}
+dt.2018.preparation <- fieldcoveR::compute.fields.Cfactor(
+    year                  = 2018,
+    period.focus          = "preparation",
+    resolution            = "month",
+    # Polygons information
+    v.fields              = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/ATKIS_INVEKOS_subGlonn_2018_EPSG25832.gpkg",
+    col.v.fields.id       = "fid_",
+    # Crop information
+    df.fields.crops       = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/Nutzung_subGlonn_2018.csv",
+    col.df.crops.id       = "fid",
+    col.df.crops.type     = c("nutz_code", "nutz_besch"),
+    col.df.crops.surf     = c("flaeche_nutz"),
+    # Dictionary
+    df.dictionary         = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata/InVeKos_subGlonn_dictionary.csv",
+    col.dictionary        = c("nutz_code", "nutz_besch"),
+    # Phenology
+    ref.pheno.data        = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_PhenologicalStageDate_Germany_evolved.csv",
     col.ref.pheno         = c("Group", "Category", "Crop"),
     pheno.date.format     = "%d-%b",
     # New phenology
     path.to.new.pheno     = "C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/Agriculture/Phenology/Germany/Julius-Kühn-Institut_JKI/PHASE/1993-2022",
     new.pheno.stage.codes = c("preparation" = 10, "harvest" = 24),
-    ref.new.pheno.data    = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/JKI_CropCode.csv",
+    ref.new.pheno.data    = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/JKI_CropCode.csv",
     col.new.pheno         = c("Group", "Category", "Crop"),
     col.new.pheno.code    = c("Code"),
     # Soil loss ratio
-    ref.SLR.data          = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv",
+    ref.SLR.data          = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/extdata/Auerswald2021STR_Crop_SoilLossRatio.csv",
     col.SLR               = c("Group", "Cultivation_type", "Previous_crop"),
     # Erosivity
     path.erosivity.data   = "C:/Users/chalauth/ChalauxThomas/WSRR-model-share/Raw_data/RUSLE_factors/Bavaria/long_term_average/2022/Landesanstalt_fuer_Landwirtschaft_LfL/Time_series_data/BY_Rfac_Raster",
@@ -1149,7 +1281,7 @@ dt.2018.preparation <- CoveR::compute.fields.Cfactor(
     digits.rel.dur        = 4,
     digits.Cfac           = 2,
     r.file.format         = ".tif", # erosivity and phenology
-    save.dir              = "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata",
+    save.dir              = "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata",
     note                  = "subGlonn",
     save.result           = TRUE,
     return.result         = TRUE,
@@ -1172,7 +1304,7 @@ col.values <- grep(paste0("^rel.Cfac.", resolution), colnames(dt.2018.harvest$fi
 col.value.annual <- grep("^rel.Cfac.annual", colnames(dt.2018.harvest$field.simplified), value = TRUE)
 year <- 2018
 
-final.resu <- CoveR::periods.merger(
+final.resu <- fieldcoveR::periods.merger(
     df               = list(dt.2018.harvest$field.simplified, dt.2018.preparation$field.simplified), 
     field.id         = "field.id",
     col.values       = col.values,
@@ -1183,7 +1315,7 @@ final.resu <- CoveR::periods.merger(
 
 final.resu
 
-save.dir <- "C:/Users/chalauth/ChalauxThomas/Code/R/CoveR/inst/tempdata"
+save.dir <- "C:/Users/chalauth/ChalauxThomas/Code/R/fieldcoveR/inst/tempdata"
 note <- "subGlonn"
 file.name5 <- paste0(paste("Cfactor", year, "all-round", note, "fields", sep = "_"), ".csv")
 write.csv(final.resu, file.path(save.dir, file.name5), row.names = FALSE)

@@ -75,7 +75,7 @@ test_that("adapt.pheno.dates()", {
   ## TESTS ##
   # Winter crop
   expect_equal(
-    object = CoveR::adapt.pheno.dates(
+    object = fieldcoveR::adapt.pheno.dates(
       ref.pheno.data       = dt.ref.pheno.data,
       pheno.columns        = pheno.columns,
       pheno.values         = pheno.values.1,
@@ -97,7 +97,7 @@ test_that("adapt.pheno.dates()", {
 
   # Spring crop
   expect_equal(
-    object = CoveR::adapt.pheno.dates(
+    object = fieldcoveR::adapt.pheno.dates(
       ref.pheno.data       = dt.ref.pheno.data,
       pheno.columns        = pheno.columns,
       pheno.values         = pheno.values.2,
@@ -119,7 +119,7 @@ test_that("adapt.pheno.dates()", {
 
   # test skip.format
   expect_equal(
-    object = CoveR::adapt.pheno.dates(
+    object = fieldcoveR::adapt.pheno.dates(
       ref.pheno.data       = dt.ref.pheno.data,
       pheno.columns        = pheno.columns,
       pheno.values         = pheno.values.3,
@@ -141,7 +141,7 @@ test_that("adapt.pheno.dates()", {
 
     # test other date format
     expect_equal(
-      object = CoveR::adapt.pheno.dates(
+      object = fieldcoveR::adapt.pheno.dates(
         ref.pheno.data       = dt.ref.pheno.data,
         pheno.columns        = pheno.columns,
         pheno.values         = pheno.values.4,

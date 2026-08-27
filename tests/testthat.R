@@ -7,6 +7,6 @@
 # * https://testthat.r-lib.org/articles/special-files.html
 
 library(testthat)
-library(CoveR)
+library(fieldcoveR)
 
-test_check("CoveR")
+test_check("fieldcoveR")

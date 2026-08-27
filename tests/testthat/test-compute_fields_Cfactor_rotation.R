@@ -21,14 +21,14 @@ test_that("compute.fields.Cfactor.rotation()", {
   df.dictionary <- test_path("data", "test_dictionary.csv")
   ref.Cfactor   <- test_path("data", "test_ref_Cfactor.csv")
 
-  ref.pheno.data     <- system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany_adapted.csv", package = "CoveR")
-  ref.new.pheno.data <- system.file("extdata", "JKI_CropCode.csv", package = "CoveR")
-  ref.SLR.data       <- system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "CoveR")
+  ref.pheno.data     <- system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany_adapted.csv", package = "fieldcoveR")
+  ref.new.pheno.data <- system.file("extdata", "JKI_CropCode.csv", package = "fieldcoveR")
+  ref.SLR.data       <- system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "fieldcoveR")
 
   path.to.new.pheno   <- test_path("data", "phenology")
   path.erosivity.data <- test_path("data", "erosivity")
 
-  save.dir <- file.path(tempdir(), "CoveR-test-cache")
+  save.dir <- file.path(tempdir(), "fieldcoveR-test-cache")
   dir.create(save.dir, showWarnings = FALSE, recursive = TRUE)
 
 
@@ -77,7 +77,7 @@ test_that("compute.fields.Cfactor.rotation()", {
   # ----- Run the rotation -----
 
   suppressMessages(suppressWarnings(
-    results <- CoveR::compute.fields.Cfactor.rotation(
+    results <- fieldcoveR::compute.fields.Cfactor.rotation(
       year                  = year,
       resolution            = resolution,
       # Polygons information
@@ -209,7 +209,7 @@ test_that("compute.fields.Cfactor.rotation()", {
   # ----- Test 5: the merge is exactly periods.merger() on the two runs -----
 
   expected.merged <- suppressMessages(suppressWarnings(
-    CoveR::periods.merger(
+    fieldcoveR::periods.merger(
       df               = list(results$harvest$field.simplified,
                               results$preparation$field.simplified),
       field.id         = "field.id",

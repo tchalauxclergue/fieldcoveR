@@ -13,3 +13,4 @@ sandbox.Rmd
 # Vignettes files
 vignettes/*.R
 vignettes/*.html
+sandbox.Rmd

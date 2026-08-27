@@ -43,7 +43,7 @@ relative.args <- list(
 test_that("relative.crop.Cfactor() weights each crop by its share of the field", {
 
   res <- as.data.frame(do.call(
-    CoveR::relative.crop.Cfactor,
+    fieldcoveR::relative.crop.Cfactor,
     c(list(df.field.cultivation = make.crops()), relative.args)
   ))
 
@@ -72,7 +72,7 @@ test_that("relative.crop.Cfactor() falls back to the annual value when there is 
   crops[2, c("Cfac.month_2025-01", "Cfac.month_2025-02")] <- NA
 
   res <- as.data.frame(do.call(
-    CoveR::relative.crop.Cfactor,
+    fieldcoveR::relative.crop.Cfactor,
     c(list(df.field.cultivation = crops), relative.args)
   ))
 
@@ -85,12 +85,12 @@ test_that("relative.crop.Cfactor() falls back to the annual value when there is 
 test_that("simplify.fields.Cfactor() sums the crop contributions per field", {
 
   rel <- do.call(
-    CoveR::relative.crop.Cfactor,
+    fieldcoveR::relative.crop.Cfactor,
     c(list(df.field.cultivation = make.crops()), relative.args)
   )
 
   simp <- as.data.frame(do.call(
-    CoveR::simplify.fields.Cfactor,
+    fieldcoveR::simplify.fields.Cfactor,
     c(list(df.field.cultivation.rel = rel), relative.args)
   ))
 
@@ -120,12 +120,12 @@ test_that("simplify.fields.Cfactor() sums the crop contributions per field", {
 test_that("simplify.fields.Cfactor() returns NA for fields listed in 'missing.ids'", {
 
   rel <- do.call(
-    CoveR::relative.crop.Cfactor,
+    fieldcoveR::relative.crop.Cfactor,
     c(list(df.field.cultivation = make.crops()), relative.args)
   )
 
   simp <- as.data.frame(do.call(
-    CoveR::simplify.fields.Cfactor,
+    fieldcoveR::simplify.fields.Cfactor,
     c(list(df.field.cultivation.rel = rel, missing.ids = "B"), relative.args)
   ))
 

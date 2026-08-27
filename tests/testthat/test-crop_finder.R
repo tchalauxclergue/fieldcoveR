@@ -36,7 +36,7 @@ test_that("crop.finder()", {
   ## TESTS ##
   # normal test
   expect_equal(
-    object = CoveR::crop.finder(
+    object = fieldcoveR::crop.finder(
       data = data,
       columns = cols.1,
       values = vals.1,
@@ -45,7 +45,7 @@ test_that("crop.finder()", {
   )
   # mutliple results
   expect_equal(
-    object = CoveR::crop.finder(
+    object = fieldcoveR::crop.finder(
       data = data,
       columns = cols.2,
       values = vals.2,
@@ -55,7 +55,7 @@ test_that("crop.finder()", {
   )
   # ignore.no.match
   expect_equal(
-    object = CoveR::crop.finder(
+    object = fieldcoveR::crop.finder(
       data = data,
       columns = cols.1,
       values = vals.3,

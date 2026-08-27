@@ -117,7 +117,7 @@ test_that("stage.calendar.DOY()", {
   ## TESTS ##
   # Harvest
   expect_equal(
-    object = CoveR::stage.calendar.DOY(
+    object = fieldcoveR::stage.calendar.DOY(
       stage.dates = stage.dates.1,
       year = year,
       period.focus = "harvest",
@@ -132,7 +132,7 @@ test_that("stage.calendar.DOY()", {
   )
   # Preparation
   expect_equal(
-    object = CoveR::stage.calendar.DOY(
+    object = fieldcoveR::stage.calendar.DOY(
       stage.dates = stage.dates.1,
       year = year,
       period.focus = "preparation",
@@ -147,7 +147,7 @@ test_that("stage.calendar.DOY()", {
   )
   # no year
   expect_equal(
-    object = CoveR::stage.calendar.DOY(
+    object = fieldcoveR::stage.calendar.DOY(
       stage.dates = stage.dates.1,
       year = year,
       period.focus = "harvest",

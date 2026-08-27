@@ -153,7 +153,7 @@ test_that("compute.crop.Cfactor()", {
   ## TESTS ##
   # Winter crop compiled
   testthat::expect_equal(
-    object = suppressMessages(CoveR::compute.crop.Cfactor(
+    object = suppressMessages(fieldcoveR::compute.crop.Cfactor(
       year                 = year,
       ref.pheno.data       = ref.pheno.data,
       col.ref.pheno        = col.ref.pheno,
@@ -178,7 +178,7 @@ test_that("compute.crop.Cfactor()", {
   )
   # Winter crop compiled
   testthat::expect_equal(
-    object = suppressMessages(CoveR::compute.crop.Cfactor(
+    object = suppressMessages(fieldcoveR::compute.crop.Cfactor(
       year                 = year,
       ref.pheno.data       = ref.pheno.data,
       col.ref.pheno        = col.ref.pheno,
@@ -203,7 +203,7 @@ test_that("compute.crop.Cfactor()", {
   )
   # Winter crop compiled cover crop with phenology
   testthat::expect_equal(
-    object = suppressMessages(CoveR::compute.crop.Cfactor(
+    object = suppressMessages(fieldcoveR::compute.crop.Cfactor(
       year                 = year,
       ref.pheno.data       = ref.pheno.data,
       col.ref.pheno        = col.ref.pheno,
@@ -228,7 +228,7 @@ test_that("compute.crop.Cfactor()", {
   )
   # No phenological data
   testthat::expect_equal(
-    object = suppressMessages(CoveR::compute.crop.Cfactor(
+    object = suppressMessages(fieldcoveR::compute.crop.Cfactor(
       year                 = year,
       ref.pheno.data       = ref.pheno.data,
       col.ref.pheno        = col.ref.pheno,

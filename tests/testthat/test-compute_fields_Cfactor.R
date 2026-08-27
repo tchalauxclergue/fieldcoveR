@@ -11,16 +11,16 @@ test_that("compute.fields.Cfactor()", {
   df.dictionary     <- test_path("data", "test_dictionary.csv")
   ref.Cfactor       <- test_path("data", "test_ref_Cfactor.csv")
 
-  ref.pheno.data     <- system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany_adapted.csv", package = "CoveR")
-  ref.new.pheno.data <- system.file("extdata", "JKI_CropCode.csv", package = "CoveR")
-  ref.SLR.data       <- system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "CoveR")
+  ref.pheno.data     <- system.file("extdata", "Auerswald2021STR_PhenologicalStageDate_Germany_adapted.csv", package = "fieldcoveR")
+  ref.new.pheno.data <- system.file("extdata", "JKI_CropCode.csv", package = "fieldcoveR")
+  ref.SLR.data       <- system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "fieldcoveR")
 
   path.to.new.pheno   <- test_path("data", "phenology")
   path.erosivity.data <- test_path("data", "erosivity")
 
   # when generating the test
   # save.dir <- test_path("data", "saved_results") ; save.result <- TRUE
-  save.dir <- file.path(tempdir(), "CoveR-test-cache")
+  save.dir <- file.path(tempdir(), "fieldcoveR-test-cache")
   save.result <- FALSE
 
   dir.create(save.dir, showWarnings = FALSE, recursive = TRUE)
@@ -127,7 +127,7 @@ test_that("compute.fields.Cfactor()", {
 
   suppressMessages(suppressWarnings(
     results.1 <- do.call(
-      CoveR::compute.fields.Cfactor,
+      fieldcoveR::compute.fields.Cfactor,
       c(cfactor.args, list(period.focus = "harvest"))
     )
   ))
@@ -153,7 +153,7 @@ test_that("compute.fields.Cfactor()", {
 
   suppressMessages(suppressWarnings(
     results.2 <- do.call(
-      CoveR::compute.fields.Cfactor,
+      fieldcoveR::compute.fields.Cfactor,
       c(cfactor.args, list(period.focus = "preparation"))
     )
   ))
