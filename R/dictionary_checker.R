@@ -184,27 +184,7 @@ dictionary.checker <- function(
     }
   }
 
-  # ----------- 3. Cover-crop / overwintering status -----------
-
-  is.cover.crop <- rep(FALSE, n)
-  if (col.dictionary.is.cov %in% names(df.dictionary)) {
-    is.cover.crop <- as.logical(df.dictionary[[col.dictionary.is.cov]])
-    for (i in which(is.na(is.cover.crop))) {
-      record(i, "missing is.cover.crop", "warning",
-             paste0("'", col.dictionary.is.cov, "' is NA; downstream code silently defaults to FALSE."))
-    }
-    is.cover.crop[is.na(is.cover.crop)] <- FALSE
-  }
-
-  if (col.dictionary.is.ovwint %in% names(df.dictionary)) {
-    is.ovwint <- as.logical(df.dictionary[[col.dictionary.is.ovwint]])
-    for (i in which(is.na(is.ovwint))) {
-      record(i, "missing is.overwintering", "warning",
-             paste0("'", col.dictionary.is.ovwint, "' is NA; downstream code silently defaults to FALSE."))
-    }
-  }
-
-  # ----------- 4. Phenology cross-reference -----------
+  # ----------- 3. Phenology cross-reference -----------
 
   has.pheno.match <- rep(NA, n)
 
@@ -239,6 +219,44 @@ dictionary.checker <- function(
       if (n.match > 1) {
         record(i, "multiple_pheno_matches", "error",
                paste0(n.match, " rows match in 'ref.pheno.data'; crop.finder() will error (single row required)."))
+      }
+    }
+  }
+
+  # ----------- 4. Cover-crop / overwintering status -----------
+  # (moved after phenology check; only flagged when relevant)
+
+  is.cover.crop <- rep(FALSE, n)
+
+  pheno.required <- !is.null(ref.pheno.data) && !is.null(col.ref.pheno)
+
+  if (col.dictionary.is.cov %in% names(df.dictionary)) {
+    is.cover.crop <- as.logical(df.dictionary[[col.dictionary.is.cov]])
+
+    for (i in which(is.na(is.cover.crop))) {
+      # Only flag if this crop actually has a phenological match
+      # (i.e. the cover-crop status is relevant to the computation)
+      if (!pheno.required || isTRUE(has.pheno.match[i])) {
+        record(i, "missing is.cover.crop", "warning",
+               paste0("'", col.dictionary.is.cov, "' is NA; downstream code silently defaults to FALSE."))
+      }
+    }
+    is.cover.crop[is.na(is.cover.crop)] <- FALSE
+
+  } else if (pheno.required && any(isTRUE(has.pheno.match))) {
+    # Column absent altogether, but needed for at least one matched crop
+    record(NA, "missing_column", "warning",
+           paste0("Column '", col.dictionary.is.cov, "' is absent from 'df.dictionary'; ",
+                  "required for crops with phenological data."))
+  }
+
+  if (col.dictionary.is.ovwint %in% names(df.dictionary)) {
+    is.ovwint <- as.logical(df.dictionary[[col.dictionary.is.ovwint]])
+
+    for (i in which(is.na(is.ovwint))) {
+      if (!pheno.required || isTRUE(has.pheno.match[i])) {
+        record(i, "missing is.overwintering", "warning",
+               paste0("'", col.dictionary.is.ovwint, "' is NA; downstream code silently defaults to FALSE."))
       }
     }
   }

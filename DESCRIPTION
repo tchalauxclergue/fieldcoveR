@@ -29,7 +29,7 @@ License: CeCILL 2.1
 Depends: R (>= 4.1.0)
 Encoding: UTF-8
 Imports:
-  terra (>= 1.9-46),
+  terra (>= 1.9-27),
   dplyr (>= 1.2.1),
   parallel
 Suggests:
