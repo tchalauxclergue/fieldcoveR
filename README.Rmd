@@ -118,7 +118,7 @@ vignette("introduction", package = "fieldcoveR")
 browseVignettes("fieldcoveR")
 ```
 
-The vignette is built at installation time, so `fieldcoveR` has to be installed with `build_vignettes = TRUE` (see [Installation](#installation)) for the commands above to find it.
+Select `source` to have an acces to the Rmarkdown (.Rmd) code that you can copy and paste in a new Rmarkdown file to test the code yourself.
 
 
 ### Required data
