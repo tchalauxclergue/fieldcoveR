@@ -113,12 +113,16 @@ This section is a short introduction to the main functions of `fieldcoveR`: `com
 ```{r, eval = FALSE}
 # open the introduction vignette
 vignette("introduction", package = "fieldcoveR")
+```
 
+The following code is going to open your browser and allows you to select different format of the `introduction` vignette. Select `source` acces to the Rmarkdown code. Copy and paste in a new Rmarkdown file to test the code yourself:
+
+```{r, eval = FALSE}
 # or list every vignette shipped with the package
 browseVignettes("fieldcoveR")
 ```
 
-Select `source` to have an acces to the Rmarkdown (.Rmd) code that you can copy and paste in a new Rmarkdown file to test the code yourself.
+An other option is to directly get the `introduction.Rmd` file form the vignette folder of the tar.gz package or on [GitHub](github.com/tchalauxclergue/fieldcoveR/tree/main/vignettes)
 
 
 ### Required data
