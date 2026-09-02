@@ -125,20 +125,29 @@ turns the resulting values into a raster. All the other functions of the
 package are the building blocks of the first one and can be used on
 their own - see `help(package = "fieldcoveR")` for the complete list.
 
-> [!TIP]
-> The **`introduction` vignette** goes through the whole calculation step by step - from the phenological stages of a single crop up to the C-factor map of a study area - on the example data set shipped with the package. It is the recommended starting point.
+> \[!TIP\] The **`introduction` vignette** goes through the whole
+> calculation step by step - from the phenological stages of a single
+> crop up to the C-factor map of a study area - on the example data set
+> shipped with the package. It is the recommended starting point.
 
 ``` r
 # open the introduction vignette
 vignette("introduction", package = "fieldcoveR")
+```
 
+The following code is going to open your browser and allows you to
+select different format of the `introduction` vignette. Select `source`
+acces to the Rmarkdown code. Copy and paste in a new Rmarkdown file to
+test the code yourself:
+
+``` r
 # or list every vignette shipped with the package
 browseVignettes("fieldcoveR")
 ```
 
-The vignette is built at installation time, so `fieldcoveR` has to be
-installed with `build_vignettes = TRUE` (see
-[Installation](#installation)) for the commands above to find it.
+An other option is to directly get the `introduction.Rmd` file form the
+vignette folder of the tar.gz package or on
+[GitHub](github.com/tchalauxclergue/fieldcoveR/tree/main/vignettes)
 
 ### Required data
 
@@ -225,8 +234,7 @@ fieldcoveR::dictionary.foundations.builder(
 )
 ```
 
-> [!NOTE]
-> `col.df.crops.type` must identify each crop uniquely.
+> \[!NOTE\] `col.df.crops.type` must identify each crop uniquely.
 
 In this example, the resulting table has four columns: `crop_code`,
 `crop_name`, `is.cover.crop` and `is.overwintering`. The last two are
@@ -242,7 +250,44 @@ missing or ambiguous.
 
 The function `compute.fields.Cfactor()` computes the C-factor of every
 field/crop combination and aggregates it into one surface-weighted value
-per field:
+per field following the strcutre:
+
+compute.crop.Cfactor() \[C.1\] \| Computes the C-factor of ONE crop, for
+ONE year, at one temporal \| resolution. Chains every step below into a
+single call. \| \|\_ 1. Find the crop in the phenological reference
+(`crop.finder`) \[A.5\] \| Retrieves the typical date of each
+phenological stage of the crop \| from `ref.pheno.data`. \| \|\_ 2. Set
+the phenological calendar of the cultivation cycle \[B.1\] \| \| \| \|\_
+2a. BOTH observed dates provided \| \| -\> rescale the reference
+calendar (`adapt.pheno.dates`) \[B.1.d\] \| \| \|\_ duration of each
+reference stage \| \| \| (`pheno.stages.duration`) \[B.1.b\] \| \| \|\_
+rescaled durations back to dates \| \| (`duration.to.DOY`) \[B.1.c\] \|
+\| \| \|\_ 2b. ONLY ONE observed date provided \| \| -\> the missing end
+of the cycle is taken from the crop’s own \| \| reference date, then
+rescaled as in 2a \| \| \| \|\_ 2c. NO observed date \| -\> the
+reference dates are used as they are \| \|\_ 3. Daily calendar of
+phenological stages (`stage.calendar.DOY`) \[B.2.a\] \| One stage label
+per day of the year, NA outside the cycle. \| `period.focus` decides
+which end of the cycle `year` refers to. \[A.6\] \| \|\_ 4. Daily
+calendar of Soil Loss Ratios (`fill.in.calendar`) \[B.2.b\] \| \| Each
+stage label is replaced by the SLR of that stage. \| \|\_ SLR of the
+crop read from `ref.SLR.data` (`crop.finder`) \[A.4\] \| \|\_ 5.
+Aggregate the SLR to the working resolution \[B.2.c\] \| Mean SLR of
+each period. (`aggregate.by.resolution`) \| \|\_ 6. Relative Erosivity
+Index (REI) (`relative.by.resolution`)\[B.3.b\] \| Each period’s share
+of the annual rainfall erosivity. \| NB: `erosivity.values` is an INPUT
+of the function - it is \| extracted upstream by `get.parcel.erosivity`.
+\[B.3.a\] \| \|\_ 7. C-factor of each period = SLR/100 x REI \[B.4\] \|
+(`multiply.by.resolution`) \| \|\_ 8. Annual C-factor = sum of the
+period-wise values \[B.5\]
+
+ALTERNATIVE PATH - crop without phenological data \[C.1.\*\] \| Steps 2
+to 5 and 7 cannot be run: no stage calendar can be built. \| \|\_ cover
+crop (`is.cover.crop = TRUE`) \| -\> a full-year soil cover is assumed
+\| \|\_ any other crop -\> the annual value is read from `ref.Cfactor`
+(`crop.finder`) The resolution-wise columns are returned as NA.
+
+Here is
 
 ``` r
 results <- fieldcoveR::compute.fields.Cfactor(
@@ -288,8 +333,10 @@ results <- fieldcoveR::compute.fields.Cfactor(
 )
 ```
 
-> [!NOTE]
-> Further arguments are available, such as the phenological stage labels, the split between cultivation and preparation stages, the first and last stage of the cycle, rounding digits, raster file format, etc. (see `?compute.fields.Cfactor`)
+> \[!NOTE\] Further arguments are available, such as the phenological
+> stage labels, the split between cultivation and preparation stages,
+> the first and last stage of the cycle, rounding digits, raster file
+> format, etc. (see `?compute.fields.Cfactor`)
 
 The function returns the C-factor of every field/crop combination
 (`$crops`), its surface-weighted counterpart (`$crops.relative`) and the
@@ -409,8 +456,10 @@ three-year rotation, while `"barley > wheat > potato"` - the same crops
 in another order - stays distinct. Set `detect.pattern = FALSE` to group
 the raw successions instead.
 
-> [!NOTE]
-> `Cfac.mean` gives every field the same weight and describes the *fields* following a rotation, whereas `Cfac.surf.weighted` weights each field by its area and describes the *land* under it - the value to carry into an erosion budget.
+> \[!NOTE\] `Cfac.mean` gives every field the same weight and describes
+> the *fields* following a rotation, whereas `Cfac.surf.weighted`
+> weights each field by its area and describes the *land* under it - the
+> value to carry into an erosion budget.
 
 ## Getting help and ideas
 
