@@ -43,6 +43,7 @@ results feed either a map or a multi-year rotation analysis. Step 2 has
    <b>INPUTS</b>  field polygons and crop declarations, one set per year
            reference tables: phenology, Soil Loss Ratio, annual C-factor
            rainfall erosivity rasters, observed phenology (optional)
+           management practice of the fields (optional)
              |
              v
    <b>[1] CROP DICTIONARY</b>  once per dataset
@@ -67,8 +68,8 @@ results feed either a map or a multi-year rotation analysis. Step 2 has
    <b>[4] ROTATIONS AND STATISTICS</b>
        <code>rotations.pattern()</code>     the cycle each field repeats
        <code>rotations.statistics()</code>  surface, fields and C-factor per
-                               rotation, optionally split organic
-                               from conventional
+                               rotation, optionally split by
+                               management practice
 </pre>
 
 Features:
@@ -199,6 +200,13 @@ Computing the C-factor of a set of fields draws on three kinds of input:
   - Crop dictionary (`df.dictionary`): links each crop of
     `df.fields.crops` to its entry in the three reference tables below,
     and flags whether it is a cover crop and whether it overwinters.
+  - Management practice of the fields (`df.management`, optional): a
+    *declaration list* naming only the fields whose practice departs
+    from the usual one - every field it does not name is taken to be
+    farmed under `management.default` (`"conventional"`). The practices
+    are free text (`"organic"`, `"soil conservation"`,
+    `"minimum tillage"`, …). Given as a named vector, a data frame, or
+    the path to a CSV.
 - **Reference data**
   - Reference annual C-factors (`ref.Cfactor`): a single annual value
     per crop, used for crops that have no phenological data
@@ -253,6 +261,15 @@ ref.Cfactor        <- system.file("extdata", "KTA_Schluessel_2020_bis_2024_mit_C
 
 # Crop codes used to name the observed phenology rasters (JKI)
 ref.new.pheno.data <- system.file("extdata", "JKI_CropCode.csv", package = "fieldcoveR")
+```
+
+The example area shipped with the package also carries a management
+declaration list, one file per year - here, a single organically farmed
+field in 2025:
+
+``` r
+# Management practice of the fields of the year (optional)
+df.management      <- system.file("extdata", "example_management_2025.csv", package = "fieldcoveR")
 ```
 
 ### Building the crop dictionary
@@ -311,7 +328,8 @@ the introduction vignette.
       v
     ONE AREA       <b><code>compute.fields.Cfactor()</code></b>
     one year       reads the inputs, extracts the erosivity once for the
-      |            whole area, loops, then weights and simplifies
+      |            whole area and the management practice of each field,
+      |            loops, then weights and simplifies
       |
       |   loop - for each field, then for each crop declared on it
       v
@@ -323,18 +341,20 @@ the introduction vignette.
     ONE CROP       <code>compute.crop.Cfactor()</code>
                    the calculation itself:
                    phenology -&gt; SLR -&gt; REI -&gt; C-factor
+                   writes the management practice into the row it returns
 </pre>
 
 The function `compute.fields.Cfactor()` computes the C-factor of every
 field/crop combination and aggregates it into one surface-weighted value
-per field. Much like Russian nesting dolls, the
-`compute.fields.Cfactor()` is based of a sequence of nested functions.
-First, `compute.fields.Cfactor()` handles the scale of different fields
-and their different crops, then `compute.field.crop.Cfactor()` extract
-and prepare field-level information (crop identification, reference
-phenology, observed phenological dates, and rainfall erosivity) for
-`compute.crop.Cfactor()` which compute crop C-factor. Here are the steps
-followed by the functions:
+per field. Much like Russian nesting dolls, `compute.fields.Cfactor()`
+is built on a sequence of nested functions. First,
+`compute.fields.Cfactor()` handles the scale of the different fields and
+their different crops, then `compute.field.crop.Cfactor()` extracts and
+prepares the field-level information (crop identification, reference
+phenology, observed phenological dates, rainfall erosivity, and the
+management practice of the field) for `compute.crop.Cfactor()`, which
+computes the crop C-factor. Here are the steps followed by the
+functions:
 
 ``` r
 results <- fieldcoveR::compute.fields.Cfactor(
@@ -349,6 +369,10 @@ results <- fieldcoveR::compute.fields.Cfactor(
   col.df.crops.id          = "fid",
   col.df.crops.type        = c("crop_code", "crop_name"),
   col.df.crops.surf        = "crop_area",
+  # Management practice
+  fields.management        = df.management,
+  col.management.id        = "fid",
+  col.management           = "management",
   # Dictionary between crop types and phenology, SLR...
   df.dictionary            = df.dictionary,
   col.dictionary           = c("crop_code", "crop_name"),
@@ -384,6 +408,15 @@ results <- fieldcoveR::compute.fields.Cfactor(
 > stage labels, the split between cultivation and preparation stages,
 > the first and last stage of the cycle, rounding digits, raster file
 > format, etc. (see `?compute.fields.Cfactor`)
+
+`fields.management` is optional. When it is given, the practice travels
+next to the crop identity from `compute.crop.Cfactor()` upwards and is
+reported as `main.management` in the field-level table - fields absent
+from the list are given `management.default`, never `NA`. It does not
+change the C-factor, as the Soil Loss Ratio reference does not
+distinguish the practices yet, but it lets the results be split by
+practice afterwards. `compute.fields.Cfactor.rotation()` takes the same
+arguments and applies the list to both of its runs.
 
 The function returns the C-factor of every field/crop combination
 (`$crops`), its surface-weighted counterpart (`$crops.relative`) and the
@@ -544,6 +577,36 @@ stats <- fieldcoveR::rotations.statistics(
 
 stats[, c("pattern.rotation.crop_name", "n.cycle", "n.field", "surf.total", "Cfac.surf.weighted")]
 ```
+
+Setting `by.management = TRUE` adds the management practice to the
+grouping, so that each rotation is described separately for every
+practice it is farmed under - a rotation practised three ways gives
+three rows, one practised a single way gives one:
+
+``` r
+stats.management <- fieldcoveR::rotations.statistics(
+  df.rotations      = long.term,
+  col.df.crops.surf = "area_ha",
+  by.management     = TRUE,
+  save.dir          = save.dir,
+  note              = "example"
+)
+
+stats.management[, c("pattern.rotation.crop_name", "management", "n.field", "surf.total", "Cfac.surf.weighted")]
+```
+
+Nothing has to be passed here: `compute.rotations.Cfactor()` already
+carried the practice down, year by year, as a `rotation.management`
+succession. The practice can also come from a `management` column
+already in `df.rotations`, or from a `fields.management` declaration
+list, for tables that carry neither. When it comes from a succession,
+`management.rule` says how to reduce it to one practice per field:
+`"last"` (default) takes the most recent year - the one to use when
+fields change practice during the window - `"first"` the earliest, and
+`"most"` the practice seen in the greatest number of years. The same
+arguments exist on `rotations.pattern()`. In both, the practice
+succession is kept out of the cycle recognition: a change of management
+is not a change of crop.
 
 The observation window rarely starts where a rotation does, so two
 fields following the same cycle one year apart show different

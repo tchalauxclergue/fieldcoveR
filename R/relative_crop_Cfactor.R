@@ -32,6 +32,9 @@
 #'   C-factor identity/value.
 #' @param col.df.crops.surf Character. Column name holding the cultivated
 #'   surface area.
+#' @param col.management Character or \code{NULL}. Column name holding the
+#'   management practice of the field, carried through unchanged when
+#'   present (default \code{NULL}, no such column).
 #' @param digits.rel.dur Integer. Decimal places for the relative surface
 #'   fraction (default \code{4}).
 #' @param digits.Cfac Integer. Decimal places for relative C-factor values
@@ -57,6 +60,7 @@ relative.crop.Cfactor <- function(
     col.df.crops.type,
     col.ref.Cfactor,
     col.df.crops.surf,
+    col.management    = NULL,
     digits.rel.dur = 4,
     digits.Cfac    = 2
 ) {
@@ -68,8 +72,14 @@ relative.crop.Cfactor <- function(
   col.description <- c("field.id", "year", "year.focus", "period.focus", "resolution")
   field.id <- "field.id"
 
+  # 'col.management' is a field-level attribute, identical on every crop row of a
+  # field. It takes no part in the weighting: it is only kept alongside the
+  # crop identity so that it survives into the output. NULL drops out of the
+  # concatenation on its own.
+  col.management <- intersect(col.management, colnames(df.field.cultivation))
+
   df.field.cultivation.rel <- df.field.cultivation %>%
-    dplyr::select( dplyr::all_of(c(col.description, col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.Cfac, col.Cfac.annual)) ) %>%
+    dplyr::select( dplyr::all_of(c(col.description, col.df.crops.type, col.management, col.ref.Cfactor, col.df.crops.surf, cols.Cfac, col.Cfac.annual)) ) %>%
     dplyr::group_by( field.id, year, year.focus, period.focus, resolution ) %>%
     dplyr::mutate(
       # convert/ensure that c-factor values are numeric

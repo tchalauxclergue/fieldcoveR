@@ -71,6 +71,8 @@ Finally, raster maps can be generated from the resulting C-factor values [`raste
     - [C.5. The `*.parallel()` versions](#parallel)
     - [C.6. Long-term crop rotation C-factor (`compute.rotations.Cfactor()`)](#compute-long-term)
 - [**D.** Rotation patterns and their statistics (`rotations.pattern()` and `rotations.statistics()`)](#sec-D)
+    - [D.1. Splitting the statistics by farming practice](#management-statistics)
+    - [D.2. Reading the C-factor statistics](#reading-statistics)
 - [**E.** Generating C-factor maps (`rasterise.fields.Cfactor()`)](#sec-E)
 - [Getting help, ideas and citation](#help)
 - [References](#references)
@@ -102,7 +104,8 @@ The package includes a small example area of three fields, used throughout this 
 - field crop records (`df.fields.crops`);
 - field polygons (`v.fields`);
 - monthly erosivity rasters (`r.erosivity.data`), derived from German meteorological agency (Deutscher Wetterdienst/DWD) radar data;
-- seeding and harvest dates of the year of interest for the major crops, from the Julius Kühn-Institut (optional, `path.to.new.pheno`)
+- seeding and harvest dates of the year of interest for the major crops, from the Julius Kühn-Institut (optional, `path.to.new.pheno`);
+- the management practice of the fields of the year (optional, `fields.management`).
 
 Since the erosivity is monthly resolved (`resolution.erosivity`), the following calculations are going to follow a *month* time step (`resolution`).
 
@@ -138,6 +141,18 @@ Here, each field is identified with a field id (`"fid"` equivalent to `"field.id
 Each row is associated to a crop in a designed field (identified with `"crop_code"` and `"crop_name"`) and associated with a cultivated area (`"area_ha"`). The sum of a field crops areas is considered equal to the surface of the field.
 
 The field `TCC000001` accounts for two crops (*winter spelt* and *silage maize*), `TCC000002` with three crops (*winter wheat*, *meadows* and *buffer strip*), while the field `TCC000003` only one crop (*winter rapeseed*).
+
+Finally, the fields that have a specific management type - such as organic farming, soil conservation or conventional -, can be declared. This information is optional and can be given as a **membership list**: where only fields that follow a specific management are listed, and every field it does not name is taken to be as a default value (here conventional farming):
+
+```{r}
+dt.mangement.fields <- read.csv(system.file("extdata", "example_management_2025.csv", package = "fieldcoveR"))
+
+dt.mangement.fields
+```
+
+In 2025 only the field `TCC000002` is farmed organically, `TCC000001` and `TCC000003` being conventional. A second field converts the following year: the 2026 list (`example_management_2026.csv`) names both `TCC000002` and `TCC000003`, and is the one used by the calendar-year rotation of [section C.4](#compute-rotation).
+
+The management practice is an attribute of the **field**, not of the crop. It is carried next to the crop identity from `compute.crop.Cfactor()` upwards, and reported as `main.management` in the field-level results. It does not change the C-factor - the Soil Loss Ratio reference table does not distinguish the practices yet - but it allows the results to be split by practice afterwards, as shown in [section D](#sec-D).
 
 ### A.3. Building a dictionary {#dictionary}
 
@@ -852,6 +867,7 @@ Which one to call therefore depends on the question. `compute.fields.Cfactor()` 
     ONE CROP       <code>compute.crop.Cfactor()</code> <a href="#compute-crop">[C.1]</a>
       ^            the calculation itself:
       |             phenology -&gt; SLR -&gt; REI -&gt; C-factor
+      |            writes the management practice into the row it returns
       |
     ONE FIELD      <code>compute.field.crop.Cfactor()</code> <a href="#compute-field-crop">[C.2]</a>
     ONE CROP       organise everything that depends on the field: its polygon,
@@ -861,7 +877,8 @@ Which one to call therefore depends on the question. `compute.fields.Cfactor()` 
       |
     ONE AREA       <code>compute.fields.Cfactor()</code> <a href="#compute-fields">[C.3]</a>
     one year       reads the inputs, extracts the erosivity once for the
-      ^            whole area, loops, then weights and simplifies
+      ^            whole area and the management practice of each field,
+      |            loops, then weights and simplifies
       |
       |   loop - for each of the two periods
       |
@@ -940,6 +957,10 @@ The function sits is the innermost of the four: it knows nothing about fields or
    "extensive"  every intermediate column (dates, durations, SLR, Ero, REI)
    "compiled"   the period-wise C-factors and the annual value
    "simple"     the annual C-factor only
+
+   When <code>management</code> is given, it is written next to <code>is.cover.crop</code>
+   in the "extensive" and "compiled" forms. It is carried, never used:
+   the practice does not enter the calculation at any point.
 </pre>
 ```
 
@@ -1132,7 +1153,8 @@ What it does, step by step:
 
 <b>OUTPUT</b> - one named vector:
    <code>field.id</code>, <code>year</code>, <code>year.focus</code>, <code>period.focus</code>, <code>resolution</code>,
-   the crop identifiers, then the C-factor columns.
+   the crop identifiers, the management practice when one was given,
+   then the C-factor columns.
    Non-fatal problems are attached as an <code>error.log</code> attribute.
 </pre>
 ```
@@ -1209,9 +1231,14 @@ What it does, step by step:
 |   Main entry point of the package.
 |
 |_ <b>1. Read the inputs</b>
-|       Parcel geometries, crop table, dictionary and reference tables
-|       are accepted either as objects or as file paths.
-|       <code>period.focus</code> decides which year a cycle belongs to. <a href="#period-focus">[A.6]</a>
+|   |   Parcel geometries, crop table, dictionary and reference tables
+|   |   are accepted either as objects or as file paths.
+|   |   <code>period.focus</code> decides which year a cycle belongs to. <a href="#period-focus">[A.6]</a>
+|   |
+|   |_ <i>if <code>fields.management</code> is given</i>
+|         the declaration list is read once [<code>get.fields.management()</code>]
+|         -&gt; a practice per field, the unlisted ones getting
+|            <code>management.default</code>
 |
 |_ <b>2. Rainfall erosivity of the whole area, ONCE</b> <a href="#erosivity-extract">[B.3.a]</a>
 |   |   Extracted before the loop, so the cost scales with the number
@@ -1224,6 +1251,8 @@ What it does, step by step:
 |   |
 |   |_ its polygon [<code>get.parcel.polygon()</code>]
 |   |_ its erosivity, looked up in step 2
+|   |_ its management practice, looked up in step 1 - it describes
+|   |     the field, so it is resolved once and not per crop
 |   |
 |   |_ <b>FOR EACH CROP</b> grown on that field
 |         |_ crop reference information [<code>crop.finder()</code>] <a href="#dictionary">[A.3]</a>
@@ -1245,7 +1274,8 @@ What it does, step by step:
 |_ <b>6. One row per field</b>
         [<code>simplify.fields.Cfactor()</code>] Annual C-factor of the field,
         its main crop, the number of crops, and whether a reference
-        C-factor had to be used.
+        C-factor had to be used. The management practice is summarised
+        like the crop identity, and reported as <code>main.management</code>.
 
 
 <b>OUTPUT</b> - a list of five elements:
@@ -1274,6 +1304,9 @@ results <- fieldcoveR::compute.fields.Cfactor(
   col.df.crops.id          = "fid",
   col.df.crops.type        = c("crop_code", "crop_name"),
   col.df.crops.surf        = "area_ha",
+  # Management practice (optional): only the fields departing from the default
+  fields.management        = dt.mangement.fields,
+  col.management.id        = "fid",
   # Dictionary
   df.dictionary            = df.dictionary,
   col.dictionary           = c("crop_code", "crop_name"),
@@ -1331,6 +1364,8 @@ results$field.simplified
 
 The weighting is what turns several crops into one field value. For a field of 4 ha carrying 1 ha of a crop with an annual C-factor value of 0.15 and 3 ha of a crop at 0.30, the field value is `0.25 * 0.15 + 0.75 * 0.30 = 0.26`. These two steps are also available on their own, as `relative.crop.Cfactor()` and `simplify.fields.Cfactor()`.
 
+Because `fields.management` was given, a `management` column travels with the crop identity in `$crops` and `$crops.relative`, and is reported as `main.management` in `$field.simplified`. The fields absent from the list are given `management.default`, never `NA` - a declaration list states which fields depart from the usual practice, so the silence of the list is itself an answer. Leaving `fields.management` out simply omits the column altogether.
+
 The column `"any.ref.Cfactor" = TRUE` flagged the fields in which at least one crop is using the reference C-factor. However, if at least one crop of the field has phenological stages, the resolution wise (here monthly) C-factor is preserved and returned BUT does not consider the influence of the reference C-factors. Here in the field `"TCC000002"` the monthly C-factor values are resulting from Winter Wheat phenological calculation and the annual C-factor includes the other crops.
 
 Crops or fields that could not be computed are returned as `NA` rather than aborting the run, and are listed in `$crops.errors` and `$missing.ids`.
@@ -1382,6 +1417,9 @@ The `compute.fields.Cfactor.rotation()` function performs both and merges them p
         <code>main.*</code> columns of the preparation run are copied next to
         them as <code>main.following.*</code>, so one row names the crop
         harvested and the crop that follows it.
+        The management practice is left out of that copy: it describes
+        the field, not the crop, so it is identical in both runs and a
+        <code>main.following.management</code> would only repeat it.
 
 
 <b>OUTPUT</b> - a list of three elements:
@@ -1411,6 +1449,9 @@ rotation.2025 <- fieldcoveR::compute.fields.Cfactor.rotation(
   col.df.crops.id          = "fid",
   col.df.crops.type        = c("crop_code", "crop_name"),
   col.df.crops.surf        = "area_ha",
+  # Management practice (optional): one list, applied to both runs
+  fields.management        = system.file("extdata", "example_management_2026.csv", package = "fieldcoveR"),
+  col.management.id        = "fid",
   # Periods merging
   transition.val           = 0,
   digits.Cfac              = 3,
@@ -1584,6 +1625,31 @@ And the C-factor of the rotation:
 ```{r}
 local.rotations.patterns[, c("pattern.rotation.crop_name", "n.field", "Cfac.surf.weighted", "Cfac.mean", "Cfac.sd", "Cfac.cumulated")]
 ```
+
+### D.1. Splitting the statistics by farming practice {#management-statistics}
+
+The rotations above describe the area as a whole, whatever the practice the fields are farmed under. When that practice is known, `rotations.statistics()` can describe each rotation separately for every practice it is farmed under, with `by.management = TRUE`:
+
+```{r}
+management.rotations <- fieldcoveR::rotations.statistics(
+  df.rotations   = long.term.rotations,
+  by.management  = TRUE,
+  save.result    = FALSE,
+  verbose        = FALSE
+)
+
+management.rotations[, c("pattern.rotation.crop_name", "management", "n.field", "surf.total", "Cfac.surf.weighted")]
+```
+
+A rotation practised several ways yields one row per practice, one practised a single way yields one - so the number of rows only grows where the distinction actually exists in the data. The practice column is reported next to the successions it describes.
+
+Notice that nothing had to be passed here: `compute.rotations.Cfactor()` already carried the practice down, year by year, as a `rotation.management` succession. The practice can reach the function in three ways, tried in that order: a `management` column already present in `df.rotations`; that `rotation.management` succession; or a `fields.management` declaration list - a named vector, a data frame, or the path to a CSV - for tables that carry neither.
+
+A field may change practice during the observation window, so a succession does not always hold a single value. `management.rule` decides which one describes the field: `"last"` (the default) takes the most recent year, the one to use when fields convert; `"first"` takes the earliest; and `"most"` takes the practice seen in the greatest number of years.
+
+The same arguments exist on `rotations.pattern()`, for the pattern table alone. In both functions the practice succession is deliberately kept **out** of the cycle recognition: a change of management is not a change of crop, and letting it into the grouping would split a rotation that is agronomically one and the same.
+
+### D.2. Reading the C-factor statistics {#reading-statistics}
 
 The `Cfac.mean` column treats every field alike, whatever its size, and so describes the *fields* that follow a rotation. `Cfac.surf.weighted` instead weights each field by its area, and describes the *land* under the rotation - this is the value to carry into an erosion budget. The two diverge whenever field size and C-factor are related, for instance when a rotation is held by a few large parcels and many small ones. Finally, `Cfac.cumulated` is the sum of the field C-factors, and allows the statistics to be recomputed by hand when two (or more) rotation patterns are merged into one.
 

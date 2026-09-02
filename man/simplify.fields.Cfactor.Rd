@@ -10,6 +10,7 @@ simplify.fields.Cfactor(
   col.df.crops.type,
   col.ref.Cfactor,
   col.df.crops.surf,
+  col.management = NULL,
   missing.ids = character(0)
 )
 }
@@ -29,6 +30,12 @@ C-factor identity/value.}
 
 \item{col.df.crops.surf}{Character. Column name holding the cultivated
 surface area.}
+
+\item{col.management}{Character or \code{NULL}. Column name holding the
+management practice of the field. When present it is summarised like
+the crop identity and returned as \code{main.[col.management]} (default
+\code{NULL}, no such column). Being a field-level attribute, its value is
+identical on every crop row of a field, so the summary is exact.}
 
 \item{missing.ids}{Character vector. Field IDs with no crop information at
 all (default \code{character(0)}) - their relative C-factor columns are

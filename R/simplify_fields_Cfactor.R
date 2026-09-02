@@ -24,6 +24,11 @@
 #'   C-factor identity/value.
 #' @param col.df.crops.surf Character. Column name holding the cultivated
 #'   surface area.
+#' @param col.management Character or \code{NULL}. Column name holding the
+#'   management practice of the field. When present it is summarised like
+#'   the crop identity and returned as \code{main.[col.management]} (default
+#'   \code{NULL}, no such column). Being a field-level attribute, its value is
+#'   identical on every crop row of a field, so the summary is exact.
 #' @param missing.ids Character vector. Field IDs with no crop information at
 #'   all (default \code{character(0)}) - their relative C-factor columns are
 #'   forced to \code{NA}.
@@ -48,6 +53,7 @@ simplify.fields.Cfactor <- function(
     col.df.crops.type,
     col.ref.Cfactor,
     col.df.crops.surf,
+    col.management = NULL,
     missing.ids = character(0)
 ) {
 
@@ -57,8 +63,12 @@ simplify.fields.Cfactor <- function(
   col.description <- c("field.id", "year", "year.focus", "period.focus", "resolution")
   field.id <- "field.id"
 
+  # A field-level attribute: constant within a field, so 'first()' below
+  # returns it exactly. NULL drops out of the concatenations on its own.
+  col.management <- intersect(col.management, colnames(df.field.cultivation.rel))
+
   df.field.cultivation.rel.simp <- df.field.cultivation.rel %>%
-    dplyr::select(dplyr::all_of(c(col.description, col.df.crops.type, col.ref.Cfactor, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
+    dplyr::select(dplyr::all_of(c(col.description, col.df.crops.type, col.management, col.ref.Cfactor, col.df.crops.surf, cols.rel.cfac, cols.rel.cfac.annual))) %>%
     dplyr::group_by( field.id, year, year.focus, period.focus, resolution ) %>%
     # Largest crop first within each field, so that 'dplyr::first()' below
     # returns the dominant one. 'col.df.crops.surf' is a column NAME, hence
@@ -67,7 +77,7 @@ simplify.fields.Cfactor <- function(
     dplyr::arrange(dplyr::desc(.data[[col.df.crops.surf]]), .by_group = TRUE) %>%
     dplyr::summarise(
       dplyr::across(
-        .cols = dplyr::all_of(col.df.crops.type),
+        .cols = dplyr::all_of(c(col.df.crops.type, col.management)),
         .fns = dplyr::first,
         .names = "main.{.col}"
       ),

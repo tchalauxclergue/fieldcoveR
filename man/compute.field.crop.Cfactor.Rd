@@ -9,6 +9,7 @@ compute.field.crop.Cfactor(
   field.id,
   v.parcel,
   target.crop,
+  management = NULL,
   is.cover.crop = FALSE,
   period.focus = c("harvest", "preparation"),
   resolution = c("day", "week", "2-week", "month", "2-month", "3-month", "4-month",
@@ -73,6 +74,13 @@ the output.}
 
 \item{target.crop}{Vector identifying the crop, matched against
 \code{col.dictionary} in \code{df.dictionary}.}
+
+\item{management}{Character or \code{NULL}. Management practice the field is
+farmed under (e.g. \code{"conventional"}, \code{"organic"},
+\code{"soil conservation"}). Handed to \code{\link{compute.crop.Cfactor}},
+which carries it into the returned row so that the practice travels with
+the C-factor it belongs to. It never changes the calculation.
+\code{NULL} (default) leaves it out altogether.}
 
 \item{is.cover.crop}{Logical. Initial cover-crop guess; immediately
 overwritten from \code{df.dictionary} once the crop is identified

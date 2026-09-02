@@ -34,6 +34,7 @@ compute.crop.Cfactor(
   prep.stages = c("F"),
   pheno.skip.format = "n.r.",
   is.cover.crop = FALSE,
+  management = NULL,
   final.stage.duration = 1L,
   digits.rel.dur = 4,
   digits.Cfac = 2,
@@ -125,6 +126,13 @@ stage in \code{ref.pheno.data} (default \code{"n.r."}).}
 cover crop: when no phenological data is available, full-year cover is
 assumed instead of falling back to \code{ref.Cfactor} (default
 \code{FALSE}).}
+
+\item{management}{Character or \code{NULL}. Management practice the field is
+farmed under (e.g. \code{"conventional"}, \code{"organic"},
+\code{"soil conservation"}). Purely descriptive: it is carried into the
+returned information next to \code{is.cover.crop}, so that the practice
+travels with the C-factor it belongs to, and never changes the
+calculation. \code{NULL} (default) leaves it out altogether.}
 
 \item{final.stage.duration}{Integer. Duration (in days) assigned to the
 final stage when adapting phenological dates (default \code{1L}).}

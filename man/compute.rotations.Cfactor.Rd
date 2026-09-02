@@ -12,6 +12,8 @@ compute.rotations.Cfactor(
   years = NULL,
   col.long.term = NULL,
   col.df.crops.surf = "area_ha",
+  col.management = "management",
+  management.default = "conventional",
   sep = " > ",
   digits.Cfac = 2,
   digits.surf = 2,
@@ -55,6 +57,20 @@ so that the rotations can be summarised by area afterwards. A field's
 surface is averaged over the years it is present. Set to \code{NULL} to
 skip it; if the column is found in none of the years, it is simply not
 added.}
+
+\item{col.management}{Character or \code{NULL}. Column holding the
+management practice of the field (default \code{"management"}), accepted
+either plain or prefixed with \code{main.} as
+\code{\link{compute.fields.Cfactor}} returns it. When at least one year
+carries it, the practice is written out as a succession,
+\code{rotation.[col.management]}, one entry per year like the crop ones -
+so that a field changing practice during the window stays visible, and so
+that \code{\link{rotations.pattern}} and
+\code{\link{rotations.statistics}} find it already there. Set to
+\code{NULL} to skip it; if no year carries it, it is simply not added.}
+
+\item{management.default}{Character. Practice given to the fields, and to
+the years, that carry none (default \code{"conventional"}).}
 
 \item{sep}{Character. Separator between successive crops in the collapsed
 rotation label (default \code{" > "}).}

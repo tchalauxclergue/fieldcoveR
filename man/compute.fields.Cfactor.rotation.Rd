@@ -101,6 +101,25 @@ diagnostic information (default \code{FALSE}).}
 \item{...}{
   Arguments passed on to \code{\link{compute.fields.Cfactor}}
   \describe{
+    \item{\code{fields.management}}{Optional. The management practice of the fields, as
+a path to a CSV file, a data.frame or a named vector - see
+\code{\link{get.fields.management}}. The practices are free text
+(\code{"organic"}, \code{"soil conservation"}, \code{"minimum tillage"},
+...), so a study can describe as many categories as it needs. The list
+declares only the fields that depart from the usual practice: every other
+field of \code{v.fields} is given \code{management.default}, never
+\code{NA}. \code{NULL} (default) leaves the management column out of the
+results entirely. The practice is carried through the results as a
+descriptive attribute and does not influence the C-factor calculation.}
+    \item{\code{col.management.id}}{Character. Column of \code{fields.management}
+holding the field identifiers, when it is a file path or a data.frame
+(default \code{"field.id"}).}
+    \item{\code{col.management}}{Character. Column of \code{fields.management} holding
+the practice, and name given to the column added to the results (default
+\code{"management"}); it appears as \code{main.[col.management]} in
+\code{$field.simplified}.}
+    \item{\code{management.default}}{Character. Practice given to the fields that
+\code{fields.management} does not name (default \code{"conventional"}).}
     \item{\code{df.dictionary}}{data.frame, or a CSV file path, mapping crops to
 their SLR/phenological/C-factor identity.}
     \item{\code{col.dictionary}}{Character vector. Column name(s) in

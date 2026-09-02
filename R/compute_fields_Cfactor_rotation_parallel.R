@@ -194,6 +194,21 @@ compute.fields.Cfactor.rotation.parallel <- function(
     stop("Could not identify the resolution-wise/annual relative C-factor columns to merge in '$field.simplified' - check 'resolution' and 'year'.")
   }
 
+  # 'periods.merger()' copies every 'main.*' column of the preparation run
+  # next to the harvest one as 'main.following.*', to name the crop that
+  # follows. The management practice is an attribute of the FIELD, not of the
+  # crop, and is therefore identical in both runs: a
+  # 'main.following.management' would only repeat it, so it is left out of the
+  # copy.
+  if (is.null(col.main)) {
+    col.main <- grep("^main\\.", names(res.harvest$field.simplified), value = TRUE)
+  }
+  dots <- list(...)
+  if (!is.null(dots$fields.management)) {
+    col.management <- if (is.null(dots$col.management)) { "management" } else { dots$col.management }
+    col.main       <- setdiff(col.main, paste0("main.", col.management))
+  }
+
   field.simplified <- fieldcoveR::periods.merger(
     df               = list(res.harvest$field.simplified, res.preparation$field.simplified),
     field.id         = "field.id",

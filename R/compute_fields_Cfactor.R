@@ -47,6 +47,25 @@
 #'   \code{df.fields.crops} identifying the crop.
 #' @param col.df.crops.surf Character. Column name in \code{df.fields.crops}
 #'   for the cultivated surface area (hectares).
+#' @param fields.management Optional. The management practice of the fields, as
+#'   a path to a CSV file, a data.frame or a named vector - see
+#'   \code{\link{get.fields.management}}. The practices are free text
+#'   (\code{"organic"}, \code{"soil conservation"}, \code{"minimum tillage"},
+#'   ...), so a study can describe as many categories as it needs. The list
+#'   declares only the fields that depart from the usual practice: every other
+#'   field of \code{v.fields} is given \code{management.default}, never
+#'   \code{NA}. \code{NULL} (default) leaves the management column out of the
+#'   results entirely. The practice is carried through the results as a
+#'   descriptive attribute and does not influence the C-factor calculation.
+#' @param col.management.id Character. Column of \code{fields.management}
+#'   holding the field identifiers, when it is a file path or a data.frame
+#'   (default \code{"field.id"}).
+#' @param col.management Character. Column of \code{fields.management} holding
+#'   the practice, and name given to the column added to the results (default
+#'   \code{"management"}); it appears as \code{main.[col.management]} in
+#'   \code{$field.simplified}.
+#' @param management.default Character. Practice given to the fields that
+#'   \code{fields.management} does not name (default \code{"conventional"}).
 #' @param df.dictionary data.frame, or a CSV file path, mapping crops to
 #'   their SLR/phenological/C-factor identity.
 #' @param col.dictionary Character vector. Column name(s) in
@@ -208,6 +227,11 @@ compute.fields.Cfactor <- function(
     col.df.crops.id,
     col.df.crops.type,
     col.df.crops.surf,
+    # Management practice (optional)
+    fields.management        = NULL,
+    col.management.id        = "field.id",
+    col.management           = "management",
+    management.default       = "conventional",
     # Dictionary
     df.dictionary,
     col.dictionary,
@@ -330,6 +354,21 @@ compute.fields.Cfactor <- function(
   } else if (!is.data.frame(ref.SLR.data)) {
     stop("'ref.SLR.data' must be a file path (character) or data.frame")
   }
+
+  # Management practice of the fields (optional). A declaration list: the
+  # fields it does not name are farmed under 'management.default', so
+  # 'has.management' - and not the content of the list - is what decides
+  # whether the column exists at all.
+  has.management     <- !is.null(fields.management)
+  management.lookup  <- if (has.management) {
+    fieldcoveR::get.fields.management(
+      fields.management = fields.management,
+      col.management.id = col.management.id,
+      col.management    = col.management,
+      verbose           = verbose
+    )
+  } else { stats::setNames(character(0), character(0)) }
+  col.management.eff <- if (has.management) { col.management } else { NULL }
 
 
   # ----- Adapt year to the period focus -----
@@ -487,6 +526,15 @@ compute.fields.Cfactor <- function(
     # 'all.fields.erosivity' above) - just look up this field's row.
     field.erosivity.values <- unlist(all.fields.erosivity[as.character(fid), ])
 
+    # Management practice of this field. Resolved once here rather than per
+    # crop: it describes the field, and is identical on all of its crop rows.
+    # A field the list does not name falls back on 'management.default', so
+    # the practice is never NA when the column exists at all.
+    field.management <- if (has.management) {
+      m <- unname(management.lookup[as.character(fid)])
+      if (is.null(m) || is.na(m)) { management.default } else { m }
+    } else { NULL }
+
     # Extract field crop(s) information
     idx <- which(all.crop.info[[col.df.crops.id]] == fid)
     f.crop.info <- all.crop.info[idx, ] # retain only this crop information
@@ -562,6 +610,7 @@ compute.fields.Cfactor <- function(
             field.id                 = fid,
             v.parcel                 = v.parcel,
             target.crop              = target.crop,
+            management               = field.management,
             period.focus             = period.focus,
             resolution               = resolution,
             # dictionary (already matched above: skips the internal lookup)
@@ -686,7 +735,9 @@ compute.fields.Cfactor <- function(
   # Use expected columns to get the right order
   if (use.expected.cols) {
     expected.cols <- c(
-      "field.id", "year", "year.focus", "period.focus", "resolution", "is.cover.crop", col.df.crops.surf, col.dictionary, col.ref.Cfactor, col.ref.pheno, "Cultiv.year",
+      # 'compute.crop.Cfactor()' writes the practice under the fixed name
+      # "management"; it is renamed to 'col.management' after the binding.
+      "field.id", "year", "year.focus", "period.focus", "resolution", "is.cover.crop", if (has.management) { "management" }, col.df.crops.surf, col.dictionary, col.ref.Cfactor, col.ref.pheno, "Cultiv.year",
       paste0("Date.new_", c(stage.start, stage.end, cover.stages[length(cover.stages)])), col.dictionary.is.ovwint, paste0("Date.ref_", all.stages), paste0("Rel.dur_", all.stages),
       "Cultiv.dur.obs_days", paste0("Dur.obs_", all.stages, "_days"), paste0("Date.obs_", all.stages),
       paste0("SLR_", date.pattern), paste0("Ero_", date.pattern), paste0("REI_", date.pattern),
@@ -746,6 +797,25 @@ compute.fields.Cfactor <- function(
   df.field.cultivation <- as.data.frame(do.call(rbind, all.field.cultivation))
   row.names(df.field.cultivation) <- NULL
 
+  # ----- Organic farming status -----
+
+  # The practice now travels with each crop row from 'compute.crop.Cfactor()',
+  # so nothing has to be injected here. The column is only renamed, from the
+  # fixed name that function writes to whatever 'col.management' asks for.
+  if (has.management) {
+
+    if ("management" %in% names(df.field.cultivation) && col.management != "management") {
+      names(df.field.cultivation)[names(df.field.cultivation) == "management"] <- col.management
+    }
+
+    if (verbose && col.management %in% names(df.field.cultivation)) {
+      per.field <- df.field.cultivation[!duplicated(df.field.cultivation[["field.id"]]), col.management]
+      counts    <- table(per.field)
+      message("  Management practice: ", length(per.field), " field(s) - ",
+              paste(names(counts), counts, sep = ": ", collapse = ", "))
+    }
+  }
+
 
   # ----- Calculate relative C factors -----
 
@@ -755,6 +825,7 @@ compute.fields.Cfactor <- function(
     col.df.crops.type    = col.df.crops.type,
     col.ref.Cfactor      = col.ref.Cfactor,
     col.df.crops.surf    = col.df.crops.surf,
+    col.management       = col.management.eff,
     digits.rel.dur       = digits.rel.dur,
     digits.Cfac          = digits.Cfac
   )
@@ -765,6 +836,7 @@ compute.fields.Cfactor <- function(
     col.df.crops.type        = col.df.crops.type,
     col.ref.Cfactor          = col.ref.Cfactor,
     col.df.crops.surf        = col.df.crops.surf,
+    col.management           = col.management.eff,
     missing.ids              = missing.ids
   )
 

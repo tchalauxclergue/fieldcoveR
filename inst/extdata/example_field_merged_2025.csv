@@ -1,6 +1,6 @@
-﻿field.id,year,year.focus,period.focus,resolution,main.crop_code,main.crop_name,main.following crop_code,main.following.crop_name,n.crop,any.ref.Cfactor,area_ha,rel.Cfac.annual_2025
-TCC000001,2025,2025,merged_fields,year,115,Winter wheat,131,Winter barley,1,TRUE,2.26,0.12
-TCC000002,2025,2025,merged_fields,year,411,Silage maize (as the main feed),115,Winter wheat,1,TRUE,3.78,0.35
-TCC000003,2025,2025,merged_fields,year,131,Winter barley,210,Field pea,1,TRUE,1.73,0.07
-TCC000004,2025,2025,merged_fields,year,602,Potatoes,411,Silage maize (as the main feed),1,TRUE,5.09,0.29
-TCC000005,2025,2025,merged_fields,year,125,Winter mixed cereals,115,Winter wheat,1,TRUE,4.21,0.1
+﻿field.id,year,year.focus,period.focus,resolution,main.crop_code,main.crop_name,main.following.crop_code,main.following.crop_name,main.management,n.crop,any.ref.Cfactor,area_ha,rel.Cfac.annual_2025
+TCC000001,2025,2025,merged_fields,year,115,Winter wheat,131,Winter barley,soil conservation,1,TRUE,2.26,0.12
+TCC000002,2025,2025,merged_fields,year,411,Silage maize (as the main feed),115,Winter wheat,organic,1,TRUE,3.78,0.35
+TCC000003,2025,2025,merged_fields,year,131,Winter barley,210,Field pea,organic,1,TRUE,1.73,0.07
+TCC000004,2025,2025,merged_fields,year,602,Potatoes,411,Silage maize (as the main feed),conventional,1,TRUE,5.09,0.29
+TCC000005,2025,2025,merged_fields,year,125,Winter mixed cereals,115,Winter wheat,organic,1,TRUE,4.21,0.1

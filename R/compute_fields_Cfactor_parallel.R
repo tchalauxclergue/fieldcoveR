@@ -42,7 +42,7 @@
 #' processing steps, missing-data handling and column naming - they are
 #' identical here.
 #'
-#' @param year,period.focus,resolution,v.fields,col.v.fields.id,df.fields.crops,col.df.crops.id,col.df.crops.type,col.df.crops.surf,df.dictionary,col.dictionary,col.dictionary.is.ovwint,col.dictionary.is.cov,ref.Cfactor,col.ref.Cfactor,col.ref.Cfactor.val,ref.pheno.data,col.ref.pheno,pheno.date.format,path.to.new.pheno,new.pheno.stage.codes,ref.new.pheno.data,col.new.pheno,col.new.pheno.val,ref.SLR.data,col.SLR,path.erosivity.data,r.erosivity.data,resolution.erosivity,stage.start,stage.end,all.stages,crop.stages,cover.stages,prep.stages,pheno.skip.format,round.digits,digits.field.surf,digits.erosivity,digits.rel.dur,digits.Cfac,r.file.format,save.dir,note,save.result,return.result,fileNA,fileEncoding,use.expected.cols
+#' @param year,period.focus,resolution,v.fields,col.v.fields.id,df.fields.crops,col.df.crops.id,col.df.crops.type,col.df.crops.surf,fields.management,col.management.id,col.management,management.default,df.dictionary,col.dictionary,col.dictionary.is.ovwint,col.dictionary.is.cov,ref.Cfactor,col.ref.Cfactor,col.ref.Cfactor.val,ref.pheno.data,col.ref.pheno,pheno.date.format,path.to.new.pheno,new.pheno.stage.codes,ref.new.pheno.data,col.new.pheno,col.new.pheno.val,ref.SLR.data,col.SLR,path.erosivity.data,r.erosivity.data,resolution.erosivity,stage.start,stage.end,all.stages,crop.stages,cover.stages,prep.stages,pheno.skip.format,round.digits,digits.field.surf,digits.erosivity,digits.rel.dur,digits.Cfac,r.file.format,save.dir,note,save.result,return.result,fileNA,fileEncoding,use.expected.cols
 #'   Same as in \code{\link{compute.fields.Cfactor}}.
 #' @param n.cores Integer. Number of parallel worker processes (default
 #'   \code{max(1, parallel::detectCores() - 1)}, leaving one core free).
@@ -78,6 +78,11 @@ compute.fields.Cfactor.parallel <- function(
     col.df.crops.id,
     col.df.crops.type,
     col.df.crops.surf,
+    # Management practice (optional)
+    fields.management        = NULL,
+    col.management.id        = "field.id",
+    col.management           = "management",
+    management.default       = "conventional",
     # Dictionary
     df.dictionary,
     col.dictionary,
@@ -210,6 +215,21 @@ compute.fields.Cfactor.parallel <- function(
   } else if (!is.data.frame(ref.SLR.data)) {
     stop("'ref.SLR.data' must be a file path (character) or data.frame")
   }
+
+  # Management practice of the fields (optional). A declaration list: the
+  # fields it does not name are farmed under 'management.default', so 'has.management' -
+  # and not the content of the list - is what decides whether the column
+  # exists at all.
+  has.management     <- !is.null(fields.management)
+  management.lookup  <- if (has.management) {
+    fieldcoveR::get.fields.management(
+      fields.management = fields.management,
+      col.management.id = col.management.id,
+      col.management    = col.management,
+      verbose           = verbose
+    )
+  } else { stats::setNames(character(0), character(0)) }
+  col.management.eff <- if (has.management) { col.management } else { NULL }
 
 
   # ----- Adapt year to the period focus -----
@@ -359,6 +379,7 @@ compute.fields.Cfactor.parallel <- function(
       "all.stages", "crop.stages", "cover.stages", "prep.stages", "pheno.skip.format",
       "save.dir", "round.digits", "digits.rel.dur", "digits.erosivity", "digits.Cfac",
       "year", "year.focus", "period.focus", "resolution",
+      "has.management", "management.lookup", "management.default",
       "dots"
     ),
     envir = environment()
@@ -382,6 +403,14 @@ compute.fields.Cfactor.parallel <- function(
     )
 
     field.erosivity.values <- unlist(all.fields.erosivity[as.character(fid), ])
+
+    # Management practice of this field: it describes the field, so it is
+    # resolved once here rather than per crop. A field the list does not name
+    # falls back on 'management.default'.
+    field.management <- if (has.management) {
+      m <- unname(management.lookup[as.character(fid)])
+      if (is.null(m) || is.na(m)) { management.default } else { m }
+    } else { NULL }
 
     idx <- which(all.crop.info[[col.df.crops.id]] == fid)
     f.crop.info <- all.crop.info[idx, ]
@@ -412,6 +441,7 @@ compute.fields.Cfactor.parallel <- function(
               field.id                 = fid,
               v.parcel                 = v.parcel,
               target.crop              = target.crop,
+              management               = field.management,
               period.focus             = period.focus,
               resolution               = resolution,
               df.dictionary            = df.dictionary,
@@ -555,7 +585,9 @@ compute.fields.Cfactor.parallel <- function(
 
   if (use.expected.cols) {
     expected.cols <- c(
-      "field.id", "year", "year.focus", "period.focus", "resolution", "is.cover.crop", col.df.crops.surf, col.dictionary, col.ref.Cfactor, col.ref.pheno, "Cultiv.year",
+      # 'compute.crop.Cfactor()' writes the practice under the fixed name
+      # "management"; it is renamed to 'col.management' after the binding.
+      "field.id", "year", "year.focus", "period.focus", "resolution", "is.cover.crop", if (has.management) { "management" }, col.df.crops.surf, col.dictionary, col.ref.Cfactor, col.ref.pheno, "Cultiv.year",
       paste0("Date.new_", c(stage.start, stage.end, cover.stages[length(cover.stages)])), col.dictionary.is.ovwint, paste0("Date.ref_", all.stages), paste0("Rel.dur_", all.stages),
       "Cultiv.dur.obs_days", paste0("Dur.obs_", all.stages, "_days"), paste0("Date.obs_", all.stages),
       paste0("SLR_", date.pattern), paste0("Ero_", date.pattern), paste0("REI_", date.pattern),
@@ -605,6 +637,15 @@ compute.fields.Cfactor.parallel <- function(
   df.field.cultivation <- as.data.frame(do.call(rbind, all.field.cultivation))
   row.names(df.field.cultivation) <- NULL
 
+  # ----- Management practice -----
+
+  # The practice now travels with each crop row from 'compute.crop.Cfactor()',
+  # so nothing has to be injected here. The column is only renamed, from the
+  # fixed name that function writes to whatever 'col.management' asks for.
+  if (has.management && "management" %in% names(df.field.cultivation) && col.management != "management") {
+    names(df.field.cultivation)[names(df.field.cultivation) == "management"] <- col.management
+  }
+
 
   # ----- Calculate relative C factors -----
 
@@ -614,6 +655,7 @@ compute.fields.Cfactor.parallel <- function(
     col.df.crops.type    = col.df.crops.type,
     col.ref.Cfactor      = col.ref.Cfactor,
     col.df.crops.surf    = col.df.crops.surf,
+    col.management       = col.management.eff,
     digits.rel.dur       = digits.rel.dur,
     digits.Cfac          = digits.Cfac
   )
@@ -624,6 +666,7 @@ compute.fields.Cfactor.parallel <- function(
     col.df.crops.type        = col.df.crops.type,
     col.ref.Cfactor          = col.ref.Cfactor,
     col.df.crops.surf        = col.df.crops.surf,
+    col.management           = col.management.eff,
     missing.ids              = missing.ids
   )
 

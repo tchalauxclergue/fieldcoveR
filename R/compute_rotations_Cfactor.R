@@ -59,6 +59,18 @@
 #'   surface is averaged over the years it is present. Set to \code{NULL} to
 #'   skip it; if the column is found in none of the years, it is simply not
 #'   added.
+#' @param col.management Character or \code{NULL}. Column holding the
+#'   management practice of the field (default \code{"management"}), accepted
+#'   either plain or prefixed with \code{main.} as
+#'   \code{\link{compute.fields.Cfactor}} returns it. When at least one year
+#'   carries it, the practice is written out as a succession,
+#'   \code{rotation.[col.management]}, one entry per year like the crop ones -
+#'   so that a field changing practice during the window stays visible, and so
+#'   that \code{\link{rotations.pattern}} and
+#'   \code{\link{rotations.statistics}} find it already there. Set to
+#'   \code{NULL} to skip it; if no year carries it, it is simply not added.
+#' @param management.default Character. Practice given to the fields, and to
+#'   the years, that carry none (default \code{"conventional"}).
 #' @param sep Character. Separator between successive crops in the collapsed
 #'   rotation label (default \code{" > "}).
 #' @param digits.Cfac Integer. Decimal places for the long-term C-factor
@@ -131,6 +143,8 @@ compute.rotations.Cfactor <- function(
     years                  = NULL,
     col.long.term          = NULL,
     col.df.crops.surf      = "area_ha",
+    col.management         = "management",
+    management.default     = "conventional",
     sep                    = " > ",
     digits.Cfac            = 2,
     digits.surf            = 2,
@@ -302,6 +316,44 @@ compute.rotations.Cfactor <- function(
     }
 
     rotation.cols[[paste0("rotation.", col)]] <- apply(crops, 1, paste, collapse = sep)
+  }
+
+
+  # ----- Management practice, carried through as its own succession -----
+
+  # The practice is not a crop, so it is never part of 'col.df.crops.type'. It
+  # is picked up on its own whenever the yearly results carry it, so that
+  # 'rotations.pattern()' and 'rotations.statistics()' find it already there
+  # and no longer have to be handed a separate declaration list. Its succession
+  # is built exactly like the crop ones - one entry per year - so that a field
+  # changing practice during the window remains visible.
+  has.management <- !is.null(col.management) &&
+    any(vapply(df.list, function(d) !is.na(resolve.col(names(d), col.management)), logical(1)))
+
+  if (has.management) {
+
+    practice <- matrix(NA_character_, nrow = length(all.ids), ncol = n.years)
+
+    for (i in seq_len(n.years)) {
+
+      nm <- resolve.col(names(df.list[[i]]), col.management)
+
+      # A year that does not carry the practice is not an error: the fields of
+      # that year simply fall back on the default.
+      practice[, i] <- if (is.na(nm)) {
+        rep(management.default, length(all.ids))
+      } else {
+        as.character(df.list[[i]][[nm]])[row.idx[[i]]]
+      }
+    }
+
+    practice[is.na(practice) | practice == ""] <- management.default
+
+    rotation.cols[[paste0("rotation.", col.management)]] <- apply(practice, 1, paste, collapse = sep)
+
+    if (verbose) {
+      message("   ...management practice carried through as 'rotation.", col.management, "'")
+    }
   }
 
 

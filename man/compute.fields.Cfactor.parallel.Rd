@@ -14,6 +14,10 @@ compute.fields.Cfactor.parallel(
   col.df.crops.id,
   col.df.crops.type,
   col.df.crops.surf,
+  fields.management = NULL,
+  col.management.id = "field.id",
+  col.management = "management",
+  management.default = "conventional",
   df.dictionary,
   col.dictionary,
   col.dictionary.is.ovwint = "is.overwintering",
@@ -61,7 +65,7 @@ compute.fields.Cfactor.parallel(
 )
 }
 \arguments{
-\item{year, period.focus, resolution, v.fields, col.v.fields.id, df.fields.crops, col.df.crops.id, col.df.crops.type, col.df.crops.surf, df.dictionary, col.dictionary, col.dictionary.is.ovwint, col.dictionary.is.cov, ref.Cfactor, col.ref.Cfactor, col.ref.Cfactor.val, ref.pheno.data, col.ref.pheno, pheno.date.format, path.to.new.pheno, new.pheno.stage.codes, ref.new.pheno.data, col.new.pheno, col.new.pheno.val, ref.SLR.data, col.SLR, path.erosivity.data, r.erosivity.data, resolution.erosivity, stage.start, stage.end, all.stages, crop.stages, cover.stages, prep.stages, pheno.skip.format, round.digits, digits.field.surf, digits.erosivity, digits.rel.dur, digits.Cfac, r.file.format, save.dir, note, save.result, return.result, fileNA, fileEncoding, use.expected.cols}{Same as in \code{\link{compute.fields.Cfactor}}.}
+\item{year, period.focus, resolution, v.fields, col.v.fields.id, df.fields.crops, col.df.crops.id, col.df.crops.type, col.df.crops.surf, fields.management, col.management.id, col.management, management.default, df.dictionary, col.dictionary, col.dictionary.is.ovwint, col.dictionary.is.cov, ref.Cfactor, col.ref.Cfactor, col.ref.Cfactor.val, ref.pheno.data, col.ref.pheno, pheno.date.format, path.to.new.pheno, new.pheno.stage.codes, ref.new.pheno.data, col.new.pheno, col.new.pheno.val, ref.SLR.data, col.SLR, path.erosivity.data, r.erosivity.data, resolution.erosivity, stage.start, stage.end, all.stages, crop.stages, cover.stages, prep.stages, pheno.skip.format, round.digits, digits.field.surf, digits.erosivity, digits.rel.dur, digits.Cfac, r.file.format, save.dir, note, save.result, return.result, fileNA, fileEncoding, use.expected.cols}{Same as in \code{\link{compute.fields.Cfactor}}.}
 
 \item{verbose}{Logical. If \code{TRUE} (default), prints start/finish
 messages (with total elapsed time) for each step and warnings about

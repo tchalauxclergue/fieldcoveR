@@ -10,6 +10,7 @@ relative.crop.Cfactor(
   col.df.crops.type,
   col.ref.Cfactor,
   col.df.crops.surf,
+  col.management = NULL,
   digits.rel.dur = 4,
   digits.Cfac = 2
 )
@@ -33,6 +34,10 @@ C-factor identity/value.}
 
 \item{col.df.crops.surf}{Character. Column name holding the cultivated
 surface area.}
+
+\item{col.management}{Character or \code{NULL}. Column name holding the
+management practice of the field, carried through unchanged when
+present (default \code{NULL}, no such column).}
 
 \item{digits.rel.dur}{Integer. Decimal places for the relative surface
 fraction (default \code{4}).}

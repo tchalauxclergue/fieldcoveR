@@ -83,6 +83,12 @@
 #'   cover crop: when no phenological data is available, full-year cover is
 #'   assumed instead of falling back to \code{ref.Cfactor} (default
 #'   \code{FALSE}).
+#' @param management Character or \code{NULL}. Management practice the field is
+#'   farmed under (e.g. \code{"conventional"}, \code{"organic"},
+#'   \code{"soil conservation"}). Purely descriptive: it is carried into the
+#'   returned information next to \code{is.cover.crop}, so that the practice
+#'   travels with the C-factor it belongs to, and never changes the
+#'   calculation. \code{NULL} (default) leaves it out altogether.
 #' @param final.stage.duration Integer. Duration (in days) assigned to the
 #'   final stage when adapting phenological dates (default \code{1L}).
 #' @param digits.rel.dur Integer. Decimal places for the relative erosivity
@@ -152,6 +158,7 @@ compute.crop.Cfactor <- function(
     prep.stages          = c("F"),
     pheno.skip.format    = "n.r.",
     is.cover.crop        = FALSE,
+    management           = NULL,
     final.stage.duration = 1L,
     digits.rel.dur       = 4,
     digits.Cfac          = 2,
@@ -577,6 +584,7 @@ compute.crop.Cfactor <- function(
         pheno.data.crop,
         crop.Cfac.value,
         is.cover.crop,
+        management,
         aggr.SLR,
         aggr.Ero,
         aggr.REI,
@@ -588,6 +596,9 @@ compute.crop.Cfactor <- function(
         names(pheno.data.crop),
         col.ref.Cfactor,
         "is.cover.crop",
+        # 'management' is dropped from 'information' by 'unlist()' above when
+        # it is NULL, so its name must be conditional in the very same way.
+        if (!is.null(management)) { "management" },
         paste0("SLR_", names(aggr.SLR)),
         paste0("Ero_", names(aggr.Ero)),
         paste0("REI_", names(aggr.REI)),
@@ -622,6 +633,7 @@ compute.crop.Cfactor <- function(
         information <- unlist(c(
           crop.Cfac.value,
           is.cover.crop,
+          management,
           aggr.Ero,
           aggr.REI,
           Cfactor.annual
@@ -630,6 +642,7 @@ compute.crop.Cfactor <- function(
         names(information) <- c(
           col.ref.Cfactor,
           "is.cover.crop",
+          if (!is.null(management)) { "management" },
           paste0("Ero_", names(aggr.Ero)),
           paste0("REI_", names(aggr.REI)),
           paste0("Cfac.annual_", focus.year)

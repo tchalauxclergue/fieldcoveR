@@ -10,6 +10,12 @@ rotations.pattern(
   col.reference = NULL,
   sep = " > ",
   prefix = "pattern.",
+  fields.management = NULL,
+  col.management.id = "field.id",
+  col.management = "management",
+  col.field.id = "field.id",
+  management.rule = c("last", "first", "most"),
+  management.default = "conventional",
   save.dir,
   note,
   save.result = FALSE,
@@ -37,6 +43,38 @@ succession (default \code{" > "}), as used by
 
 \item{prefix}{Character. Prefix of the columns added to
 \code{df.rotations} (default \code{"pattern."}).}
+
+\item{fields.management}{Optional. The management practice of the fields, as
+a path to a CSV file, a data.frame or a named vector - see
+\code{\link{get.fields.management}}. Only needed when the practice is not
+already on \code{df.rotations}, either as \code{col.management} or as the
+per-year succession \code{rotation.[col.management]} that
+\code{\link{compute.rotations.Cfactor}} carries down (default
+\code{NULL}).}
+
+\item{col.management.id}{Character. Column of \code{fields.management}
+holding the field identifiers, when it is a file path or a data.frame
+(default \code{"field.id"}).}
+
+\item{col.management}{Character. Name of the management practice column
+(default \code{"management"}). The matching succession column
+\code{rotation.[col.management]} is excluded from the automatically
+detected \code{col.rotation}, so that the practice never takes part in the
+cycle recognition.}
+
+\item{col.field.id}{Character. Column of \code{df.rotations} holding the
+field identifiers, used to match \code{fields.management} (default
+\code{"field.id"}).}
+
+\item{management.rule}{Character. How a per-year practice succession is
+reduced to one practice per field, for fields that changed practice
+part-way through the window: \code{"last"} (default) takes the most recent
+year, \code{"first"} the earliest, and \code{"most"} the practice seen in
+the greatest number of years. The succession itself is left untouched, so
+another rule can be applied afterwards.}
+
+\item{management.default}{Character. Practice given to the fields that no
+source names (default \code{"conventional"}).}
 
 \item{save.dir}{Character. Directory to save the output CSV to. Defaults to
 \code{getwd()} if missing.}
@@ -70,6 +108,9 @@ patterns were recognised.}
     \item \code{n.repeat}: how many times the cycle is covered by the
       observation window (\code{1} means no repetition was observed).
   }
+
+  Plus \code{col.management}, a character column, when the management
+  practice was available or could be derived - see \code{fields.management}.
 
   If \code{return.result = FALSE}, invisibly returns \code{NULL} (the
   result is still saved if \code{save.result = TRUE}).

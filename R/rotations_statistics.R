@@ -78,6 +78,37 @@
 #'   cultivated surface of the field (default \code{"area_ha"}). If
 #'   \code{NULL}, or if the column is absent, the surface statistics are
 #'   omitted and only the field count and C-factor statistics are returned.
+#' @param by.management Logical. If \code{TRUE}, the management practice is
+#'   added to the grouping, so that each rotation is described separately for
+#'   every practice it is farmed under: a rotation practised three ways yields
+#'   three rows, one practised a single way yields one. The practice column is
+#'   then reported next to the successions. Defaults to \code{FALSE}, one row
+#'   per rotation whatever the practice.
+#' @param fields.management Optional. The management practice of the fields, as
+#'   a path to a CSV file, a data.frame or a named vector - see
+#'   \code{\link{get.fields.management}}. Only needed when
+#'   \code{by.management = TRUE} and the practice is not already available on
+#'   \code{df.rotations}, either as \code{col.management} or as the per-year
+#'   succession \code{rotation.[col.management]} that
+#'   \code{\link{compute.rotations.Cfactor}} carries down (default
+#'   \code{NULL}).
+#' @param col.management.id Character. Column of \code{fields.management}
+#'   holding the field identifiers, when it is a file path or a data.frame
+#'   (default \code{"field.id"}).
+#' @param col.management Character. Name of the management practice column
+#'   (default \code{"management"}). The matching succession column
+#'   \code{rotation.[col.management]} is excluded from the automatically
+#'   detected \code{col.rotation}, so that the practice never takes part in the
+#'   cycle recognition.
+#' @param col.field.id Character. Column of \code{df.rotations} holding the
+#'   field identifiers, used to match \code{fields.management} (default
+#'   \code{"field.id"}).
+#' @param management.rule Character. How a per-year practice succession is
+#'   reduced to one practice per field, for fields that changed practice
+#'   part-way through the window: \code{"last"} (default), \code{"first"} or
+#'   \code{"most"} - see \code{\link{add.management.status}}.
+#' @param management.default Character. Practice given to the fields that no
+#'   source names (default \code{"conventional"}).
 #' @param digits.Cfac Integer. Decimal places for the C-factor statistics
 #'   (default \code{2}).
 #' @param digits.surf Integer. Decimal places for the surface statistics
@@ -151,6 +182,13 @@ rotations.statistics <- function(
     col.Cfactor              = NULL,
     pattern.Cfactor.rotation = "rel.Cfac.rotation",
     col.df.crops.surf        = "area_ha",
+    by.management            = FALSE,
+    fields.management        = NULL,
+    col.management.id        = "field.id",
+    col.management           = "management",
+    col.field.id             = "field.id",
+    management.rule          = c("last", "first", "most"),
+    management.default       = "conventional",
     digits.Cfac              = 2,
     digits.surf              = 2,
     save.dir,
@@ -185,8 +223,14 @@ rotations.statistics <- function(
 
   # ----- The crop succession(s) to group on -----
 
+  # The management practice is not a crop: its succession
+  # is kept out of the automatically detected crop successions, so that it
+  # never takes part in the cycle recognition below.
   if (is.null(col.rotation)) {
-    col.rotation <- grep("^rotation\\.", names(df.rotations), value = TRUE)
+    col.rotation <- setdiff(
+      grep("^rotation\\.", names(df.rotations), value = TRUE),
+      paste0("rotation.", col.management)
+    )
   }
 
   if (length(col.rotation) == 0) {
@@ -199,6 +243,32 @@ rotations.statistics <- function(
   missing.rot <- setdiff(col.rotation, names(df.rotations))
   if (length(missing.rot) > 0) {
     stop("'col.rotation' column(s) not found in 'df.rotations': ", paste(missing.rot, collapse = ", "))
+  }
+
+
+  # ----- Organic farming status -----
+
+  # Resolved before the cycle recognition so that it is available whether or
+  # not 'detect.pattern' runs.
+  if (by.management) {
+
+    df.rotations <- fieldcoveR::add.management.status(
+      df                 = df.rotations,
+      fields.management  = fields.management,
+      col.management.id  = col.management.id,
+      col.management     = col.management,
+      col.field.id       = col.field.id,
+      management.rule    = management.rule,
+      management.default = management.default,
+      sep                = sep,
+      verbose            = verbose
+    )
+
+    if (!col.management %in% names(df.rotations)) {
+      stop("'by.management = TRUE' but no management practice could be established: '", col.management,
+           "' is not a column of 'df.rotations', no 'rotation.", col.management,
+           "' succession was found, and 'fields.management' was not provided.")
+    }
   }
 
 
@@ -217,6 +287,7 @@ rotations.statistics <- function(
       col.reference = col.reference,
       sep           = sep,
       prefix        = "pattern.",
+      col.management   = col.management,
       # the field-level patterns are an intermediate here: only the statistics
       # below are saved. Call 'rotations.pattern()' directly to keep them.
       save.result   = FALSE,
@@ -228,6 +299,14 @@ rotations.statistics <- function(
     col.rotation <- paste0("pattern.", col.rotation)
     col.n.cycle  <- "n.cycle"
   }
+
+
+  # ----- Split by management practice (optional) -----
+
+  # Adding the practice to the grouping key splits each rotation into the
+  # groups of fields farming it each way: a rotation practised three ways
+  # yields three rows, one practised a single way yields one.
+  col.group <- if (by.management) { c(col.rotation, col.management) } else { col.rotation }
 
 
   # ----- The long-term C-factor -----
@@ -267,7 +346,7 @@ rotations.statistics <- function(
 
   # ----- Group the fields by their crop succession -----
 
-  keys <- df.rotations[col.rotation]
+  keys <- df.rotations[col.group]
   keys[] <- lapply(keys, as.character)
 
   # a single key per distinct succession, kept in first-appearance order
@@ -291,7 +370,9 @@ rotations.statistics <- function(
 
     idx <- which(key.id == k)
 
-    row <- keys[idx[[1]], , drop = FALSE]
+    # taken from the source table rather than from 'keys', which was coerced
+    # to character to build the grouping key: the practice keeps its own type
+    row <- df.rotations[idx[[1]], col.group, drop = FALSE]
     row.names(row) <- NULL
 
     if (!is.null(col.n.cycle)) {
@@ -340,8 +421,11 @@ rotations.statistics <- function(
 
   result <- do.call(rbind, stats.rows)
 
-  # 'mean()' of an all-NA group returns NaN, which is only noise here
-  result[] <- lapply(result, function(x) { if (is.numeric(x)) x[is.nan(x)] <- NA_real_; x })
+  # 'mean()' of an all-NA group returns NaN, which is only noise here.
+  # 'is.double()' and not 'is.numeric()': NaN cannot occur in an integer
+  # vector, and assigning NA_real_ into one would silently turn the counts
+  # ('n.field', 'n.cycle') into doubles.
+  result[] <- lapply(result, function(x) { if (is.double(x)) x[is.nan(x)] <- NA_real_; x })
 
   # most widespread rotations first
   ord <- order(

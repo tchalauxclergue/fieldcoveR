@@ -13,6 +13,13 @@ rotations.statistics(
   col.Cfactor = NULL,
   pattern.Cfactor.rotation = "rel.Cfac.rotation",
   col.df.crops.surf = "area_ha",
+  by.management = FALSE,
+  fields.management = NULL,
+  col.management.id = "field.id",
+  col.management = "management",
+  col.field.id = "field.id",
+  management.rule = c("last", "first", "most"),
+  management.default = "conventional",
   digits.Cfac = 2,
   digits.surf = 2,
   save.dir,
@@ -60,6 +67,44 @@ long-term C-factor column when \code{col.Cfactor} is \code{NULL}
 cultivated surface of the field (default \code{"area_ha"}). If
 \code{NULL}, or if the column is absent, the surface statistics are
 omitted and only the field count and C-factor statistics are returned.}
+
+\item{by.management}{Logical. If \code{TRUE}, the management practice is
+added to the grouping, so that each rotation is described separately for
+every practice it is farmed under: a rotation practised three ways yields
+three rows, one practised a single way yields one. The practice column is
+then reported next to the successions. Defaults to \code{FALSE}, one row
+per rotation whatever the practice.}
+
+\item{fields.management}{Optional. The management practice of the fields, as
+a path to a CSV file, a data.frame or a named vector - see
+\code{\link{get.fields.management}}. Only needed when
+\code{by.management = TRUE} and the practice is not already available on
+\code{df.rotations}, either as \code{col.management} or as the per-year
+succession \code{rotation.[col.management]} that
+\code{\link{compute.rotations.Cfactor}} carries down (default
+\code{NULL}).}
+
+\item{col.management.id}{Character. Column of \code{fields.management}
+holding the field identifiers, when it is a file path or a data.frame
+(default \code{"field.id"}).}
+
+\item{col.management}{Character. Name of the management practice column
+(default \code{"management"}). The matching succession column
+\code{rotation.[col.management]} is excluded from the automatically
+detected \code{col.rotation}, so that the practice never takes part in the
+cycle recognition.}
+
+\item{col.field.id}{Character. Column of \code{df.rotations} holding the
+field identifiers, used to match \code{fields.management} (default
+\code{"field.id"}).}
+
+\item{management.rule}{Character. How a per-year practice succession is
+reduced to one practice per field, for fields that changed practice
+part-way through the window: \code{"last"} (default), \code{"first"} or
+\code{"most"} - see \code{\link{add.management.status}}.}
+
+\item{management.default}{Character. Practice given to the fields that no
+source names (default \code{"conventional"}).}
 
 \item{digits.Cfac}{Integer. Decimal places for the C-factor statistics
 (default \code{2}).}
