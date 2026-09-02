@@ -7,8 +7,17 @@ authors:
 - family-names: "Seufferheld"
   given-names: "Kay"
   orcid: "https://orcid.org/0009-0007-2555-7314"
+- family-names: "Fabrizi"
+  given-names: "Alessandro"
+  orcid: "https://orcid.org/0009-0000-9005-4421"
+- family-names: "Woldemariam"
+  given-names: "Ayele D."
+  orcid: "https://orcid.org/0000-0002-3253-9532"
+- family-names: "Fiener"
+  given-names: "Peter"
+  orcid: "https://orcid.org/0000-0001-6244-4705"
 title: "{fieldcoveR}: Field-scale cover-management (C) factor calculation from cultivated crops"
 version: 1.0.0
 doi: 10.5281/zenodo.
-date-released: 2026-08-20
+date-released: 2026-09-10
 url: "https://github.com/tchalauxclergue/fieldcoveR"

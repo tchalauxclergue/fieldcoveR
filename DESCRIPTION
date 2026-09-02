@@ -4,7 +4,10 @@ Title: Field-scale cover-management (C) factor calculation from cultivated crops
 Version: 1.0.0
 Authors@R: c(
   person("Thomas", "Chalaux-Clergue", role = c("aut", "cre", "cph"), email = "thomas.chalaux@uni-a.de", comment = c(ORCID = "0000-0003-3525-832X")),
-  person("Kay", "Seufferheld", role = c("ctb"), email = "kay.seufferheld@uni-a.de", comment = c(ORCID = "0009-0007-2555-7314"))
+  person("Kay", "Seufferheld",        role = c("ctb"), email = "", comment = c(ORCID = "0009-0007-2555-7314")),
+  person("Alessandro", "Fabrizi",     role = c("ctb"), email = "", comment = c(ORCID = "0009-0000-9005-4421")),
+  person("Ayele D.", "Woldemariam",   role = c("ctb"), email = "", comment = c(ORCID = "0000-0002-3253-9532")),
+  person("Peter", "Fiener",           role = c("ctb", "fnd"), email = "", comment = c(ORCID = "0000-0001-6244-4705"))
   )
 Description: Provides a streamlined and flexible workflow for calculating
     the RUSLE cover-management factor (C-factor) of agricultural fields from
