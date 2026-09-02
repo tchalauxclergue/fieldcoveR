@@ -1,15 +1,17 @@
 ---
-title: "An introduction to fieldcoveR package"
+title: "Introduction to `fieldcoveR`"
 output: rmarkdown::html_vignette
 description: |
   General structure of field-wise C-factor calculation.
 vignette: >
-  %\VignetteIndexEntry{An introduction to fieldcoveR package}
+  %\VignetteIndexEntry{Introduction to `fieldcoveR`}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
+  \usepackage[utf8]{inputenc} 
 ---
 
 ```{r, include = FALSE}
+# Setting figure display
 knitr::opts_chunk$set(
   collapse   = TRUE,
   fig.retina = 2,
@@ -25,39 +27,61 @@ library(dplyr)
 library(terra)
 ```
 
+This vignette aims to describe how the `fieldcoveR` package performs crop C-factor following its phenological development and local characteristics (local practices and rainfall erosivity). To run the code with the example dataset,
 
-## Introduction
+First, a step-by-step adaptation of crop phenological development to local practices and computation of C-factor is described. This is followed by the introduction of a set of functions designed to automatically compute C-factor from one crop [`compute.crop.Cfactor()]`, one or several crops in a field [`compute.fiel.crop.Cfactor()]`, to several crops across several fields [`compute.fields.Cfactor()`].
 
-This vignette aims to describe how the `fieldcoveR` package performs crop C-factor following its phenological development and local characteristics (local practices and rainfall erosivity).
+Then, the calculation annual field-scale C-factor considering the crop that is cultivated and harvested the current year and the preparation/implementation of the following crop is also introduced [`compute.fields.Cfactor.rotation()`].
 
-First, a step-by-step adaptation of crop phenological development to local practices and computation of C-factor is described. This is followed by the introduction of a set of functions designed to automatically compute C-factor from one crop (`compute.crop.Cfactor()`), one or several crops in a field (`compute.fiel.crop.Cfactor()`), to several crops across several fields (`compute.fields.Cfactor()`).
+In addition, when several years are available, the long-term field-scale C-factor can be computed [`compute.rotations.Cfactor()`], and the identification of field-scale and regional-scale crop rotation patterns too [`rotations.statistics()`].
 
-Then, the calculation annual field-scale C-factor considering the crop that is cultivated and harvested the current year and the preparation/implementation of the following crop is also introduced (`compute.fields.Cfactor.rotation()`).
-
-In addition, when several years are available, the long-term field-scale C-factor can be computed (`compute.rotations.Cfactor()`), and the identification of field-scale and regional-scale crop rotation patterns too (`rotations.statistics()`).
-
-Finally, raster maps can be generated from the resulting C-factor values (`rasterise.fields.Cfactor()`).
-
-
+Finally, raster maps can be generated from the resulting C-factor values [`rasterise.fields.Cfactor()`].
 
 <strong>Table of content</strong>
 
-- A. C-factor definition
-- B. Step-by-step crop C-factor calculation
-- C. Field to regional-scale C-factor calculation
-- D. Crop rotation C-factor and statistics
-- E. Raster map generation
+- [**A.** C-factor definition and example dataset](#sec-A)
+    - [A.1. C-factor calculation](#cfactor-definition)
+    - [A.2. Example dataset](#example-data)
+    - [A.3. Building a dictionary](#dictionary)
+    - [A.4. Soil loss ratio](#slr-reference)
+    - [A.5. Phenological development](#pheno-reference)
+    - [A.6. "harvest" and "preparation" stages](#period-focus)
+- [**B.** Step-by-step crop C-factor](#sec-B)
+    - [B.1. Adapting phenological dates](#pheno-adapt)
+        - [B.1.a. Finding new stage dates (`get.or.cache.raster()` and `get.parcel.pheno.date()`)](#pheno-new-dates)
+        - [B.1.b. Phenological stage duration (`pheno.stages.duration()`)](#pheno-duration)
+        - [B.1.c. Duration to Day of the Year (`duration.to.DOY()`)](#pheno-duration-doy)
+        - [B.1.d. Automatically adapting phenological dates (`adapt.pheno.dates()`)](#pheno-adapt-auto)
+    - [B.2. Converting phenological dates for SLR](#slr-calendar)
+        - [B.2.a. Generating a calendar of phenological stages (`stage.calendar.DOY()`)](#stage-calendar)
+        - [B.2.b. Filling calendar with phenological stage SLR values (`fill.in.calendar()`)](#slr-fill)
+        - [B.2.c. Aggregate the SLR calendar (`aggregate.by.resolution()`)](#slr-aggregate)
+    - [B.3. Rainfall erosivity](#erosivity)
+        - [B.3.a. Extract parcel erosivity (`get.parcel.erosivity()`)](#erosivity-extract)
+        - [B.3.b. Aggregate and compute Relative Erosivity Index (`relative.by.resolution()`)](#erosivity-rei)
+    - [B.4. Multiply SLR and REI (`multiply.by.resolution()`)](#slr-rei-multiply)
+    - [B.5. Annual C-factor: summing SLR and REI](#cfactor-annual)
+- [**C.** Automated functions](#sec-C)
+    - [C.1. Compute crop C-factor (`compute.crop.Cfactor()`)](#compute-crop)
+        - [C.1.a. Compute phenology adapted C-factor](#compute-crop-pheno)
+        - [C.1.b. Get reference C-factor if no phenological data](#cfactor-fallback)
+    - [C.2. Compute field-wise crops C-factor (`compute.field.crop.Cfactor()`)](#compute-field-crop)
+    - [C.3. Compute all fields crops C-factor (`compute.fields.Cfactor()`)](#compute-fields)
+    - [C.4. Compute the crop rotation (`compute.fields.Cfactor.rotation()`)](#compute-rotation)
+    - [C.5. The `*.parallel()` versions](#parallel)
+    - [C.6. Long-term crop rotation C-factor (`compute.rotations.Cfactor()`)](#compute-long-term)
+- [**D.** Rotation patterns and their statistics (`rotations.pattern()` and `rotations.statistics()`)](#sec-D)
+- [**E.** Generating C-factor maps (`rasterise.fields.Cfactor()`)](#sec-E)
+- [Getting help, ideas and citation](#help)
+- [References](#references)
 
+## A. C-factor definition and example dataset {#sec-A}
 
-
-## A. C-factor definition and example dataset
-
-### 1. C-factor calculation
+### A.1. C-factor calculation {#cfactor-definition}
 
 The **C**-factor from USLE is the interaction of the seasonal soil protection by crop and plant residues and rain erosivity index compared to a bare fallow land (C = 1) as ([Wischmeier, 1960](https://doi.org/10.2136/sssaj1960.03615995002400040032x)):
 
-$$ C = \frac {\sum_{i = 1}^{n}{SLR_{i}~\cdot~REI_{i}}}{t} $$
-where $REI_{~i}$ is the relative fraction of the long-term rainfall erosivity during the period of interest of the $i^{~th}$ time step, $SLR_{~i}$ the soil loss ratio of a particular crop and soil condition of the $i^{~th}$ time step, and $t$ the length of a rotation in years.
+$$ C = \frac {\sum_{i = 1}^{n}{SLR_{i}~\cdot~REI_{i}}}{t} $$ where $REI_{~i}$ is the relative fraction of the long-term rainfall erosivity during the period of interest of the $i^{~th}$ time step, $SLR_{~i}$ the soil loss ratio of a particular crop and soil condition of the $i^{~th}$ time step, and $t$ the length of a rotation in years.
 
 For most of the cultivated crop or common situations, it is then possible to find reference annual C-factor in the literature according to regions. Here is an example for C-factor for declared crop in Germany (compiled by Rheinlandpfalz Landesamt für Geologie und Bergau from [Auerswald & Kainz (1998)](https://mediatum.ub.tum.de/1400031), [Auerswald & Schwab (1999)](), [Stumpf & Auerswald (2006)](https://doi.org/10.1007/BF03241348), [TLL (2007)](http://www.tll.de/verstola/content/verstola/methodik/dabag/c-faktor/c-tabelle.html), and [LWK NRW (2012)](https://www.landwirt-schaftskammer.de/landwirtschaft/ackerbau/boden/c-faktoren.htm)):
 
@@ -71,8 +95,7 @@ In this dataset, the C-factor were assigned on the basis of annual surveys as pa
 
 The following vignette describes the calculation of the C-factor at crop level annual following phenological development using the `fieldcoveR` package.
 
-
-### 2. Example dataset
+### A.2. Example dataset {#example-data}
 
 The package includes a small example area of three fields, used throughout this vignette:
 
@@ -110,16 +133,15 @@ df.fields.crops <- read.csv(system.file("extdata", "example_crop_2025.csv", pack
 df.fields.crops
 ```
 
-Here, each field is identified with a field id (`"fid"` equivalent to `field.id` in the polygon layer): TCC000001, TCC000002, and TCC000003.
+Here, each field is identified with a field id (`"fid"` equivalent to `"field.id"` in the polygon layer): `TCC000001`, `TCC000002`, and `TCC000003`.
 
 Each row is associated to a crop in a designed field (identified with `"crop_code"` and `"crop_name"`) and associated with a cultivated area (`"area_ha"`). The sum of a field crops areas is considered equal to the surface of the field.
 
 The field `TCC000001` accounts for two crops (*winter spelt* and *silage maize*), `TCC000002` with three crops (*winter wheat*, *meadows* and *buffer strip*), while the field `TCC000003` only one crop (*winter rapeseed*).
 
+### A.3. Building a dictionary {#dictionary}
 
-### 3. Building a dictionary
-
-To link between reference data and study site data, the `fieldcoveR` package relies on a **dictionary** data frame. In the dictionary, every crop (identified with `crop_code` and `crop_name` as in `df.fields.crops`) are associated with the different reference data frame with relevant columns. The foundation of the dictionary can be generated with `dictionary.foundations.builder()`:
+To link between reference data and study site data, the `fieldcoveR` package relies on a **dictionary** data frame. In the dictionary, every crop (identified with `"crop_code"` and `"crop_name"` as in `df.fields.crops`) are associated with the different reference data frame with relevant columns. The foundation of the dictionary can be generated with `dictionary.foundations.builder()`:
 
 ```{r, eval = FALSE}
 fieldcoveR::dictionary.foundations.builder(
@@ -129,6 +151,7 @@ fieldcoveR::dictionary.foundations.builder(
   note              = "example"
 )
 ```
+
 ```{r, echo = FALSE}
 # in manual mode - run this chunk
 col.df.crops.type <- c("crop_code", "crop_name")
@@ -147,11 +170,11 @@ df.dictionary <- read.csv(system.file("extdata", "example_dictionary.csv", packa
 df.dictionary
 ```
 
-Two crops here, `Buffer strip` and `Meadows`, have no phenological correspondence, they will fall back on their reference annual C-factor (see later is section B.6 [Get C-factor if no phenological data] for linking).
+Two crops here, `"Buffer strip"` and `"Meadows"`, have no phenological correspondence, they will fall back on their reference annual C-factor (see [section C.1.a](#cfactor-fallback), *Get reference C-factor if no phenological data*).
 
-In this vignette, to illustrate how the functions work at crop level, the field "TCC000002" and the crop "Winter wheat" (or *Winterweichweizen*/*Winterweizen* in German) are going to be used.
+In this vignette, to illustrate how the functions work at crop level, the field `"TCC000002"` and the crop `"Winter wheat"` (or *Winterweichweizen*/*Winterweizen* in German) are going to be used.
 
-The let's focus on the field "TCC000002" for the example:
+The let's focus on the field `"TCC000002"` for the example:
 
 ```{r, fig.align='center',}
 # Defining the target crop
@@ -168,21 +191,20 @@ v.parcel <- fieldcoveR::get.parcel.polygon(
 terra::plot(v.parcel, col = "#A0AE71") ; terra::text(v.parcel, "field.id", cex = 0.6)
 ```
 
-
-### 4. Soil loss ratio
+### A.4. Soil loss ratio {#slr-reference}
 
 The soil loss ratio change according to the crop development along the crop cycle and different crop require different soil preparation or harvest methods resulting in diverse SLR values.
 
 A cropping is divided into six crop stages ([Wischmeier and Smith, 1965]()), corresponding to different states of soil protection by soil cover, which comprise:
 
-- F  -  Primary tillage until seedbed preparation, the rough fallow.
-- SB  -  The seedbed preparation to 10 % of crop cover.
-- P10PrC  -  From 10 % to 50 % of crop cover
-- P50PrC  -  From 50 % to 75 % of crop cover
-- P75PrC  -  From 75 % until harvest
-- H  -  harvest until next primary tillage
+- F - Primary tillage until seedbed preparation, the rough fallow.
+- SB - The seedbed preparation to 10 % of crop cover.
+- P10PrC - From 10 % to 50 % of crop cover
+- P50PrC - From 50 % to 75 % of crop cover
+- P75PrC - From 75 % until harvest
+- H - harvest until next primary tillage
 
-These six labels are the default of every function of the package, and are set through three arguments: `all.stages` (all of them, in chronological order), `crop.stages` (the cultivation cycle, `"SB"` to `"H"`) and `prep.stages` (the soil preparation, `F`).
+These six labels are the default of every function of the package, and are set through three arguments: `all.stages` (all of them, in chronological order), `crop.stages` (the cultivation cycle, `"SB"` to `"H"`) and `prep.stages` (the soil preparation, `"F"`).
 
 ```{r}
 all.stages  <- c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")
@@ -193,7 +215,7 @@ stage.start <- "SB" # first stage of the cultivation cycle
 stage.end   <- "H"  # last stage of the cultivation cycle
 ```
 
-According to the crop type, the soil preparation and harvest methods, or residues management result in varying SLR values across major crop types. Here are soil loss ratios (in %/**p**e**rc**entage) according to the crop (`Cultivation_group`), cultivation type (`Cultivation_type`), previous crop (`Previous_crop`) and phenological stage adapted from [Auerswald et al. (2021)](https://doi.org/10.1016/j.still.2021.105155) (data from [Auerswald and Kainz (1998)](http://refhub.elsevier.com/S0167-1987(21)00228-2/sbref0020) and [Wishmeirer and Smith (1978)](http://refhub.elsevier.com/S0167-1987(21)00228-2/sbref0275))):
+According to the crop type, the soil preparation and harvest methods, or residues management result in varying SLR values across major crop types. Here are soil loss ratios (in %/percentage ) according to the crop (`"Cultivation_group"`), cultivation type (`"Cultivation_type"`), previous crop (`"Previous_crop"`) and phenological stage adapted from [Auerswald et al. (2021)](https://doi.org/10.1016/j.still.2021.105155) (data from [Auerswald and Kainz (1998)](http://refhub.elsevier.com/S0167-1987(21)00228-2/sbref0020) and [Wishmeirer and Smith (1978)](http://refhub.elsevier.com/S0167-1987(21)00228-2/sbref0275))):
 
 ```{r}
 ref.SLR.data <- read.csv(system.file("extdata", "Auerswald2021STR_Crop_SoilLossRatio.csv", package = "fieldcoveR"), fileEncoding = "UTF-8-BOM")
@@ -203,8 +225,7 @@ head(ref.SLR.data[, 1:9])
 
 In this data set the SLR are indicated as percentage (%) despite the name (i.e. 'ratio'), therefore, when computing C-factor, the SLR values should be transformed to ratio (divided by 100). However, this format correction is automatically performed in C-factor calculation functions.
 
-
-### 5. Phenological development
+### A.5. Phenological development {#pheno-reference}
 
 According to the crop, each phenological stage is not reached or performed at the same date. Here is an example of reference phenological stage dates which are typical within Germany as reported by [Auerswald et al. (2021)](https://doi.org/10.1016/j.still.2021.105155) (the table was adapted for code handling):
 
@@ -214,7 +235,7 @@ ref.pheno.data <- read.csv(system.file("extdata", "Auerswald2021STR_Phenological
 head(ref.pheno.data[c(1:3, 16, 20), 1:9])
 ```
 
-*Note: "n.r." refers a phenological stage that is "usually not reached" and that is going to be skipped.*
+*Note: "n.r." refers a phenological stage that is "usually not reached" and that is going to be skipped in the following calculation.*
 
 First let's extract phenological dates of the winter wheat, which in the dictionary is associated to the following values used in `ref.pheno.data`:
 
@@ -261,8 +282,7 @@ crop.SLR
 
 The reference dates above are typical dates. If observed phenological dates or cultivation dates are available, they can be used to adapt the reference calendar to what actually happened on the parcel. Currently only the first (`stage.start`) and the last (`stage.end`) stage of the cycle are used for this cultivation cycle adaptation.
 
-
-### 6. "harvest" or "preparation" stages
+### A.6. "harvest" and "preparation" stages {#period-focus}
 
 A crop cycle rarely fits inside a calendar year, especially for overwintering crops (e.g. winter wheat, winter rapeseed etc). The `period.focus` argument states which end of the cycle the `year` argument refers to:
 
@@ -271,19 +291,17 @@ A crop cycle rarely fits inside a calendar year, especially for overwintering cr
 
 The same winter wheat therefore appears twice in a two-year window: once as the crop harvested in 2025 (`"harvest"`), and once as the crop prepared at the end of 2024 (`"preparation"`). Computing a full calendar year requires both, which is what `compute.fields.Cfactor.rotation()` function does [see section C.4.].
 
+## B. Step-by-step crop C-factor {#sec-B}
 
+### B.1. Adapting phenological dates {#pheno-adapt}
 
-## B. Step-by-step crop C-factor
-
-### 1. Adapting phenological dates
-
-#### a. Finding new stage dates (`get.or.cache.raster` and `get.parcel.pheno.date`)
+#### B.1.a. Finding new stage dates [`get.or.cache.raster()` and `get.parcel.pheno.date()`] {#pheno-new-dates}
 
 Observed phenological dates can be identified when distributed as rasters of day-of-year, one per stage and per year. `get.parcel.polygon()` isolates the parcel of interest, and `get.parcel.pheno.date()` summarises the raster over it and converts the day-of-year to a calendar date.
 
 Currently, the phenological development can only be adapted using the first *preparation* stage (`"SB"`) and *harvest* stage (`"H"`).
 
-In this example, the data comes from the Julius-Kuhn Institute (JKI), who has a specific coding for phenological stages (`10` = seeding/*preparation* and `24` = *harvest*) and for crops as indicated in `ref.new.pheno.data`:
+In this example, the data comes from the Julius-Kuhn Institute (JKI), who has a specific coding for phenological stages (`"10"` = seeding/*preparation* and `"24"` = *harvest*) and for crops as indicated in `ref.new.pheno.data`:
 
 ```{r}
 # Defining the coding system
@@ -350,6 +368,7 @@ new.pheno.SB.date <- fieldcoveR::get.parcel.pheno.date(
 
 new.pheno.SB.date
 ```
+
 The same process should be performed for the "harvest" season. For the rest of this section, the two observed dates of the winter wheat parcel are:
 
 ```{r}
@@ -361,10 +380,9 @@ pheno.date.format <- "%d-%b"
 
 Remark: Only one of the two dates is enough. Whichever end of the cycle is missing is anchored on the crop's own reference date for that stage.
 
+#### B.1.b. Phenological stage duration [`pheno.stages.duration()`] {#pheno-duration}
 
-#### b. Phenological stage duration (`pheno.stages.duration`)
-
-`pheno.stages.duration()` converts the reference dates to day-of-year for the investigated year (taking leap years into account), detects the year boundary of overwintering crops, and returns the duration of every stage in days:
+The `pheno.stages.duration()` function converts the reference dates to day-of-year for the investigated year (taking leap years into account), detects the year boundary of overwintering crops, and returns the duration of every stage in days:
 
 ```{r}
 stages.date <- unlist(pheno.dates[all.stages])
@@ -408,7 +426,11 @@ obs.cultivation.duration
 
 # Reference
 ref.cultivation.duration
+
+# Difference
+ref.cultivation.duration - obs.cultivation.duration
 ```
+
 In this example 18 days shorter that the reference duration.
 
 Applying the relative durations to that observed length gives the duration each stage should have on this parcel:
@@ -438,6 +460,7 @@ adjustable.stages <- setdiff(crop.stages, "H")
 
 adjustable.stages
 ```
+
 First, let's sort the stage according to their reminding value before flooring:
 
 ```{r}
@@ -445,6 +468,7 @@ remainders <- obs.float.durations - obs.floor.durations
 
 sort(remainders[adjustable.stages], decreasing = TRUE)
 ```
+
 Since 4 days are missing, they are going to be equally distributed across the 2 stages that have the highest remaining float values:
 
 ```{r}
@@ -452,6 +476,7 @@ top.stages <- names(sort(remainders[adjustable.stages], decreasing = TRUE))[seq_
 
 top.stages
 ```
+
 The add one day to both of them:
 
 ```{r}
@@ -468,14 +493,13 @@ Let's verify the corrected duration with the aimed duration:
 obs.cultivation.duration - sum(obs.floor.durations[crop.stages])
 ```
 
-Since the difference is now 0, we can keep these stage durations and proceed.
+Since the difference is now `0`, we can keep these stage durations and proceed.
 
 ```{r}
 obs.durations <- obs.floor.durations
 ```
 
-
-#### c. Duration to Day of the Year (`duration.to.DOY`)
+#### B.1.c. Duration to Day of the Year [`duration.to.DOY()`] {#pheno-duration-doy}
 
 The `duration.to.DOY()` function turns those durations back into dates: the cultivation stages are placed by cumulating durations forward from `stage.start`, and the preparation stage(s) by subtracting backwards from it.
 
@@ -500,10 +524,9 @@ new.stage.dates$calendar.format
 new.stage.dates$DOY
 ```
 
+#### B.1.d. Automatically adapting phenological dates [`adapt.pheno.dates()`] {#pheno-adapt-auto}
 
-#### d. Automatically adapting phenological dates (`adapt.pheno.dates`)
-
-All of the above - matching the crop, computing the durations, rescaling them and rebuilding the dates - is wrapped by `adapt.pheno.dates()`: 
+All of the above - matching the crop, computing the durations, rescaling them and rebuilding the dates - is wrapped by `adapt.pheno.dates()`:
 
 ```{r}
 adapted.pheno <- fieldcoveR::adapt.pheno.dates(
@@ -538,10 +561,9 @@ stage.dates
 
 We have adapted the phenological stage with their mewly observed stages and re-build a reference stage calendar than can be used. Note that if no new dates are provided the reference calendar is used.
 
+### B.2. Converting phenological dates for SLR {#slr-calendar}
 
-### 2. Converting phenological dates for SLR
-
-#### a. Generating a calendar of phenological stages (`stage.calendar.DOY`)
+#### B.2.a. Generating a calendar of phenological stages [`stage.calendar.DOY()`] {#stage-calendar}
 
 The `stage.calendar.DOY()` function expands those phenological stage dates into a daily calendar: every day of the year receives the label of the phenological stage it belongs to, and `NA` when the parcel is outside the cultivation cycle.
 
@@ -594,10 +616,9 @@ calendar.stage.prep
 
 In this `"preparation"` daily calendar, all days before the first stage (here `"F"` on the `"2024-10-06"`) are `NA` values.
 
+#### B.2.b. Filling calendar with phenological stage SLR values [`fill.in.calendar()`] {#slr-fill}
 
-#### b. Filling calendar with phenological stage SLR values (`fill.in.calendar`)
-
-`fill.in.calendar()` replaces each stage label of the daily calendar by the SLR value of that stage, giving a daily SLR series:
+The `fill.in.calendar()` function replaces each stage label of the daily calendar by the SLR value of that stage, giving a daily SLR series:
 
 ```{r}
 calendar.SLR.harv <- fieldcoveR::fill.in.calendar(
@@ -625,7 +646,7 @@ calendar.SLR.prep <- fieldcoveR::fill.in.calendar(
 calendar.SLR.prep
 ```
 
-#### c. Aggregate the SLR calendar (`aggregate.by.resolution`)
+#### B.2.c. Aggregate the SLR calendar [`aggregate.by.resolution()`] {#slr-aggregate}
 
 The `aggregate.by.resolution()` function aggregates that daily series to the working `resolution` - here the mean SLR of each month, which is the default and the recommended aggregation:
 
@@ -663,10 +684,9 @@ Days outside the cultivation cycle count as `0` (`na.rp = TRUE`), i.e. no soil l
 
 To illustrate how the following functions, the `"harvest"` period is going to be used. However, the process is identical for `"preparation"` period.
 
+### B.3. Rainfall erosivity {#erosivity}
 
-### 3. Rainfall erosivity
-
-#### a. Extract parcel erosivity (`get.parcel.erosivity`)
+#### B.3.a. Extract parcel erosivity [`get.parcel.erosivity()`] {#erosivity-extract}
 
 Rainfall erosivity is provided as one raster per period of the year. `get.parcel.erosivity()` summarises each of them over the parcel and returns one value per period, named after the period labels of the year:
 
@@ -678,7 +698,6 @@ erosivity.pattern <- fieldcoveR::generate.date.patterns(
 
 erosivity.pattern
 ```
-
 
 ```{r, message=FALSE}
 path.erosivity.data <- system.file("extdata", "erosivity", package = "fieldcoveR")
@@ -713,10 +732,9 @@ erosivity.values
 
 Note: When calculating C-factor on many field, `get.fields.erosivity()` is able to extract every field at once - one `terra::extract()` call per period instead of one per field - which is what `compute.fields.Cfactor()` uses internally to fasten the process.
 
+#### B.3.b. Aggregate and compute Relative Erosivity Index (REI) [`relative.by.resolution()`] {#erosivity-rei}
 
-#### b. Aggregate and compute Relative Erosivity Index (REI) (`relative.by.resolution`)
-
-The C-factor uses the *relative* erosivity index (REI): the share of the annual erosivity that falls within each period. `relative.by.resolution()` aggregates the series to `resolution` if it is finer (e.g. daily erosivity towards monthly), then divides each period by the annual total:
+The C-factor uses the *relative erosivity index* (REI): the share of the annual erosivity that falls within each period. The `relative.by.resolution()` function aggregates the series to `resolution` if it is finer (e.g. daily erosivity towards monthly), then divides each period by the annual total:
 
 ```{r}
 REI <- fieldcoveR::relative.by.resolution(
@@ -733,6 +751,7 @@ aggr.REI <- REI$relative
 
 aggr.REI # a ratio
 ```
+
 The most erosive months are then June (27 %), July (17 %) and May (10 %).
 
 By construction the shares sum to 1 (or is very close to):
@@ -741,10 +760,9 @@ By construction the shares sum to 1 (or is very close to):
 sum(aggr.REI)
 ```
 
+### B.4. Multiply SLR and REI [`multiply.by.resolution()`] {#slr-rei-multiply}
 
-### 4. Multiply SLR and REI (`multiply.by.resolution`)
-
-The C-factor of each period is the product of its soil loss ratio (as a ratio, hence the division by 100) and its share of the annual erosivity. `multiply.by.resolution()` performs that product period by period:
+The C-factor of each period is the product of its soil loss ratio (as a ratio, hence the division by 100) and its share of the annual erosivity. The `multiply.by.resolution()` function performs that product period by period:
 
 ```{r}
 aggr.Cfac.harv <- fieldcoveR::multiply.by.resolution(
@@ -766,9 +784,8 @@ aggr.Cfac.harv
 round(aggr.Cfac.harv, digits = 2)
 ```
 
-The months where the soil is bare/low protected and high rain erosivity contribute the most; a month with a well developed crop, or with no erosive rain, contributes almost nothing.
-Below is an example considering a `"preparation"` period in 2025 using the same REI values:
- 
+The months where the soil is bare/low protected and high rain erosivity contribute the most; a month with a well developed crop, or with no erosive rain, contributes almost nothing. Below is an example considering a `"preparation"` period in 2025 using the same REI values:
+
 ```{r, include = FALSE}
 # need to be run but not showed in the introduction
 aggr.REI.prep <- aggr.REI
@@ -791,8 +808,7 @@ aggr.Cfac.prep
 
 This illustrate sensitivity of soil to water erosion after the first stages of crop cultivation. Despite that October to December accounted individually for about 8 % of annual erosivity.
 
-
-### 5. Annual C-factor: summing SLR and REI
+### B.5. Annual C-factor: summing SLR and REI {#cfactor-annual}
 
 The annual C-factor is the sum of the period-wise values:
 
@@ -801,12 +817,14 @@ Cfactor.annual.harv <- round(sum(aggr.Cfac.harv, na.rm = FALSE), 3)
 
 Cfactor.annual.harv
 ```
+
 and
 
 ```{r, include = FALSE}
 # need to be run but not showed in the introduction
 Cfactor.annual.prep <- round(sum(aggr.Cfac.prep, na.rm = FALSE), 3)
 ```
+
 ```{r}
 Cfactor.annual.prep
 ```
@@ -823,12 +841,111 @@ fieldcoveR::crop.finder(
 
 In this example, considering the full cultivation of winter wheat (i.e. 0.025 + 0.089), the resulting C-factor is close to the reference value with a value of '0.11'. However, since erosivity varies greatly over years, it is possible to result in different C-factor, as a dry autumn will result in a very low C-factor value during the preparation phase.
 
+## C. Automated functions {#sec-C}
 
-## C. Automated functions
+The four functions of this section are nested: each one narrows the scope of the calculation and hands the rest down to the next. The diagram below reads from the narrowest scope to the widest, from a single crop to a full calendar year over a study area, and calling any of them runs everything above it.
 
-### 1. Compute crop C factor (`compute.crop.Cfactor`)
+Which one to call therefore depends on the question. `compute.fields.Cfactor()` covers one cultivation year over an area; `compute.fields.Cfactor.rotation()` is needed when a full *calendar* year is wanted, as it also accounts for the crop being prepared for the next season. These two functions are then usual entry point. The two lower level functions (`compute.crop.Cfactor()` and `compute.field.crop.Cfactor()`) are rarely called directly, but knowing what they do makes the arguments and the output columns of the upper ones easier to read. Each level is described in its own subsection below.
 
-`compute.crop.Cfactor()` includes all the steps above in a single call: matching the crop in the reference tables, adapting the phenological calendar, filling it with SLR values, aggregating, computing the REI and multiplying the two.
+```{=html}
+<pre>
+    ONE CROP       <code>compute.crop.Cfactor()</code> <a href="#compute-crop">[C.1]</a>
+      ^            the calculation itself:
+      |             phenology -&gt; SLR -&gt; REI -&gt; C-factor
+      |
+    ONE FIELD      <code>compute.field.crop.Cfactor()</code> <a href="#compute-field-crop">[C.2]</a>
+    ONE CROP       organise everything that depends on the field: its polygon,
+      ^            its observed phenology, its rainfall erosivity
+      |
+      |   loop - for each field, then for each crop declared on it
+      |
+    ONE AREA       <code>compute.fields.Cfactor()</code> <a href="#compute-fields">[C.3]</a>
+    one year       reads the inputs, extracts the erosivity once for the
+      ^            whole area, loops, then weights and simplifies
+      |
+      |   loop - for each of the two periods
+      |
+    ONE CALENDAR   <code>compute.fields.Cfactor.rotation()</code> <a href="#compute-rotation">[C.4]</a>
+    YEAR           runs the calculation twice, once for each cultivation
+                   period - <code>"harvest"</code> then <code>"preparation"</code> - and merges
+                   the two into a single row per field [<code>periods.merger()</code>]
+</pre>
+```
+
+### C.1. Compute crop C factor (`compute.crop.Cfactor`) {#compute-crop}
+
+The `compute.crop.Cfactor()` function includes all the steps above in a single call: matching the crop in the reference tables, adapting the phenological calendar, filling it with SLR values, aggregating, computing the REI and multiplying the two.
+
+The function sits is the innermost of the four: it knows nothing about fields or rasters, and works on the values it is given. What it does, step by step:
+
+```{=html}
+<pre>
+<b>compute.crop.Cfactor()</b> <a href="#compute-crop">[C.1]</a>
+|   C-factor of ONE crop, for ONE year, at one temporal resolution.
+|
+|_ <b>1. Find the crop in the phenological reference</b> <a href="#pheno-reference">[A.5]</a>
+|       [<code>crop.finder()</code>] Retrieves the typical date of each
+|       phenological stage of the crop from <code>ref.pheno.data</code>.
+|
+|_ <b>2. Set the phenological calendar of the cycle</b> <a href="#pheno-adapt">[B.1]</a>
+|   |
+|   |_ <i>both observed dates provided</i>
+|   |     -&gt; rescale the reference calendar [<code>adapt.pheno.date()s</code> ] <a href="#pheno-adapt-auto">[B.1.d]</a>
+|   |        |_ duration of each reference stage [<code>pheno.stages.duration()</code>] <a href="#pheno-duration">[B.1.b]</a>
+|   |        |_ rescaled durations back to dates [<code>duration.to.DOY()</code>] <a href="#pheno-duration-doy">[B.1.c]</a>
+|   |
+|   |_ <i>only one observed date</i>
+|   |     -&gt; the missing end of the cycle is taken from the crop's
+|   |        own reference date, then rescaled as above
+|   |
+|   |_ <i>no observed date</i>
+|         -&gt; the reference dates are used as they are
+|
+|_ <b>3. Daily calendar of phenological stages</b> <a href="#stage-calendar">[B.2.a]</a>
+|       [<code>stage.calendar.DOY()</code>] One stage label per day of the year,
+|       NA outside the cycle. <code>period.focus</code> decides which end
+|       of the cycle <code>year</code> refers to. <a href="#period-focus">[A.6]</a>
+|
+|_ <b>4. Daily calendar of Soil Loss Ratios</b> <a href="#slr-fill">[B.2.b]</a>
+|   |   [<code>fill.in.calendar()</code>] Each stage label is replaced by
+|   |   the SLR of that stage.
+|   |_ SLR of the crop read from <code>ref.SLR.data</code> [<code>crop.finder</code>] <a href="#slr-reference">[A.4]</a>
+|
+|_ <b>5. Aggregate the SLR to the working resolution</b> <a href="#slr-aggregate">[B.2.c]</a>
+|       [<code>aggregate.by.resolution()</code>] Mean SLR of each period.
+|
+|_ <b>6. Relative Erosivity Index (REI)</b> <a href="#erosivity-rei">[B.3.b]</a>
+|       [<code>relative.by.resolution()</code>] Each period's share of the
+|       annual rainfall erosivity.
+|       <i>Note:</i> <code>erosivity.values</code> is an INPUT of the function;
+|       it is extracted upstream by <code>get.parcel.erosivity()</code>. <a href="#erosivity-extract">[B.3.a]</a>
+|
+|_ <b>7. C-factor of each period</b> = SLR / 100 x REI [<code>multiply.by.resolution()</code>] <a href="#slr-rei-multiply">[B.4]</a>
+|
+|_ <b>8. Annual C-factor</b> = sum of the period-wise values <a href="#cfactor-annual">[B.5]</a>
+
+
+<b>ALTERNATIVE PATH</b> - crop without phenological data <a href="#cfactor-fallback">[C.1.b]</a>
+|   Steps 2 to 5 and 7 cannot run: no stage calendar can be built.
+|
+|_ <i>cover crop</i>
+|     -&gt; a full-year soil cover is assumed
+|
+|_ <i>any other crop</i>
+      -&gt; the annual value is read from <code>ref.Cfactor</code> [<code>crop.finder()</code>],
+         and the resolution-wise columns are returned as NA.
+
+
+<b>OUTPUT</b> - a named vector, whose width is set by <code>return.format</code>:
+   "extensive"  every intermediate column (dates, durations, SLR, Ero, REI)
+   "compiled"   the period-wise C-factors and the annual value
+   "simple"     the annual C-factor only
+</pre>
+```
+
+#### C.1.a. Compute phenology adapted C-factor {#compute-crop-pheno}
+
+The function `compute.crop.Cfactor` is called the following way:
 
 ```{r}
 crop.Cfactor <- fieldcoveR::compute.crop.Cfactor(
@@ -871,18 +988,39 @@ According to the `return.format` setting, the number of returned element is goin
 ```{r}
 names(crop.Cfactor)
 ```
+
 While, when setted to `"compiled"` only the `$information` vector is returned, and when setted to `"simple"` only the annual C-factor is returned.
 
 The crop monthly SLR:
+
 ```{r}
 crop.Cfactor$information
 ```
 
-#### Get reference C-factor if no phenological data
+#### C.1.b. Get reference C-factor if no phenological data {#cfactor-fallback}
 
 Some land uses do not have cultivation cycle to describe or are not described (e.g. permanent grassland, fallow, buffer strips) and some crops simply have no phenological reference dates. In that case no daily calendar can be built, and the crop falls back on its reference annual C-factor.
 
-This value can be found by applying `crop.finder()` on `ref.Cfactor` data frame, using the column shared by the dictionary and the reference table:
+The function `compute.crop.Cfactor()` is then following the alternative path as described previously:
+
+```{=html}
+<pre>
+...
+
+<b>ALTERNATIVE PATH</b> - crop without phenological data <a href="#cfactor-fallback">[C.1.b]</a>
+|   Steps 2 to 5 and 7 cannot run: no stage calendar can be built.
+|
+|_ <i>cover crop</i>
+|     -&gt; a full-year soil cover is assumed
+|
+|_ <i>any other crop</i>
+      -&gt; the annual value is read from <code>ref.Cfactor</code> [<code>crop.finder()</code>],
+         and the resolution-wise columns are returned as NA.
+...
+</pre>
+```
+
+The reference C-factor value can be found by applying `crop.finder()` on `ref.Cfactor` data frame, using the column shared by the dictionary and the reference table:
 
 ```{r}
 fieldcoveR::crop.finder(
@@ -934,11 +1072,70 @@ The annual C-factor of the cover crop is the one from the reference C-factor tab
 meadow.Cfactor$Cfactor.annual
 ```
 
-
-
-### 2. Compute field-wise crops C-factor (`compute.field.crop.Cfactor`)
+### C.2. Compute field-wise crops C-factor (`compute.field.crop.Cfactor`) {#compute-field-crop}
 
 The `compute.field.crop.Cfactor()` function adds the spatial layer to the previous step: it identifies the crop in the dictionary, retrieves and adapts its phenology from the observed rasters, extracts the erosivity over the parcel, then calls `compute.crop.Cfactor()`.
+
+This function is the middle layer: everything that needs the geometry of the field happens here, so that `compute.crop.Cfactor()` only ever sees values.
+
+What it does, step by step:
+
+```{=html}
+<pre>
+<b>compute.field.crop.Cfactor()</b> <a href="#compute-field-crop">[C.2]</a>
+|   C-factor of ONE crop, on ONE field, for ONE year. Wraps
+|   <code>compute.crop.Cfactor()</code> and feeds it everything that depends on
+|   the field: its polygon, its observed phenology, its erosivity.
+|
+|_ <b>1. Crop reference information</b> <a href="#dictionary">[A.3]</a>
+|       [<code>crop.finder()</code> on <code>df.dictionary</code>] Translates the crop as
+|       recorded in the parcel file into the names used by the
+|       reference tables, and reads its two flags, <code>is.cover.crop</code>
+|       and <code>is.overwintering</code>.
+|       Skipped when the caller already provides <code>target.info</code>.
+|
+|_ <b>2. Reference phenology</b> <a href="#pheno-reference">[A.5]</a>
+|       [<code>crop.finder()</code> on <code>ref.pheno.data</code>] Typical date of each
+|       phenological stage of the crop.
+|
+|_ <b>2.B. Observed phenological dates</b> - <i>optional</i> <a href="#pheno-new-dates">[B.1.a]</a>
+|   |   Runs only when <code>ref.new.pheno.data</code> and <code>col.new.pheno</code>
+|   |   are given AND <code>pheno.values</code> is not empty.
+|   |
+|   |_ which raster describes which stage [<code>crop.finder()</code>]
+|   |
+|   |_ <i>for each stage of the cycle</i>
+|         |_ load, reproject and cache the raster [<code>get.or.cache.raster()</code>]
+|         |_ read the field's own date on it [<code>get.parcel.pheno.date()</code>]
+|         |_ <i>no raster found</i>
+|               -&gt; the stage is left out, the reason is recorded in
+|                  <code>error.log</code>, and the computation carries on
+|
+|_ <b>3. Rainfall erosivity over the field</b> <a href="#erosivity-extract">[B.3.a]</a>
+|   |   <code>period.focus = "preparation"</code> shifts the erosivity
+|   |   to <code>year - 1</code>. <a href="#period-focus">[A.6]</a>
+|   |
+|   |_ <i><code>erosivity.values</code> provided</i>
+|   |     -&gt; used as they are. This is the path taken by
+|   |        [<code>compute.fields.Cfactor()</code>], which extracts the erosivity
+|   |        once per field.
+|   |
+|   |_ <i>otherwise</i>
+|         |_ list the expected file names [<code>generate.date.patterns()</code>]
+|         |_ load and cache each raster [<code>get.or.cache.raster()</code>]
+|         |_ average over the field [<code>get.parcel.erosivity()</code>]
+|
+|_ <b>4. C-factor of the crop</b> <a href="#compute-crop">[C.1]</a>
+        [<code>compute.crop.Cfactor()</code>] The whole of the previous
+        figure runs here.
+
+
+<b>OUTPUT</b> - one named vector:
+   <code>field.id</code>, <code>year</code>, <code>year.focus</code>, <code>period.focus</code>, <code>resolution</code>,
+   the crop identifiers, then the C-factor columns.
+   Non-fatal problems are attached as an <code>error.log</code> attribute.
+</pre>
+```
 
 ```{r, include = FALSE}
 # needed but not showed in the introduction
@@ -995,12 +1192,74 @@ field.crop.Cfactor
 
 It returns a single named vector describing that field/crop combination: its identity, the phenological dates actually used, the SLR, erosivity, REI and C-factor of every period, and the annual C-factor.
 
-If a piece of information is missing - no phenology raster covering the parcel, no observed date - the function does not stop: it falls back on the reference calendar and records what was missing in the `"error.log"` attribute of the result.
+If a piece of information is missing - no phenology raster covering the parcel, no observed date - the function does not stop: it falls back on the reference calendar and records what was missing in the `$error.log` attribute of the result.
 
-
-### 3. Compute all fields crops C-factor (`compute.fields.Cfactor`)
+### C.3. Compute all fields crops C-factor [`compute.fields.Cfactor()`] {#compute-fields}
 
 The `compute.fields.Cfactor()` function runs the previous functions over every field of the study area and every crop declared on it, then aggregates the crops of each field by their cultivated surface.
+
+This function is the outermost step for a specific year period, and the can be one of the two entry point: the two functions above are called from inside its loops.
+
+What it does, step by step:
+
+```{=html}
+<pre>
+<b>compute.fields.Cfactor()</b> <a href="#compute-fields">[C.3]</a>
+|   C-factor of EVERY crop of EVERY field of an area, for ONE year.
+|   Main entry point of the package.
+|
+|_ <b>1. Read the inputs</b>
+|       Parcel geometries, crop table, dictionary and reference tables
+|       are accepted either as objects or as file paths.
+|       <code>period.focus</code> decides which year a cycle belongs to. <a href="#period-focus">[A.6]</a>
+|
+|_ <b>2. Rainfall erosivity of the whole area, ONCE</b> <a href="#erosivity-extract">[B.3.a]</a>
+|   |   Extracted before the loop, so the cost scales with the number
+|   |   of periods and not with the number of fields.
+|   |_ list the expected file names [<code>generate.date.patterns()</code>]
+|   |_ load, reproject and cache the rasters [<code>get.or.cache.raster()</code>]
+|   |_ one extraction per period, all fields at once [<code>get.fields.erosivity()</code>]
+|
+|_ <b>3. FOR EACH FIELD</b>
+|   |
+|   |_ its polygon [<code>get.parcel.polygon()</code>]
+|   |_ its erosivity, looked up in step 2
+|   |
+|   |_ <b>FOR EACH CROP</b> grown on that field
+|         |_ crop reference information [<code>crop.finder()</code>] <a href="#dictionary">[A.3]</a>
+|         |_ C-factor of the crop [<code>compute.field.crop.Cfactor()</code>] <a href="#compute-field-crop">[C.2]</a>
+|         |_ <i>on failure</i>
+|               -&gt; caught here: the combination returns NA and is
+|                  listed in <code>$crops.errors</code>. The batch is never
+|                  aborted.
+|
+|_ <b>4. Assemble the crop table</b>
+|       Columns are put in a fixed, expected order, and the fields
+|       with no crop recorded are added back as NA rows.
+|
+|_ <b>5. Weight the crops by their surface</b>
+|       [<code>relative.crop.Cfactor()</code>] Each crop's C-factor is weighted
+|       by the share of the field it covers, so that the crops of a
+|       field can be summed.
+|
+|_ <b>6. One row per field</b>
+        [<code>simplify.fields.Cfactor()</code>] Annual C-factor of the field,
+        its main crop, the number of crops, and whether a reference
+        C-factor had to be used.
+
+
+<b>OUTPUT</b> - a list of five elements:
+   <code>$crops</code>           one row per field-crop, all intermediate columns
+   <code>$crops.relative</code>    the same, with the surface-weighted C-factors
+   <code>$field.simplified</code>  one row per field; the table that feeds
+                    <code>compute.rotations.Cfactor()</code> <a href="#compute-long-term">[C.6]</a>
+   <code>$missing.ids</code>      fields of <code>v.fields</code> with no crop recorded
+   <code>$crops.errors</code>     the combinations that could not be computed
+
+   The first three are also written to disk when <code>save.result = TRUE</code>,
+   with the suffixes <code>_crops</code>, <code>_crops-surf-rel</code> and <code>_fields</code>.
+</pre>
+```
 
 ```{r}
 results <- fieldcoveR::compute.fields.Cfactor(
@@ -1059,15 +1318,16 @@ colnames(results$crops)
 ```
 
 - `$crops.relative`: the same rows, with the surface of each crop expressed as a share of its field (`rel.area_ha`) and the C-factor values weighted by that share (`rel.Cfac.*`).
+
 ```{r}
 colnames(results$crops.relative)
 ```
 
 - `$field.simplified`: one row per field, the sum of the weighted values of its crops - the field-level C-factor.
+
 ```{r}
 results$field.simplified
 ```
-
 
 The weighting is what turns several crops into one field value. For a field of 4 ha carrying 1 ha of a crop with an annual C-factor value of 0.15 and 3 ha of a crop at 0.30, the field value is `0.25 * 0.15 + 0.75 * 0.30 = 0.26`. These two steps are also available on their own, as `relative.crop.Cfactor()` and `simplify.fields.Cfactor()`.
 
@@ -1075,12 +1335,62 @@ The column `"any.ref.Cfactor" = TRUE` flagged the fields in which at least one c
 
 Crops or fields that could not be computed are returned as `NA` rather than aborting the run, and are listed in `$crops.errors` and `$missing.ids`.
 
-
-### 4. Compute the crop rotation (`compute.fields.Cfactor.rotation`)
+### C.4. Compute the crop rotation [`compute.fields.Cfactor.rotation()`] {#compute-rotation}
 
 A calendar year is shaped by two successive crops: the one harvested during the year, and the following one, sown that same autumn. Describing a full year therefore requires a `"harvest"` run on the crops declared for `year`, and a `"preparation"` run on the crops declared for `year + 1`.
 
-The function `compute.fields.Cfactor.rotation()` performs both and merges them per field, with `periods.merger()`:
+The `compute.fields.Cfactor.rotation()` function performs both and merges them per field, with `periods.merger()`:
+
+```{=html}
+<pre>
+<b>compute.fields.Cfactor.rotation()</b> <a href="#compute-rotation">[C.4]</a>
+|   C-factor of ONE CALENDAR year, over an area. Runs
+|   <code>compute.fields.Cfactor()</code> twice and merges the two runs.
+|   The inputs are given per year: <code>v.fields</code> and <code>df.fields.crops</code>
+|   are named lists, one entry for <code>year</code> and one for <code>year + 1</code>.
+|
+|_ <b>1. HARVEST run</b> - the crop declared for <code>year</code> <a href="#compute-fields">[C.3]</a>
+|       [<code>compute.fields.Cfactor(period.focus = "harvest")</code>]
+|       Its cultivation cycle ends during the year: the calendar runs
+|       from the start of the cycle to the harvest.
+|
+|_ <b>2. PREPARATION run</b> - the crop declared for <code>year + 1</code> <a href="#compute-fields">[C.3]</a>
+|       [<code>compute.fields.Cfactor(period.focus = "preparation")</code>]
+|       Only the beginning of its cycle falls in the year: sowing and
+|       tillage in the autumn. It is anchored to <code>year</code>. <a href="#period-focus">[A.6]</a>
+|
+|_ <b>3. Merge the two periods, field by field</b>
+|   |   [<code>periods.merger()</code>] One row per field for the calendar year.
+|   |
+|   |_ the <i>harvest</i> values are used up to the period where the
+|   |     <i>preparation</i> values stop being <code>transition.val</code>; from there
+|   |     on the <i>preparation</i> values take over
+|   |
+|   |_ the annual C-factor is re-summed over the merged periods
+|   |
+|   |_ <i>the harvest row has no resolution-wise breakdown</i>
+|   |     -&gt; its annual value already covers the whole year (cover crop,
+|   |        or a crop matched only to a reference C-factor). It is kept
+|   |        as it is and nothing is merged in.
+|   |
+|   |_ <i>the field has only one of the two periods</i>
+|         -&gt; the row is returned unchanged
+|
+|_ <b>4. Name both crops of the rotation</b>
+        The merged row is built on the harvest run, so its <code>main.*</code>
+        columns describe the crop harvested during the year. The
+        <code>main.*</code> columns of the preparation run are copied next to
+        them as <code>main.following.*</code>, so one row names the crop
+        harvested and the crop that follows it.
+
+
+<b>OUTPUT</b> - a list of three elements:
+   <code>$field.simplified</code>   one row per field for the calendar year, the
+                    merged result
+   <code>$harvest</code>          the complete output of the harvest run <a href="#compute-fields">[C.3]</a>
+   <code>$preparation</code>      the complete output of the preparation run
+</pre>
+```
 
 ```{r, include = FALSE}
 # needed but not showed in the introduction
@@ -1089,6 +1399,7 @@ v.fields.2026 <- system.file("extdata", "example_parcels_2026.gpkg", package = "
 df.fields.crops.2025 <- system.file("extdata", "example_crop_2025.csv", package = "fieldcoveR")
 df.fields.crops.2026 <- system.file("extdata", "example_crop_2026.csv", package = "fieldcoveR")
 ```
+
 ```{r, warning=FALSE}
 rotation.2025 <- fieldcoveR::compute.fields.Cfactor.rotation(
   year                     = year,
@@ -1152,10 +1463,9 @@ rotation.2025$field.simplified$rel.Cfac.annual_2025
 rotation.2025$field.simplified
 ```
 
+### C.5. The `*.parallel()` versions {#parallel}
 
-### 5. The `*.parallel` versions
-
-The field/crop loop is embarrassingly parallel: each field is independent of the others. For study areas with many thousands of fields, the function `compute.fields.Cfactor.parallel()` and `compute.fields.Cfactor.rotation.parallel()` distribute that loop over several CPU cores. They accept exactly the same arguments as their sequential counterparts, plus `n.cores`:
+The field/crop loop is embarrassingly parallel: each field is independent of the others. For study areas with many thousands of fields, the functions `compute.fields.Cfactor.parallel()` and `compute.fields.Cfactor.rotation.parallel()` distribute that loop over several CPU cores. They accept exactly the same arguments as their sequential counterparts, plus `n.cores`:
 
 ```{r, eval=FALSE}
 results <- fieldcoveR::compute.fields.Cfactor.parallel(
@@ -1164,7 +1474,6 @@ results <- fieldcoveR::compute.fields.Cfactor.parallel(
 )
 ```
 
-
 ```{r, eval=FALSE}
 rotation <- fieldcoveR::compute.fields.Cfactor.rotation.parallel(
   # ... add the same arguments as compute.fields.Cfactor.rotation() to run ...
@@ -1172,16 +1481,15 @@ rotation <- fieldcoveR::compute.fields.Cfactor.rotation.parallel(
 )
 ```
 
-The erosivity extraction is parallelised as well (`get.fields.erosivity.parallel()`), reusing the same cluster. The results are identical to the sequential version - only the runtime differs.
+The erosivity extraction is parallelised as well [`get.fields.erosivity.parallel()`], reusing the same cluster. The results are identical to the sequential version - only the runtime differs.
 
-
-### 6. Long-term crop rotation C-factor (`compute.rotations.Cfactor`)
+### C.6. Long-term crop rotation C-factor [`compute.rotations.Cfactor()`] {#compute-long-term}
 
 Everything above describes calculation during a single calendar year. A crop rotation, however, spans over several years - the same field carries a different crop each year -, and the C-factor of the rotation is the mean of its annual values - the division by $t$, the length of the rotation, in the equation given in the introduction.
 
 The `compute.rotations.Cfactor()` function takes the field-level results of several consecutive years and combines them into one row per field: the succession of crops, every annual C-factor, and the long-term value.
 
-The package ships five years of merged results for a small area, as `compute.fields.Cfactor.rotation()` have saved them:
+As example, the package includes the annual C-factor of the five years from 2021-2025 of merged results of the example area, as `compute.fields.Cfactor.rotation()` have saved them:
 
 ```{r}
 rotation.2021 <- read.csv(system.file("extdata", "example_field_merged_2021.csv", package = "fieldcoveR"))
@@ -1220,7 +1528,7 @@ Note that `col.df.crops.type` is given exactly as it is to `compute.fields.Cfact
 long.term.rotations[, c("field.id", "rotation.crop_code", "rotation.crop_name")]
 ```
 
-Reading those successions, "TCC000001" and "TCC000003" appear to follow the same rotation, and so do "TCC000002" and "TCC000004" - even though none of them started it on the same year.
+Reading those successions, `"TCC000001"` and `"TCC000003"` appear to follow the same rotation, and so do `"TCC000002"` and `"TCC000004"` - even though none of them started it on the same year.
 
 The annual C-factors are kept as they were, and the long-term value is their mean over the period:
 
@@ -1232,10 +1540,9 @@ A field missing from one of the years is not dropped: it is `NA` in that year's 
 
 The cultivated surface of each field is carried over as well (`col.df.crops.surf`, averaged over the years the field is present), so that the rotations can be weighted by area in the next step.
 
+## D. Rotation patterns and their statistics [`rotations.pattern()` and `rotations.statistics()`] {#sec-D}
 
-## D. Rotation patterns and their statistics (`rotations.pattern`, `rotations.statistics`)
-
-The field-level table produced above describes each field on its own. `rotations.statistics()` turns it into a description of the crop rotations actually practised across the area: how widespread each of them is, the surface it occupies, and the C-factor it carries.
+The field-level table produced above describes each field on its own. The `rotations.statistics()` function turns it into a description of the crop rotations actually practised across the area: how widespread each of them is, the surface it occupies, and the C-factor it carries.
 
 The difficulty is that the observation window rarely starts where a rotation does. Two fields can follow the very same three-year cycle and still show different successions, simply because they are one year apart. Grouping the raw successions would count them twice. `rotations.statistics()` therefore calls `rotations.pattern()` first, which reduces every succession to the shortest cycle it repeats and writes that cycle in a canonical form - the same one whatever year the field started from:
 
@@ -1247,7 +1554,9 @@ fieldcoveR::rotations.pattern(
 )[, c("field.id", "rotation.crop_name", "pattern.rotation.crop_name", "n.cycle", "n.repeat")]
 ```
 
-The starting crop of the canonical form is a convention - the alphabetically first - so it carries no agronomic meaning; its only purpose is that every phase of a cycle collapses onto one label. `n.cycle` gives the length of the cycle in years and `n.repeat` how many times the observation window covers it: `n.repeat = 1` means no repetition was actually seen, and the pattern is then an assumption rather than an observation.
+`n.cycle` gives the length of the cycle in years and `n.repeat` how many times the observation window covers it: `n.repeat = 1` means no repetition was actually seen, and the pattern is then an assumption rather than an observation.
+
+The starting crop of a rotation pattern is following a convention - the value that sorts first in `col.reference` (numerically for a crop code, alphabetically for a crop name - so it carries no agronomic meaning; its only purpose is that every phase of a cycle collapses onto one label, whichever year of the cycle a field happens to be observed from. When several `rotation.*` columns are provided (e.g. `crop_code` and `crop_name`, the rotation is rotated according to `col.reference` alone, and the other column(s) follow the same rotation - they are not sorted independently. Since `rotations.pattern` and `rotations.statistics` works in tandem, there is no need to specify `col.roration` or `col.reference`, and crop rotation are ordered following `crop_code`.
 
 Two successions using the same crops in a *different order* remain two rotations: `wheat > barley > potato` and `barley > wheat > potato` are not the same rotation, and are not merged.
 
@@ -1278,9 +1587,7 @@ local.rotations.patterns[, c("pattern.rotation.crop_name", "n.field", "Cfac.surf
 
 The `Cfac.mean` column treats every field alike, whatever its size, and so describes the *fields* that follow a rotation. `Cfac.surf.weighted` instead weights each field by its area, and describes the *land* under the rotation - this is the value to carry into an erosion budget. The two diverge whenever field size and C-factor are related, for instance when a rotation is held by a few large parcels and many small ones. Finally, `Cfac.cumulated` is the sum of the field C-factors, and allows the statistics to be recomputed by hand when two (or more) rotation patterns are merged into one.
 
-
-
-## E. Generating C-factor maps (`rasterise.fields.Cfactor`)
+## E. Generating C-factor maps [`rasterise.fields.Cfactor()`] {#sec-E}
 
 The field C-factors computed above can finally be turned into a map. Here the 2025 crop rotation C-factor is rasterised onto the grid of a 5 m digital elevation model given as reference (`r.reference`): the output inherits its resolution, extent and coordinate reference system, so that it can be combined directly with the other RUSLE factors. Everything that is not a field - and every field with no C-factor - is left at the `background` value, `NA` by default.
 
@@ -1301,14 +1608,13 @@ r.Cfactor.map <- fieldcoveR::rasterise.fields.Cfactor(
 terra::plot(r.Cfactor.map, col = terra::map.pal("oranges", 100)) ; terra::text(v.fields, "field.id", cex = 0.6)
 ```
 
-
-## Getting help, ideas and citation
+## Getting help, ideas and citation {#help}
 
 This vignette follows one path through the package. Every function has its own documentation page - `?compute.fields.Cfactor`, `?rotations.statistics`, and so on - and the complete list is given by `help(package = "fieldcoveR")`.
 
 **Help.** If you encounter a bug, please open an [Issue](https://github.com/tchalauxclergue/fieldcoveR/issues) with a minimal reproducible example: the function called, the arguments given, and a small extract of the data that triggers it. Questions on how to apply `fieldcoveR` to a particular data set are equally welcome there.
 
-**Ideas.** Suggestions are actively looked for, in particular reference data sets - phenological stage dates, Soil Loss Ratios or annual C-factors - established for regions other than Germany. `fieldcoveR` makes no assumption about where its reference tables come from, so contributed ones can be shipped with the package and make it usable elsewhere. Feature requests and comments on the workflow are just as welcome, as an Issue or by email to [Thomas Chalaux-Clergue (thomas.chalaux@uni-a.de) and Kay Seufferheld (kay.seufferheld@uni-a.de)](mailto:thomas.chalaux@uni-a.de,%20kay.seufferheld@uni-a.de).
+**Ideas.** Suggestions are actively looked for, in particular reference data sets - phenological stage dates, Soil Loss Ratios or annual C-factors - established for regions other than Germany. `fieldcoveR` makes no assumption about where its reference tables come from, so contributed ones can be shipped with the package and make it usable elsewhere. Feature requests and comments on the workflow are just as welcome, as an Issue or by email to [Thomas Chalaux-Clergue (thomas.chalaux\@uni-a.de)](mailto:thomas.chalaux@uni-a.de,%20kay.seufferheld@uni-a.de).
 
 **Citation.** If `fieldcoveR` contributed to a publication, please cite it:
 
@@ -1316,15 +1622,13 @@ This vignette follows one path through the package. Every function has its own d
 citation(package = "fieldcoveR")
 ```
 
+## References {#references}
 
-
-## References
-
-- Auerswald, K. & Kainz, M. (1998): Erosionsgefährdung (C-Faktor) durch Sonderkulturen. Bodenschutz 3, S. 98-102, Berlin, Erich Schmidt Verlag. https://mediatum.ub.tum.de/1400031
+- Auerswald, K. & Kainz, M. (1998): Erosionsgefährdung (C-Faktor) durch Sonderkulturen. Bodenschutz 3, S. 98-102, Berlin, Erich Schmidt Verlag. <https://mediatum.ub.tum.de/1400031>
 - Auerswald, K. & Schwab, A. (1999): Erosionsgefährdung (C-Faktor) unterschiedlich bewirt-schafteter Weinbauflächen. Viticultural and enological sciences, ISSN 0375-8818, Vol. 54, S. 54-60, Mainz, Fraund Verlag.
-- Auerswald, K., Ebertseder, F., Levin, K., Yuan, Y., Prasuhn, V., Plambeck, N. O., Menzel, A., & Kainz, M. (2021). Summable C factors for contemporary soil use. Soil and Tillage Research, 213, 105155. https://doi.org/10.1016/j.still.2021.105155.
-- LWK NRW (2012): C-Faktoren in Nordrhein-Westfalen, Excel-Anwendung zur Berechnung der C-Faktoren der Landwirtschaftskammer Nordrhein-Westfalen, https://www.landwirt-schaftskammer.de/landwirtschaft/ackerbau/boden/c-faktoren.htm.
-- Stumpf, F., Auerswald, K. Hochaufgelöste Erosionsprognosekarten von Bayern. Wasserwirtsch 96, 70–74 (2006). https://doi.org/10.1007/BF03241348
-- TLL (2007): VERSTOLA Modellprojekt „Verminderung der Stoffaustragsgefahr durch Wassererosion von landwirtschaftlich genutzten Flächen“ der Thüringer Landesanstalt für Landwirtschaft http://www.tll.de/verstola/content/verstola/methodik/dabag/c-faktor/c-tabelle.html.
-- Wischmeier, W.H., 1960. Cropping-management factor evaluations for a universal soil loss equation. Soil Sci. Soc. Am. Proc. 24, 322–326. https://doi.org/10.2136/sssaj1960.03615995002400040032x
-- Wischmeier, W.H., Smith, D.D., 1978. Predicting Rainfall Erosion Losses: A Guide to  Conservation Planning. Agriculture Handbook, Issue 537. US Department of Agriculture, Washington, DC.
+- Auerswald, K., Ebertseder, F., Levin, K., Yuan, Y., Prasuhn, V., Plambeck, N. O., Menzel, A., & Kainz, M. (2021). Summable C factors for contemporary soil use. Soil and Tillage Research, 213, 105155. <https://doi.org/10.1016/j.still.2021.105155>.
+- LWK NRW (2012): C-Faktoren in Nordrhein-Westfalen, Excel-Anwendung zur Berechnung der C-Faktoren der Landwirtschaftskammer Nordrhein-Westfalen, <https://www.landwirt-schaftskammer.de/landwirtschaft/ackerbau/boden/c-faktoren.htm>.
+- Stumpf, F., Auerswald, K. Hochaufgelöste Erosionsprognosekarten von Bayern. Wasserwirtsch 96, 70–74 (2006). <https://doi.org/10.1007/BF03241348>
+- TLL (2007): VERSTOLA Modellprojekt „Verminderung der Stoffaustragsgefahr durch Wassererosion von landwirtschaftlich genutzten Flächen“ der Thüringer Landesanstalt für Landwirtschaft <http://www.tll.de/verstola/content/verstola/methodik/dabag/c-faktor/c-tabelle.html>.
+- Wischmeier, W.H., 1960. Cropping-management factor evaluations for a universal soil loss equation. Soil Sci. Soc. Am. Proc. 24, 322–326. <https://doi.org/10.2136/sssaj1960.03615995002400040032x>
+- Wischmeier, W.H., Smith, D.D., 1978. Predicting Rainfall Erosion Losses: A Guide to Conservation Planning. Agriculture Handbook, Issue 537. US Department of Agriculture, Washington, DC.
