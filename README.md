@@ -325,8 +325,6 @@ the introduction vignette.
                    phenology -&gt; SLR -&gt; REI -&gt; C-factor
 </pre>
 
-#### Computing field C-factors
-
 The function `compute.fields.Cfactor()` computes the C-factor of every
 field/crop combination and aggregates it into one surface-weighted value
 per field. Much like Russian nesting dolls, the
@@ -392,18 +390,6 @@ The function returns the C-factor of every field/crop combination
 field-level summary (`$field.simplified`), together with the fields and
 crops it could not compute (`$missing.ids`, `$crops.errors`).
 
-For large regions with many thousands of fields,
-`compute.fields.Cfactor.parallel()` runs the exact same computation
-distributed across several CPU cores - simply swap the function name and
-set `n.cores`:
-
-``` r
-results <- fieldcoveR::compute.fields.Cfactor.parallel(
-  # ... same arguments as above ...
-  n.cores = parallel::detectCores() - 1
-)
-```
-
 A single calendar year is often shaped by two successive crops: the one
 harvested during the year, and the following one, sown that same autumn.
 `compute.fields.Cfactor.rotation()` computes both periods -
@@ -462,7 +448,25 @@ results <- fieldcoveR::compute.fields.Cfactor.rotation(
 )
 ```
 
-#### Rasterising field C-factors
+For large regions with many thousands of fields,
+`compute.fields.Cfactor.parallel()` and
+`compute.fields.Cfactor.rotation.parallel` run the exact same
+computation distributed across several CPU cores - simply swap the
+function name and set `n.cores`:
+
+``` r
+results <- fieldcoveR::compute.fields.Cfactor.parallel(
+  # ... same arguments as above ...
+  n.cores = parallel::detectCores() - 1
+)
+
+results <- fieldcoveR::compute.fields.Cfactor.rotation.parallel(
+  # ... same arguments as above ...
+  n.cores = parallel::detectCores() - 1
+)
+```
+
+### Rasterising field C-factors
 
 Once field-level C-factors have been computed,
 `rasterise.fields.Cfactor()` attaches them to the field polygons and
@@ -495,7 +499,7 @@ C-factor computed and rasterised with fieldcoveR. Darker colours
 indicate higher values.</em></figcaption>
 </figure>
 
-### Crop rotations
+### Crop rotations statistics
 
 A rotation spans several years: the same field carries a different crop
 each year, and its C-factor is the mean of the annual values - the

@@ -257,9 +257,6 @@ In practice only the two in **bold** are called directly. `compute.fields.Cfacto
 </pre>
 ```
 
-
-#### Computing field C-factors
-
 The function `compute.fields.Cfactor()` computes the C-factor of every field/crop combination and aggregates it into one surface-weighted value per field. Much like Russian nesting dolls, the `compute.fields.Cfactor()` is based of a sequence of nested functions. First, `compute.fields.Cfactor()` handles the scale of different fields and their different crops, then `compute.field.crop.Cfactor()` extract and prepare field-level information (crop identification, reference phenology, observed phenological dates, and rainfall erosivity) for `compute.crop.Cfactor()` which compute crop C-factor. Here are the steps followed by the functions:
 
 ```{r, eval=FALSE}
@@ -312,16 +309,6 @@ results <- fieldcoveR::compute.fields.Cfactor(
 
 The function returns the C-factor of every field/crop combination (`$crops`), its surface-weighted counterpart (`$crops.relative`) and the field-level summary (`$field.simplified`), together with the fields and crops it could not compute (`$missing.ids`, `$crops.errors`).
 
-For large regions with many thousands of fields, `compute.fields.Cfactor.parallel()` runs the exact same computation distributed across several CPU cores - simply swap the function name and set `n.cores`:
-
-
-```{r, eval = FALSE}
-results <- fieldcoveR::compute.fields.Cfactor.parallel(
-  # ... same arguments as above ...
-  n.cores = parallel::detectCores() - 1
-)
-```
-
 A single calendar year is often shaped by two successive crops: the one harvested during the year, and the following one, sown that same autumn. `compute.fields.Cfactor.rotation()` computes both periods - `period.focus = "harvest"` for the outgoing crop and `period.focus = "preparation"` for the incoming one - and merges them into a single, temporally continuous annual C-factor. It takes the field polygons and crop records of both years as named lists - one entry per year, named after the year - and otherwise the same arguments as above, which it hands down to `compute.fields.Cfactor()`. Note that there is no `period.focus` argument here: the function sets both periods itself (see `?compute.fields.Cfactor.rotation`, and `compute.fields.Cfactor.rotation.parallel()` for the parallelised version).
 
 ```{r, eval=FALSE}
@@ -368,9 +355,22 @@ results <- fieldcoveR::compute.fields.Cfactor.rotation(
 )
 ```
 
+For large regions with many thousands of fields, `compute.fields.Cfactor.parallel()` and `compute.fields.Cfactor.rotation.parallel` run the exact same computation distributed across several CPU cores - simply swap the function name and set `n.cores`:
+
+```{r, eval = FALSE}
+results <- fieldcoveR::compute.fields.Cfactor.parallel(
+  # ... same arguments as above ...
+  n.cores = parallel::detectCores() - 1
+)
+
+results <- fieldcoveR::compute.fields.Cfactor.rotation.parallel(
+  # ... same arguments as above ...
+  n.cores = parallel::detectCores() - 1
+)
+```
 
 
-#### Rasterising field C-factors
+### Rasterising field C-factors
 
 Once field-level C-factors have been computed, `rasterise.fields.Cfactor()` attaches them to the field polygons and rasterises the result onto the grid of a reference raster (`r.reference`), which sets the extent, resolution and coordinate reference system of the output (e.g. DEM of the study). Fields with no C-factor, and everything outside the field polygons, are left as `NA`:
 
@@ -394,7 +394,7 @@ terra::plot(r.Cfactor)
 ![*Figure. A raster example of a C-factor computed and rasterised with fieldcoveR. Darker colours indicate higher values.*](man/figures/example_raster_fieldcoveR.png)
 
 
-### Crop rotations
+### Crop rotations statistics
 
 A rotation spans several years: the same field carries a different crop each year, and its C-factor is the mean of the annual values - the division by $t$, the length of the rotation, in the USLE equation.
 
