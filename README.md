@@ -34,6 +34,43 @@ refined with spatially explicit observations, and crops for which no
 phenological information is available fall back on a reference annual
 C-factor.
 
+A `fieldcoveR` analysis follows five steps. The crop dictionary is built
+once, the C-factor is then computed one year at a time, and those yearly
+results feed either a map or a multi-year rotation analysis. Step 2 has
+`.parallel` counterparts for regions covering many thousands of fields.
+
+<pre>
+   <b>INPUTS</b>  field polygons and crop declarations, one set per year
+           reference tables: phenology, Soil Loss Ratio, annual C-factor
+           rainfall erosivity rasters, observed phenology (optional)
+             |
+             v
+   <b>[1] CROP DICTIONARY</b>  once per dataset
+       <code>dictionary.foundations.builder()</code> and <code>dictionary.checker()</code>
+       match your own crop codes to the reference tables
+             |
+             v
+   <b>[2] C-FACTOR, ONE YEAR</b>  once per year
+       <code>compute.fields.Cfactor()</code>           one cultivation year
+       <code>compute.fields.Cfactor.rotation()</code>  one calendar year
+       gives one row per field: its annual C-factor and its main crop
+             |
+             +-----------------------------&gt;  <b>[5] MAP</b>
+             |                                    <code>rasterise.fields.Cfactor()</code>
+             |                                    C-factor on a reference grid
+             v
+   <b>[3] C-FACTOR, MANY YEARS</b>
+       <code>compute.rotations.Cfactor()</code>
+       gives one row per field: crop succession and long-term C-factor
+             |
+             v
+   <b>[4] ROTATIONS AND STATISTICS</b>
+       <code>rotations.pattern()</code>     the cycle each field repeats
+       <code>rotations.statistics()</code>  surface, fields and C-factor per
+                               rotation, optionally split organic
+                               from conventional
+</pre>
+
 Features:
 
 - Computes per-field, per-crop C-factors from crop declarations
@@ -246,48 +283,60 @@ Once completed, the dictionary can be validated with
 C-factor computation and reports the crops whose correspondences are
 missing or ambiguous.
 
-### Computing field C-factors
+### Computing C-factors
+
+Four functions compute C-factors, and they are nested: each one narrows
+the scope of the calculation and hands the rest down to the next.
+Reading the diagram from the top, the scope goes from a full calendar
+year over a study area down to a single crop, and calling any of them
+runs everything underneath it.
+
+In practice only the two in **bold** are called directly.
+`compute.fields.Cfactor()` covers one cultivation year over an area and
+is the usual entry point; `compute.fields.Cfactor.rotation()` is the one
+to use when a whole *calendar* year is wanted, as it also accounts for
+the crop being prepared for the next season. The two lower levels are
+the building blocks of the first two - they are rarely called on their
+own, but knowing what they do makes the arguments and the output columns
+easier to read. Each level is detailed, step by step, in section C of
+the introduction vignette.
+
+<pre>
+    ONE CALENDAR   <b><code>compute.fields.Cfactor.rotation()</code></b>
+    YEAR           runs the calculation twice, once for each cultivation
+      |            period - <code>"harvest"</code> then <code>"preparation"</code> - and merges
+      |            the two into a single row per field [<code>periods.merger()</code>]
+      |
+      |   loop - for each of the two periods
+      v
+    ONE AREA       <b><code>compute.fields.Cfactor()</code></b>
+    one year       reads the inputs, extracts the erosivity once for the
+      |            whole area, loops, then weights and simplifies
+      |
+      |   loop - for each field, then for each crop declared on it
+      v
+    ONE FIELD      <code>compute.field.crop.Cfactor()</code>
+    ONE CROP       organises everything that depends on the field: its polygon,
+      |            its observed phenology, its rainfall erosivity
+      |
+      v
+    ONE CROP       <code>compute.crop.Cfactor()</code>
+                   the calculation itself:
+                   phenology -&gt; SLR -&gt; REI -&gt; C-factor
+</pre>
+
+#### Computing field C-factors
 
 The function `compute.fields.Cfactor()` computes the C-factor of every
 field/crop combination and aggregates it into one surface-weighted value
-per field following the strcutre:
-
-compute.crop.Cfactor() \[C.1\] \| Computes the C-factor of ONE crop, for
-ONE year, at one temporal \| resolution. Chains every step below into a
-single call. \| \|\_ 1. Find the crop in the phenological reference
-(`crop.finder`) \[A.5\] \| Retrieves the typical date of each
-phenological stage of the crop \| from `ref.pheno.data`. \| \|\_ 2. Set
-the phenological calendar of the cultivation cycle \[B.1\] \| \| \| \|\_
-2a. BOTH observed dates provided \| \| -\> rescale the reference
-calendar (`adapt.pheno.dates`) \[B.1.d\] \| \| \|\_ duration of each
-reference stage \| \| \| (`pheno.stages.duration`) \[B.1.b\] \| \| \|\_
-rescaled durations back to dates \| \| (`duration.to.DOY`) \[B.1.c\] \|
-\| \| \|\_ 2b. ONLY ONE observed date provided \| \| -\> the missing end
-of the cycle is taken from the crop’s own \| \| reference date, then
-rescaled as in 2a \| \| \| \|\_ 2c. NO observed date \| -\> the
-reference dates are used as they are \| \|\_ 3. Daily calendar of
-phenological stages (`stage.calendar.DOY`) \[B.2.a\] \| One stage label
-per day of the year, NA outside the cycle. \| `period.focus` decides
-which end of the cycle `year` refers to. \[A.6\] \| \|\_ 4. Daily
-calendar of Soil Loss Ratios (`fill.in.calendar`) \[B.2.b\] \| \| Each
-stage label is replaced by the SLR of that stage. \| \|\_ SLR of the
-crop read from `ref.SLR.data` (`crop.finder`) \[A.4\] \| \|\_ 5.
-Aggregate the SLR to the working resolution \[B.2.c\] \| Mean SLR of
-each period. (`aggregate.by.resolution`) \| \|\_ 6. Relative Erosivity
-Index (REI) (`relative.by.resolution`)\[B.3.b\] \| Each period’s share
-of the annual rainfall erosivity. \| NB: `erosivity.values` is an INPUT
-of the function - it is \| extracted upstream by `get.parcel.erosivity`.
-\[B.3.a\] \| \|\_ 7. C-factor of each period = SLR/100 x REI \[B.4\] \|
-(`multiply.by.resolution`) \| \|\_ 8. Annual C-factor = sum of the
-period-wise values \[B.5\]
-
-ALTERNATIVE PATH - crop without phenological data \[C.1.\*\] \| Steps 2
-to 5 and 7 cannot be run: no stage calendar can be built. \| \|\_ cover
-crop (`is.cover.crop = TRUE`) \| -\> a full-year soil cover is assumed
-\| \|\_ any other crop -\> the annual value is read from `ref.Cfactor`
-(`crop.finder`) The resolution-wise columns are returned as NA.
-
-Here is
+per field. Much like Russian nesting dolls, the
+`compute.fields.Cfactor()` is based of a sequence of nested functions.
+First, `compute.fields.Cfactor()` handles the scale of different fields
+and their different crops, then `compute.field.crop.Cfactor()` extract
+and prepare field-level information (crop identification, reference
+phenology, observed phenological dates, and rainfall erosivity) for
+`compute.crop.Cfactor()` which compute crop C-factor. Here are the steps
+followed by the functions:
 
 ``` r
 results <- fieldcoveR::compute.fields.Cfactor(
@@ -361,12 +410,59 @@ harvested during the year, and the following one, sown that same autumn.
 `period.focus = "harvest"` for the outgoing crop and
 `period.focus = "preparation"` for the incoming one - and merges them
 into a single, temporally continuous annual C-factor. It takes the field
-polygons and crop records of the two years as named lists, and otherwise
-the same arguments as above (see `?compute.fields.Cfactor.rotation`, and
+polygons and crop records of both years as named lists - one entry per
+year, named after the year - and otherwise the same arguments as above,
+which it hands down to `compute.fields.Cfactor()`. Note that there is no
+`period.focus` argument here: the function sets both periods itself (see
+`?compute.fields.Cfactor.rotation`, and
 `compute.fields.Cfactor.rotation.parallel()` for the parallelised
 version).
 
-### Rasterising field C-factors
+``` r
+results <- fieldcoveR::compute.fields.Cfactor.rotation(
+  year                     = 2025, # 'period.focus' is set by the function itself, for both runs
+  resolution               = "month",
+  # Vector map of fields - one entry per year, named after the year:
+  # 'year' feeds the harvest run, 'year + 1' the preparation run
+  v.fields                 = list("2025" = v.fields.2025, "2026" = v.fields.2026),
+  col.v.fields.id          = "fid",
+  # Field crop records - same two years
+  df.fields.crops          = list("2025" = df.fields.crops.2025, "2026" = df.fields.crops.2026),
+  col.df.crops.id          = "fid",
+  col.df.crops.type        = c("crop_code", "crop_name"),
+  col.df.crops.surf        = "crop_area",
+  # Dictionary between crop types and phenology, SLR...
+  df.dictionary            = df.dictionary,
+  col.dictionary           = c("crop_code", "crop_name"),
+  col.dictionary.is.cov    = "is.cover.crop",    # as named by dictionary.foundations.builder()
+  col.dictionary.is.ovwint = "is.overwintering",
+  # Reference crop phenological stage dates
+  ref.pheno.data           = ref.pheno.data,
+  col.ref.pheno            = c("Group", "Category", "Crop"),
+  # Reference annual crop C-factor
+  ref.Cfactor              = ref.Cfactor,
+  col.ref.Cfactor          = "crop_name", # column shared by 'df.dictionary' and 'ref.Cfactor'
+  # File path to the observed phenological dates (rasters)
+  path.to.new.pheno        = path.to.new.pheno,
+  new.pheno.stage.codes    = c("preparation" = 10, "harvest" = 24), # Julius Kuhn-Institut (JKI) classification
+  # Reference used to find the phenology rasters
+  ref.new.pheno.data       = ref.new.pheno.data,
+  col.new.pheno            = c("Group", "Category", "Crop"),
+  col.new.pheno.val        = "Code",
+  # Reference Soil Loss Ratio
+  ref.SLR.data             = ref.SLR.data,
+  col.SLR                  = c("Cultivation_group", "Cultivation_type", "Previous_crop"),
+  # File path to the erosivity rasters
+  path.erosivity.data      = path.erosivity.data,
+  resolution.erosivity     = "month",
+  # Saving results
+  save.dir                 = save.dir,
+  note                     = "example",
+  verbose                  = TRUE
+)
+```
+
+#### Rasterising field C-factors
 
 Once field-level C-factors have been computed,
 `rasterise.fields.Cfactor()` attaches them to the field polygons and
@@ -399,7 +495,7 @@ C-factor computed and rasterised with fieldcoveR. Darker colours
 indicate higher values.</em></figcaption>
 </figure>
 
-### Long-term crop rotations
+### Crop rotations
 
 A rotation spans several years: the same field carries a different crop
 each year, and its C-factor is the mean of the annual values - the
@@ -461,7 +557,7 @@ the raw successions instead.
 > weights each field by its area and describes the *land* under it - the
 > value to carry into an erosion budget.
 
-## Getting help and ideas
+## Getting help, ideas and citation
 
 If you encounter a clear bug, have a question or suggestion, please
 either open an
@@ -470,26 +566,24 @@ email to [Thomas Chalaux-Clergue (thomas.chalaux@uni-a.de) and Kay
 Seufferheld
 (kay.seufferheld@uni-a.de)](mailto:thomas.chalaux@uni-a.de,%20kay.seufferheld@uni-a.de).
 
-## Citation
-
-To cite this package:
+If `fieldcoveR` contributed to a publication, please cite it:
 
 ``` r
 citation(package = "fieldcoveR")
 #> To cite the 'fieldcoveR' package in publications please use:
 #> 
-#>   Chalaux-Clergue T, Seufferheld K (2026). _fieldcoveR: Field-scale
-#>   cover-management (C) factor calculation from cultivated crops_.
-#>   doi:10.5281/zenodo. <https://doi.org/10.5281/zenodo.>, R~package
-#>   version 1.0.0.
+#>   Chalaux-Clergue T, Seufferheld K, Fabrizi A, Woldemariam A, Fiener P
+#>   (2026). _fieldcoveR: Field-scale cover-management (C) factor
+#>   calculation from cultivated crops_. doi:10.5281/zenodo.
+#>   <https://doi.org/10.5281/zenodo.>, R~package version 1.0.0.
 #> 
 #> A BibTeX entry for LaTeX users is
 #> 
 #>   @Manual{,
 #>     title = {{fieldcoveR}: Field-scale cover-management (C) factor calculation from cultivated crops},
-#>     author = {Thomas Chalaux-Clergue and Kay Seufferheld},
+#>     author = {Thomas Chalaux-Clergue and Kay Seufferheld and Alessandro Fabrizi and Ayele D. Woldemariam and Peter Fiener},
 #>     year = {2026},
-#>     month = {8},
+#>     month = {9},
 #>     note = {{R}~package version 1.0.0},
 #>     doi = {10.5281/zenodo.},
 #>   }
