@@ -220,3 +220,108 @@ test_that("rotations.pattern() recognises the rotations of the example area", {
   testthat::expect_equal(res["TCC000002", "pattern.rotation.crop_name"],
                          "Winter wheat > Potatoes > Silage maize")
 })
+
+
+test_that("rotations.pattern() handles unrecorded years via 'incomplete'", {
+
+  # Fields recorded for only part of the window, plus one with interior gaps.
+  # D and E follow the same three-year cycle, E only recorded from year 5.
+  rotations <- make.rotations(
+    field.id = c("A", "B", "C", "D", "E", "F"),
+    rotation.crop_code = c(
+      "451 > NA > NA > NA",              # one year, then dropped
+      "451 > NA > NA > NA",              # same
+      "131 > 131 > 411 > 115 > NA > NA", # four years, then dropped
+      "115 > 131 > 210 > 115 > 131 > 210",
+      "NA > NA > 115 > 131 > 210 > 115",  # enters late, same cycle as D, 4 years seen
+      "115 > NA > 131 > 210"             # an interior gap
+    )
+  )
+
+  # keep (default): NA is a crop, so every drop-out is its own long cycle
+  keep <- rotations.pattern(rotations, save.result = FALSE, verbose = FALSE)
+  testthat::expect_equal(keep$n.cycle[keep$field.id == "A"], 4L)
+  testthat::expect_false(
+    keep$pattern.rotation.crop_code[keep$field.id == "D"] ==
+    keep$pattern.rotation.crop_code[keep$field.id == "E"]
+  )
+
+  # trim: leading/trailing NA dropped; E now groups with D, the interior gap
+  # of F is preserved
+  trim <- rotations.pattern(rotations, incomplete = "trim", save.result = FALSE, verbose = FALSE)
+  row.names(trim) <- trim$field.id
+  testthat::expect_equal(trim["A", "pattern.rotation.crop_code"], "451")
+  testthat::expect_equal(trim["A", "n.cycle"], 1L)
+  testthat::expect_equal(trim["A", "pattern.rotation.crop_code"],
+                         trim["B", "pattern.rotation.crop_code"])
+  testthat::expect_equal(trim["D", "pattern.rotation.crop_code"],
+                         trim["E", "pattern.rotation.crop_code"])
+  testthat::expect_true(grepl("NA", trim["F", "pattern.rotation.crop_code"]))
+
+  # n.repeat is computed on the years that remain: E saw the 3-cycle 4/3 times
+  testthat::expect_equal(trim["E", "n.repeat"], round(4 / 3, 2))
+
+  # drop: interior gaps close too, so F collapses onto the same cycle as D
+  drop <- rotations.pattern(rotations, incomplete = "drop", save.result = FALSE, verbose = FALSE)
+  row.names(drop) <- drop$field.id
+  testthat::expect_false(grepl("NA", drop["F", "pattern.rotation.crop_code"]))
+  testthat::expect_equal(drop["F", "pattern.rotation.crop_code"],
+                         drop["D", "pattern.rotation.crop_code"])
+})
+
+
+test_that("rotations.pattern() trims across every succession column together", {
+
+  # a dropped year is missing in both the code and the name; trimming must keep
+  # the two columns aligned so they still describe the same phase
+  rotations <- make.rotations(
+    field.id = "A",
+    rotation.crop_code = "NA > 115 > 602 > 411 > NA",
+    rotation.crop_name = "NA > Wheat > Potato > Maize > NA"
+  )
+
+  res <- rotations.pattern(rotations, incomplete = "trim", save.result = FALSE, verbose = FALSE)
+  testthat::expect_equal(res$pattern.rotation.crop_code, "115 > 602 > 411")
+  testthat::expect_equal(res$pattern.rotation.crop_name, "Wheat > Potato > Maize")
+  testthat::expect_equal(res$n.cycle, 3L)
+})
+
+
+test_that("rotations.pattern() returns NA for a field with no recorded year", {
+
+  rotations <- make.rotations(
+    field.id = c("A", "B"),
+    rotation.crop_code = c("NA > NA > NA", "115 > 131 > 210")
+  )
+
+  res <- rotations.pattern(rotations, incomplete = "trim", save.result = FALSE, verbose = FALSE)
+  testthat::expect_true(is.na(res$pattern.rotation.crop_code[res$field.id == "A"]))
+  testthat::expect_true(is.na(res$n.cycle[res$field.id == "A"]))
+  testthat::expect_equal(res$pattern.rotation.crop_code[res$field.id == "B"], "115 > 131 > 210")
+})
+
+
+test_that("rotations.pattern() records the NA handling in the file name", {
+
+  rotations <- make.rotations(
+    field.id = "A",
+    rotation.crop_code = "115 > 131 > NA"
+  )
+
+  dir <- file.path(tempdir(), "fieldcoveR-pattern-incomplete-name")
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+  unlink(list.files(dir, full.names = TRUE))
+
+  rotations.pattern(rotations, save.dir = dir, save.result = TRUE, verbose = FALSE)
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-pattern.csv")))
+
+  rotations.pattern(rotations, incomplete = "trim", save.dir = dir,
+                    save.result = TRUE, verbose = FALSE)
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-pattern_trim.csv")))
+
+  rotations.pattern(rotations, incomplete = "drop", note = "Glonn", save.dir = dir,
+                    save.result = TRUE, verbose = FALSE)
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-pattern_drop_Glonn.csv")))
+
+  unlink(dir, recursive = TRUE)
+})

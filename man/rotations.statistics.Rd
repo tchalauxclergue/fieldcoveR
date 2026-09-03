@@ -9,6 +9,7 @@ rotations.statistics(
   col.rotation = NULL,
   detect.pattern = TRUE,
   col.reference = NULL,
+  incomplete = c("keep", "trim", "drop"),
   sep = " > ",
   col.Cfactor = NULL,
   pattern.Cfactor.rotation = "rel.Cfac.rotation",
@@ -22,6 +23,7 @@ rotations.statistics(
   management.default = "conventional",
   digits.Cfac = 2,
   digits.surf = 2,
+  digits.pct = 1,
   save.dir,
   note,
   save.result = FALSE,
@@ -49,6 +51,13 @@ rotation from a different starting year are grouped together. If
 \code{\link{rotations.pattern}}: the succession column driving the
 recognition. If \code{NULL} (default), the first of
 \code{col.rotation}.}
+
+\item{incomplete}{Character. How the years a field was not recorded (the
+\code{NA} of a succession) are treated before the cycle is recognised:
+\code{"keep"} (default), \code{"trim"} or \code{"drop"} - see
+\code{\link{rotations.pattern}}. Only used when \code{detect.pattern = TRUE};
+\code{"trim"} is what lets a field recorded for only part of the window
+group with the others following the same rotation.}
 
 \item{sep}{Character. Separator between successive crops within the
 succession (default \code{" > "}), as used by
@@ -112,13 +121,22 @@ source names (default \code{"conventional"}).}
 \item{digits.surf}{Integer. Decimal places for the surface statistics
 (default \code{2}).}
 
+\item{digits.pct}{Integer. Decimal places for the percentage columns
+\code{n.field.pct} and \code{surf.pct} (default \code{1}).}
+
 \item{save.dir}{Character. Directory to save the output CSV to. Defaults to
 \code{getwd()} if missing.}
 
 \item{note}{Character. Optional suffix appended to the output filename.}
 
-\item{save.result}{Logical. If \code{TRUE}, saves the result to a
-CSV file in \code{save.dir} (default \code{FALSE}).}
+\item{save.result}{Logical. If \code{TRUE}, saves the result to a CSV file
+in \code{save.dir}, named
+\code{"Cfactor_rotations-statistics_[period]_[incomplete]_[note].csv"}.
+\code{[period]} is the range of years covered, recovered from the long-term
+C-factor column (e.g. \code{"2021-2025"}); \code{[incomplete]} appears only
+when \code{incomplete} is \code{"trim"} or \code{"drop"} (and
+\code{detect.pattern = TRUE}), so a trimmed run is not mistaken for the
+default one. Default \code{FALSE}.}
 
 \item{return.result}{Logical. If \code{TRUE} (default), returns the result;
 if \code{FALSE}, returns \code{invisible(NULL)}.}
@@ -141,10 +159,12 @@ A data.frame with one row per distinct crop rotation:
       successions otherwise.
     \item \code{n.cycle}: the length of the cycle in years (only when
       \code{detect.pattern = TRUE}).
-    \item \code{n.field}: the number of fields following that rotation.
-    \item \code{surf.total}, \code{surf.mean}, \code{surf.sd},
-      \code{surf.median}, \code{surf.q25}, \code{surf.q75}: the surface it
-      occupies and the distribution of the field surfaces, in the unit of
+    \item \code{n.field}: the number of fields following that rotation, and
+      \code{n.field.pct}: that count as a percentage of all the fields.
+    \item \code{surf.total}, \code{surf.pct}, \code{surf.mean},
+      \code{surf.sd}, \code{surf.median}, \code{surf.q25}, \code{surf.q75}:
+      the surface it occupies (as a total and as a percentage of the whole
+      area) and the distribution of the field surfaces, in the unit of
       \code{col.df.crops.surf} (omitted if no surface column is available).
     \item \code{Cfac.surf.weighted}: the long-term C-factor of the
       rotation weighted by the field surfaces (omitted if no surface
@@ -152,6 +172,12 @@ A data.frame with one row per distinct crop rotation:
     \item \code{Cfac.mean}, \code{Cfac.sd}, \code{Cfac.median},
       \code{Cfac.q25}, \code{Cfac.q75}: the distribution of the long-term
       C-factor across those fields, every field weighing alike.
+    \item \code{top.[crop]}: the crop that recurs most within the rotation,
+      one column per succession column (e.g. \code{top.crop_code},
+      \code{top.crop_name}). Ties list every most-frequent crop, in the order
+      they first appear - so \code{"115 > 131 > 115 > 411"} gives
+      \code{"115"} and \code{"115 > 131 > 115 > 131 > 411"} gives
+      \code{"115 > 131"}. Unrecorded years (\code{NA}) are not counted.
   }
 
   If \code{return.result = FALSE}, invisibly returns \code{NULL} (the

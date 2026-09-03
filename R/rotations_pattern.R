@@ -59,6 +59,20 @@
 #'   \code{\link{compute.rotations.Cfactor}}.
 #' @param prefix Character. Prefix of the columns added to
 #'   \code{df.rotations} (default \code{"pattern."}).
+#' @param incomplete Character. How to treat the years for which a field was not
+#'   recorded, which appear in the succession as \code{NA} (a real gap, or the
+#'   years before a field enters or after it leaves the records). One of:
+#'   \code{"keep"} (default) treats \code{NA} as an ordinary crop, so
+#'   \code{"451 > NA > NA"} is a genuine three-year cycle; \code{"trim"} drops
+#'   the leading and trailing \code{NA} of each field before the cycle is
+#'   recognised, keeping any interior gap, so \code{"NA > 115 > 131 > NA"}
+#'   becomes \code{"115 > 131"} - the safe choice, as an edge \code{NA} only
+#'   means the field's records are shorter than the window; \code{"drop"}
+#'   removes every \code{NA}, closing interior gaps too, so
+#'   \code{"115 > NA > 131"} becomes \code{"115 > 131"} - use it only when a gap
+#'   should be read as an unrecorded but continuous rotation. \code{n.cycle} and
+#'   \code{n.repeat} are then computed on what remains. A field left with no
+#'   recorded year yields \code{NA} patterns and \code{n.cycle = NA}.
 #' @param fields.management Optional. The management practice of the fields, as
 #'   a path to a CSV file, a data.frame or a named vector - see
 #'   \code{\link{get.fields.management}}. Only needed when the practice is not
@@ -88,10 +102,13 @@
 #' @param save.dir Character. Directory to save the output CSV to. Defaults to
 #'   \code{getwd()} if missing.
 #' @param note Character. Optional suffix appended to the output filename.
-#' @param save.result Logical. If \code{TRUE}, saves the result to a
-#'   CSV file in \code{save.dir}. \code{\link{rotations.statistics}} calls
-#'   this function with \code{save.result = FALSE}, so that summarising the
-#'   rotations does not silently write a second file (default \code{FALSE}).
+#' @param save.result Logical. If \code{TRUE}, saves the result to a CSV file in
+#'   \code{save.dir}, named
+#'   \code{"Cfactor_rotations-pattern_[incomplete]_[note].csv"}, where
+#'   \code{[incomplete]} appears only when \code{incomplete} is \code{"trim"} or
+#'   \code{"drop"}. \code{\link{rotations.statistics}} calls this function with
+#'   \code{save.result = FALSE}, so that summarising the rotations does not
+#'   silently write a second file (default \code{FALSE}).
 #' @param return.result Logical. If \code{TRUE} (default), returns the result;
 #'   if \code{FALSE}, returns \code{invisible(NULL)}.
 #' @param fileNA Character string. The string to use for missing values in the
@@ -143,6 +160,7 @@ rotations.pattern <- function(
     col.reference  = NULL,
     sep            = " > ",
     prefix         = "pattern.",
+    incomplete     = c("keep", "trim", "drop"),
     fields.management  = NULL,
     col.management.id  = "field.id",
     col.management     = "management",
@@ -159,6 +177,8 @@ rotations.pattern <- function(
 ) {
 
   # ----- Input validation -----
+
+  incomplete <- match.arg(incomplete)
 
   if (is.character(df.rotations)) {
     if (!file.exists(df.rotations)) {
@@ -261,6 +281,11 @@ rotations.pattern <- function(
     return(cycle[((seq_len(p) + k - 1L) %% p) + 1L])
   }
 
+  # A year with no record. 'compute.rotations.Cfactor()' writes those as the
+  # string "NA" in the succession (an empty string is treated the same way);
+  # an actual NA from 'strsplit' is covered too.
+  is.missing.year <- function(v) { is.na(v) | v == "NA" | v == "" }
+
 
   # ----- Recognise each distinct succession once -----
 
@@ -285,6 +310,33 @@ rotations.pattern <- function(
     })
     names(seqs) <- col.rotation
 
+    # Validate alignment BEFORE any trimming, so a genuinely misaligned column
+    # (e.g. a crop name split by 'sep') is still caught on the full length.
+    lengths.ok <- vapply(seqs, length, integer(1)) == length(seqs[[col.reference]])
+    if (!all(lengths.ok)) {
+      stop("The succession columns do not hold the same number of years for '",
+           df.rotations[[col.reference]][[first[[i]]]], "': ",
+           paste0(col.rotation, " (", vapply(seqs, length, integer(1)), ")", collapse = ", "),
+           "\n Check 'sep' - a crop name containing the separator would be split in two.")
+    }
+
+    # Unrecorded years, dropped before the cycle is recognised (see 'incomplete').
+    # The reference column drives which positions to drop, and the same positions
+    # are removed from every column so that they stay aligned. A dropped year is
+    # missing in all crop columns at once, so the reference is a faithful guide.
+    if (incomplete != "keep") {
+      miss <- is.missing.year(seqs[[col.reference]])
+      if (any(miss)) {
+        keep.idx <- if (incomplete == "trim") {
+          kept <- which(!miss)
+          if (length(kept) == 0) { integer(0) } else { seq.int(min(kept), max(kept)) }
+        } else {                       # "drop": every missing year removed
+          which(!miss)
+        }
+        seqs <- lapply(seqs, function(s) s[keep.idx])
+      }
+    }
+
     ref <- seqs[[col.reference]]
 
     if (length(ref) == 0) {
@@ -292,15 +344,6 @@ rotations.pattern <- function(
       n.cycle[[i]]  <- NA_integer_
       n.year[[i]]   <- 0L
       next
-    }
-
-    # every column must describe the same years
-    lengths.ok <- vapply(seqs, length, integer(1)) == length(ref)
-    if (!all(lengths.ok)) {
-      stop("The succession columns do not hold the same number of years for '",
-           df.rotations[[col.reference]][[first[[i]]]], "': ",
-           paste0(col.rotation, " (", vapply(seqs, length, integer(1)), ")", collapse = ", "),
-           "\n Check 'sep' - a crop name containing the separator would be split in two.")
     }
 
     p <- smallest.period(ref)
@@ -350,6 +393,13 @@ rotations.pattern <- function(
     }
 
     base.name <- "Cfactor_rotations-pattern"
+
+    # Record how the unrecorded years were handled, when they were - so a
+    # trimmed run is not mistaken for the default one on disk.
+    if (incomplete != "keep") {
+      base.name <- paste(base.name, incomplete, sep = "_")
+    }
+
     if (!missing(note)) {
       base.name <- paste(base.name, note, sep = "_")
     }

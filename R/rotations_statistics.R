@@ -64,6 +64,12 @@
 #'   \code{\link{rotations.pattern}}: the succession column driving the
 #'   recognition. If \code{NULL} (default), the first of
 #'   \code{col.rotation}.
+#' @param incomplete Character. How the years a field was not recorded (the
+#'   \code{NA} of a succession) are treated before the cycle is recognised:
+#'   \code{"keep"} (default), \code{"trim"} or \code{"drop"} - see
+#'   \code{\link{rotations.pattern}}. Only used when \code{detect.pattern = TRUE};
+#'   \code{"trim"} is what lets a field recorded for only part of the window
+#'   group with the others following the same rotation.
 #' @param sep Character. Separator between successive crops within the
 #'   succession (default \code{" > "}), as used by
 #'   \code{\link{compute.rotations.Cfactor}}. Only used when
@@ -113,11 +119,19 @@
 #'   (default \code{2}).
 #' @param digits.surf Integer. Decimal places for the surface statistics
 #'   (default \code{2}).
+#' @param digits.pct Integer. Decimal places for the percentage columns
+#'   \code{n.field.pct} and \code{surf.pct} (default \code{1}).
 #' @param save.dir Character. Directory to save the output CSV to. Defaults to
 #'   \code{getwd()} if missing.
 #' @param note Character. Optional suffix appended to the output filename.
-#' @param save.result Logical. If \code{TRUE}, saves the result to a
-#'   CSV file in \code{save.dir} (default \code{FALSE}).
+#' @param save.result Logical. If \code{TRUE}, saves the result to a CSV file
+#'   in \code{save.dir}, named
+#'   \code{"Cfactor_rotations-statistics_[period]_[incomplete]_[note].csv"}.
+#'   \code{[period]} is the range of years covered, recovered from the long-term
+#'   C-factor column (e.g. \code{"2021-2025"}); \code{[incomplete]} appears only
+#'   when \code{incomplete} is \code{"trim"} or \code{"drop"} (and
+#'   \code{detect.pattern = TRUE}), so a trimmed run is not mistaken for the
+#'   default one. Default \code{FALSE}.
 #' @param return.result Logical. If \code{TRUE} (default), returns the result;
 #'   if \code{FALSE}, returns \code{invisible(NULL)}.
 #' @param fileNA Character string. The string to use for missing values in the
@@ -136,10 +150,12 @@
 #'       successions otherwise.
 #'     \item \code{n.cycle}: the length of the cycle in years (only when
 #'       \code{detect.pattern = TRUE}).
-#'     \item \code{n.field}: the number of fields following that rotation.
-#'     \item \code{surf.total}, \code{surf.mean}, \code{surf.sd},
-#'       \code{surf.median}, \code{surf.q25}, \code{surf.q75}: the surface it
-#'       occupies and the distribution of the field surfaces, in the unit of
+#'     \item \code{n.field}: the number of fields following that rotation, and
+#'       \code{n.field.pct}: that count as a percentage of all the fields.
+#'     \item \code{surf.total}, \code{surf.pct}, \code{surf.mean},
+#'       \code{surf.sd}, \code{surf.median}, \code{surf.q25}, \code{surf.q75}:
+#'       the surface it occupies (as a total and as a percentage of the whole
+#'       area) and the distribution of the field surfaces, in the unit of
 #'       \code{col.df.crops.surf} (omitted if no surface column is available).
 #'     \item \code{Cfac.surf.weighted}: the long-term C-factor of the
 #'       rotation weighted by the field surfaces (omitted if no surface
@@ -147,6 +163,12 @@
 #'     \item \code{Cfac.mean}, \code{Cfac.sd}, \code{Cfac.median},
 #'       \code{Cfac.q25}, \code{Cfac.q75}: the distribution of the long-term
 #'       C-factor across those fields, every field weighing alike.
+#'     \item \code{top.[crop]}: the crop that recurs most within the rotation,
+#'       one column per succession column (e.g. \code{top.crop_code},
+#'       \code{top.crop_name}). Ties list every most-frequent crop, in the order
+#'       they first appear - so \code{"115 > 131 > 115 > 411"} gives
+#'       \code{"115"} and \code{"115 > 131 > 115 > 131 > 411"} gives
+#'       \code{"115 > 131"}. Unrecorded years (\code{NA}) are not counted.
 #'   }
 #'
 #'   If \code{return.result = FALSE}, invisibly returns \code{NULL} (the
@@ -178,6 +200,7 @@ rotations.statistics <- function(
     col.rotation             = NULL,
     detect.pattern           = TRUE,
     col.reference            = NULL,
+    incomplete               = c("keep", "trim", "drop"),
     sep                      = " > ",
     col.Cfactor              = NULL,
     pattern.Cfactor.rotation = "rel.Cfac.rotation",
@@ -191,6 +214,7 @@ rotations.statistics <- function(
     management.default       = "conventional",
     digits.Cfac              = 2,
     digits.surf              = 2,
+    digits.pct               = 1,
     save.dir,
     note,
     save.result              = FALSE,
@@ -215,6 +239,8 @@ rotations.statistics <- function(
   }
 
   df.rotations <- as.data.frame(df.rotations)
+
+  incomplete <- match.arg(incomplete)
 
   if (nrow(df.rotations) == 0) {
     stop("'df.rotations' is empty.")
@@ -287,6 +313,7 @@ rotations.statistics <- function(
       col.reference = col.reference,
       sep           = sep,
       prefix        = "pattern.",
+      incomplete    = incomplete,
       col.management   = col.management,
       # the field-level patterns are an intermediate here: only the statistics
       # below are saved. Call 'rotations.pattern()' directly to keep them.
@@ -366,6 +393,30 @@ rotations.statistics <- function(
     return(unname(stats::quantile(x, probs = p, na.rm = TRUE)))
   }
 
+  # Totals of the whole area, so each rotation can be given as a share of it.
+  # The field count sums back to 100 %; the surface share leaves out the
+  # fields with no recorded surface, exactly as 'surf.total' does.
+  total.fields  <- nrow(df.rotations)
+  total.surface <- if (has.surface) sum(surface, na.rm = TRUE) else NA_real_
+
+  # The crop that recurs most within a rotation. Ties are all reported, in the
+  # order they first appear (e.g. "115 > 131 > 115 > 131 > 411" -> "115 > 131").
+  # Unrecorded years ("NA") are not crops and are left out of the count.
+  most.frequent.crop <- function(rotation) {
+    crops <- trimws(strsplit(as.character(rotation), sep, fixed = TRUE)[[1]])
+    crops <- crops[!is.na(crops) & crops != "" & crops != "NA"]
+    if (length(crops) == 0) { return(NA_character_) }
+    counts <- table(crops)
+    top    <- names(counts)[counts == max(counts)]
+    top    <- top[order(match(top, crops))]   # first-appearance order, not alphabetical
+    paste(top, collapse = sep)
+  }
+  # e.g. "pattern.rotation.crop_code" / "rotation.crop_code" -> "top.crop_code"
+  col.top <- stats::setNames(
+    paste0("top.", sub("^(pattern\\.)?rotation\\.", "", col.rotation)),
+    col.rotation
+  )
+
   stats.rows <- lapply(key.lvl, function(k) {
 
     idx <- which(key.id == k)
@@ -380,11 +431,16 @@ rotations.statistics <- function(
       row[["n.cycle"]] <- df.rotations[[col.n.cycle]][[idx[[1]]]]
     }
 
-    row[["n.field"]] <- length(idx)
+    row[["n.field"]]     <- length(idx)
+    row[["n.field.pct"]] <- round(100 * length(idx) / total.fields, digits = digits.pct)
 
     if (has.surface) {
       s <- surface[idx]
-      row[["surf.total"]]  <- round(sum(s, na.rm = TRUE),       digits = digits.surf)
+      surf.total <- sum(s, na.rm = TRUE)
+      row[["surf.total"]]  <- round(surf.total,                 digits = digits.surf)
+      row[["surf.pct"]]    <- if (isTRUE(total.surface > 0)) {
+        round(100 * surf.total / total.surface, digits = digits.pct)
+      } else { NA_real_ }
       row[["surf.mean"]]   <- round(mean(s, na.rm = TRUE),      digits = digits.surf)
       row[["surf.sd"]]     <- round(stats::sd(s, na.rm = TRUE), digits = digits.surf)
       row[["surf.median"]] <- round(quart(s, 0.50),             digits = digits.surf)
@@ -416,6 +472,12 @@ rotations.statistics <- function(
     row[["Cfac.q75"]]        <- round(quart(cf, 0.75),             digits = digits.Cfac)
     row[["Cfac.cumulated"]]  <- round(sum(cf, na.rm = TRUE),       digits = digits.Cfac)
 
+    # The most frequent crop of the rotation, one column per succession column
+    # (so codes and names stay in step), appended last.
+    for (cc in col.rotation) {
+      row[[col.top[[cc]]]] <- most.frequent.crop(row[[cc]])
+    }
+
     return(row)
   })
 
@@ -426,6 +488,13 @@ rotations.statistics <- function(
   # vector, and assigning NA_real_ into one would silently turn the counts
   # ('n.field', 'n.cycle') into doubles.
   result[] <- lapply(result, function(x) { if (is.double(x)) x[is.nan(x)] <- NA_real_; x })
+
+  # Move the 'top.*' crop columns to sit right after the rotation (pattern)
+  # columns they summarise, rather than at the far right of the table.
+  top.cols <- unname(col.top)
+  others   <- setdiff(names(result), top.cols)
+  after    <- match(col.rotation[[length(col.rotation)]], others)
+  result   <- result[, append(others, top.cols, after = after), drop = FALSE]
 
   # most widespread rotations first
   ord <- order(
@@ -454,6 +523,23 @@ rotations.statistics <- function(
     }
 
     base.name <- "Cfactor_rotations-statistics"
+
+    # The period covered is carried by the long-term C-factor column, named
+    # "[pattern.Cfactor.rotation]_[period]" by 'compute.rotations.Cfactor()'
+    # (e.g. "rel.Cfac.rotation_2021-2025"). Recover it so the file name states
+    # the years it describes; take a "YYYY-YYYY" (or a lone "YYYY") token, so an
+    # unusually named 'col.Cfactor' does not put stray text in the file name.
+    period <- regmatches(col.Cfactor, regexpr("[0-9]{4}(-[0-9]{4})?", col.Cfactor))
+    if (length(period) == 1 && nzchar(period)) {
+      base.name <- paste(base.name, period, sep = "_")
+    }
+
+    # Record how the unrecorded years were handled, when they were - so a
+    # trimmed run is not mistaken for the default one on disk.
+    if (detect.pattern && incomplete != "keep") {
+      base.name <- paste(base.name, incomplete, sep = "_")
+    }
+
     if (!missing(note)) {
       base.name <- paste(base.name, note, sep = "_")
     }

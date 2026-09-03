@@ -10,6 +10,7 @@ rotations.pattern(
   col.reference = NULL,
   sep = " > ",
   prefix = "pattern.",
+  incomplete = c("keep", "trim", "drop"),
   fields.management = NULL,
   col.management.id = "field.id",
   col.management = "management",
@@ -43,6 +44,21 @@ succession (default \code{" > "}), as used by
 
 \item{prefix}{Character. Prefix of the columns added to
 \code{df.rotations} (default \code{"pattern."}).}
+
+\item{incomplete}{Character. How to treat the years for which a field was not
+recorded, which appear in the succession as \code{NA} (a real gap, or the
+years before a field enters or after it leaves the records). One of:
+\code{"keep"} (default) treats \code{NA} as an ordinary crop, so
+\code{"451 > NA > NA"} is a genuine three-year cycle; \code{"trim"} drops
+the leading and trailing \code{NA} of each field before the cycle is
+recognised, keeping any interior gap, so \code{"NA > 115 > 131 > NA"}
+becomes \code{"115 > 131"} - the safe choice, as an edge \code{NA} only
+means the field's records are shorter than the window; \code{"drop"}
+removes every \code{NA}, closing interior gaps too, so
+\code{"115 > NA > 131"} becomes \code{"115 > 131"} - use it only when a gap
+should be read as an unrecorded but continuous rotation. \code{n.cycle} and
+\code{n.repeat} are then computed on what remains. A field left with no
+recorded year yields \code{NA} patterns and \code{n.cycle = NA}.}
 
 \item{fields.management}{Optional. The management practice of the fields, as
 a path to a CSV file, a data.frame or a named vector - see
@@ -81,10 +97,13 @@ source names (default \code{"conventional"}).}
 
 \item{note}{Character. Optional suffix appended to the output filename.}
 
-\item{save.result}{Logical. If \code{TRUE}, saves the result to a
-CSV file in \code{save.dir}. \code{\link{rotations.statistics}} calls
-this function with \code{save.result = FALSE}, so that summarising the
-rotations does not silently write a second file (default \code{FALSE}).}
+\item{save.result}{Logical. If \code{TRUE}, saves the result to a CSV file in
+\code{save.dir}, named
+\code{"Cfactor_rotations-pattern_[incomplete]_[note].csv"}, where
+\code{[incomplete]} appears only when \code{incomplete} is \code{"trim"} or
+\code{"drop"}. \code{\link{rotations.statistics}} calls this function with
+\code{save.result = FALSE}, so that summarising the rotations does not
+silently write a second file (default \code{FALSE}).}
 
 \item{return.result}{Logical. If \code{TRUE} (default), returns the result;
 if \code{FALSE}, returns \code{invisible(NULL)}.}

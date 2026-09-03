@@ -229,3 +229,206 @@ test_that("rotations.statistics() describes the rotations of the example area", 
   ))
   testthat::expect_equal(nrow(raw), 5)
 })
+
+
+test_that("rotations.statistics() names the saved file after the period", {
+
+  years <- 2021:2025
+  long.term <- suppressMessages(fieldcoveR::compute.rotations.Cfactor(
+    df.Cfactor = lapply(years, function(y) {
+      system.file("extdata", paste0("example_field_merged_", y, ".csv"), package = "fieldcoveR")
+    }),
+    col.df.crops.type = c("crop_code", "crop_name"),
+    col.df.crops.surf = "area_ha",
+    digits.Cfac       = 3,
+    save.result       = FALSE,
+    verbose           = FALSE
+  ))
+
+  dir <- file.path(tempdir(), "fieldcoveR-stats-save")
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+  unlink(list.files(dir, full.names = TRUE))
+
+  # the period covered is recovered from the long-term C-factor column
+  suppressMessages(rotations.statistics(long.term, save.dir = dir,
+                                        save.result = TRUE, verbose = FALSE))
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-statistics_2021-2025.csv")))
+
+  # the note comes after the period
+  suppressMessages(rotations.statistics(long.term, save.dir = dir, note = "Glonn",
+                                        save.result = TRUE, verbose = FALSE))
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-statistics_2021-2025_Glonn.csv")))
+
+  unlink(dir, recursive = TRUE)
+})
+
+
+test_that("rotations.statistics() forwards 'incomplete' to the recognition", {
+
+  # A and B follow the same 3-cycle; B is only recorded from year 4. Under the
+  # default they count as two rotations; trimming B's leading NA merges them.
+  make <- function() {
+    df <- data.frame(
+      field.id           = c("A", "B"),
+      rotation.crop_name = c("wheat > barley > pea > wheat > barley > pea",
+                             "NA > NA > NA > wheat > barley > pea"),
+      area_ha            = c(2, 3),
+      stringsAsFactors   = FALSE
+    )
+    df[["rel.Cfac.rotation_2020-2025"]] <- c(0.2, 0.3)
+    df
+  }
+
+  keep <- suppressMessages(rotations.statistics(make(), save.result = FALSE, verbose = FALSE))
+  testthat::expect_equal(nrow(keep), 2)
+
+  trim <- suppressMessages(rotations.statistics(make(), incomplete = "trim",
+                                                save.result = FALSE, verbose = FALSE))
+  testthat::expect_equal(nrow(trim), 1)
+  testthat::expect_equal(trim$n.field, 2L)
+  testthat::expect_equal(trim$surf.total, 5)
+})
+
+
+test_that("rotations.statistics() reports each rotation as a share of the whole", {
+
+  years <- 2021:2025
+  long.term <- suppressMessages(fieldcoveR::compute.rotations.Cfactor(
+    df.Cfactor = lapply(years, function(y) {
+      system.file("extdata", paste0("example_field_merged_", y, ".csv"), package = "fieldcoveR")
+    }),
+    col.df.crops.type = c("crop_code", "crop_name"),
+    col.df.crops.surf = "area_ha",
+    digits.Cfac = 3, save.result = FALSE, verbose = FALSE
+  ))
+
+  res <- suppressMessages(rotations.statistics(long.term, save.result = FALSE, verbose = FALSE))
+
+  # the field-count share is exact and sums back to 100 %
+  testthat::expect_true(all(c("n.field.pct", "surf.pct") %in% names(res)))
+  testthat::expect_equal(res$n.field.pct, round(100 * res$n.field / 5, 1))
+  testthat::expect_equal(sum(res$n.field.pct), 100)
+
+  # the surface share matches surf.total over the whole area
+  total.surf <- 2.26 + 3.78 + 1.73 + 5.09 + 4.21
+  testthat::expect_equal(res$surf.pct, round(100 * res$surf.total / total.surf, 1))
+
+  # 'digits.pct' controls the rounding
+  res2 <- suppressMessages(rotations.statistics(long.term, digits.pct = 3,
+                                                save.result = FALSE, verbose = FALSE))
+  testthat::expect_equal(res2$surf.pct, round(100 * res2$surf.total / total.surf, 3))
+
+  # the shares are dropped with the surface, but the field-count share stays
+  no.surf <- long.term; no.surf$area_ha <- NULL
+  bare <- suppressMessages(rotations.statistics(no.surf, save.result = FALSE, verbose = FALSE))
+  testthat::expect_false("surf.pct" %in% names(bare))
+  testthat::expect_true("n.field.pct" %in% names(bare))
+})
+
+
+test_that("rotations.statistics() records the NA handling in the file name", {
+
+  years <- 2021:2025
+  long.term <- suppressMessages(fieldcoveR::compute.rotations.Cfactor(
+    df.Cfactor = lapply(years, function(y) {
+      system.file("extdata", paste0("example_field_merged_", y, ".csv"), package = "fieldcoveR")
+    }),
+    col.df.crops.type = c("crop_code", "crop_name"),
+    col.df.crops.surf = "area_ha",
+    digits.Cfac = 3, save.result = FALSE, verbose = FALSE
+  ))
+
+  dir <- file.path(tempdir(), "fieldcoveR-incomplete-name")
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+  unlink(list.files(dir, full.names = TRUE))
+
+  # 'keep' (default) leaves the name unchanged
+  suppressMessages(rotations.statistics(long.term, save.dir = dir,
+                                        save.result = TRUE, verbose = FALSE))
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-statistics_2021-2025.csv")))
+
+  # 'trim' and 'drop' are written into the name, before the note
+  suppressMessages(rotations.statistics(long.term, incomplete = "trim", save.dir = dir,
+                                        save.result = TRUE, verbose = FALSE))
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-statistics_2021-2025_trim.csv")))
+
+  suppressMessages(rotations.statistics(long.term, incomplete = "drop", note = "Glonn",
+                                        save.dir = dir, save.result = TRUE, verbose = FALSE))
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-statistics_2021-2025_drop_Glonn.csv")))
+
+  # with 'detect.pattern = FALSE' the trimming never runs, so the name stays clean
+  suppressMessages(rotations.statistics(long.term, incomplete = "trim", detect.pattern = FALSE,
+                                        note = "raw", save.dir = dir, save.result = TRUE, verbose = FALSE))
+  testthat::expect_true(file.exists(file.path(dir, "Cfactor_rotations-statistics_2021-2025_raw.csv")))
+  testthat::expect_false(file.exists(file.path(dir, "Cfactor_rotations-statistics_2021-2025_trim_raw.csv")))
+
+  unlink(dir, recursive = TRUE)
+})
+
+
+test_that("rotations.statistics() reports the most frequent crop of each rotation", {
+
+  d <- data.frame(
+    field.id = c("A", "B", "C"),
+    rotation.crop_code = c(
+      "115 > 131 > 115 > 411",        # 115 twice -> 115
+      "115 > 131 > 115 > 131 > 411",  # 115 and 131 twice -> tie, both
+      "602 > 602 > 602"               # a single crop
+    ),
+    stringsAsFactors = FALSE, check.names = FALSE
+  )
+  d[["rel.Cfac.rotation_2021-2025"]] <- c(0.2, 0.3, 0.1)
+
+  # detect.pattern = FALSE so each raw succession is described as written
+  res <- suppressMessages(rotations.statistics(d, detect.pattern = FALSE,
+                                               save.result = FALSE, verbose = FALSE))
+  row.names(res) <- res$rotation.crop_code
+
+  # it sits right after the rotation (pattern) column it summarises
+  testthat::expect_equal(which(names(res) == "top.crop_code"),
+                         which(names(res) == "rotation.crop_code") + 1L)
+
+  testthat::expect_equal(res["115 > 131 > 115 > 411", "top.crop_code"], "115")
+  # a tie lists every most-frequent crop, in first-appearance order
+  testthat::expect_equal(res["115 > 131 > 115 > 131 > 411", "top.crop_code"], "115 > 131")
+  testthat::expect_equal(res["602 > 602 > 602", "top.crop_code"], "602")
+})
+
+
+test_that("rotations.statistics() gives one top.* column per succession column", {
+
+  years <- 2021:2025
+  long.term <- suppressMessages(fieldcoveR::compute.rotations.Cfactor(
+    df.Cfactor = lapply(years, function(y) {
+      system.file("extdata", paste0("example_field_merged_", y, ".csv"), package = "fieldcoveR")
+    }),
+    col.df.crops.type = c("crop_code", "crop_name"),
+    col.df.crops.surf = "area_ha",
+    digits.Cfac = 3, save.result = FALSE, verbose = FALSE
+  ))
+
+  res <- suppressMessages(rotations.statistics(long.term, save.result = FALSE, verbose = FALSE))
+
+  # codes and names each get their own most-frequent column, kept in step
+  testthat::expect_true(all(c("top.crop_code", "top.crop_name") %in% names(res)))
+  testthat::expect_equal(
+    lengths(strsplit(res$top.crop_code, " > ", fixed = TRUE)),
+    lengths(strsplit(res$top.crop_name, " > ", fixed = TRUE))
+  )
+})
+
+
+test_that("rotations.statistics() leaves unrecorded years out of the count", {
+
+  d <- data.frame(
+    field.id = c("A"),
+    rotation.crop_code = "115 > NA > 115 > NA > 131",  # NA is not a crop
+    stringsAsFactors = FALSE, check.names = FALSE
+  )
+  d[["rel.Cfac.rotation_2021-2025"]] <- 0.2
+
+  res <- suppressMessages(rotations.statistics(d, detect.pattern = FALSE,
+                                               save.result = FALSE, verbose = FALSE))
+  # 115 twice, 131 once, NA ignored -> 115
+  testthat::expect_equal(res$top.crop_code, "115")
+})
