@@ -117,7 +117,7 @@
 #' @param stage.end Character. Final phenological stage (default \code{"H"},
 #'   harvest).
 #' @param all.stages Character vector of all phenological stages tracked
-#'   (default \code{c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")}).
+#'   (default \code{c("F", "SB", "P10pct", "P50pct", "P75pct", "H")}).
 #' @param crop.stages Character vector of stages making up the crop cycle
 #'   (default: sowing to harvest).
 #' @param cover.stages Character vector of stages used for cover crops without
@@ -261,9 +261,9 @@ compute.fields.Cfactor <- function(
     # Phenological stages
     stage.start              = "SB",
     stage.end                = "H",
-    all.stages               = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    crop.stages              = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    cover.stages             = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+    all.stages               = c("F", "SB", "P10pct", "P50pct", "P75pct", "H"),
+    crop.stages              = c("SB", "P10pct", "P50pct", "P75pct", "H"),
+    cover.stages             = c("SB", "P10pct", "P50pct", "P75pct"),
     prep.stages              = c("F"),
     pheno.skip.format        = "n.r.",
     round.digits             = 2,
@@ -748,7 +748,7 @@ compute.fields.Cfactor <- function(
     missing.exp.cols <- setdiff(expected.cols, all.columns)
     if (length(missing.exp.cols) > 0) {
       if (length(missing.exp.cols) == 1) {
-        if (missing.exp.cols != "Date.new_P75PrC") {
+        if (missing.exp.cols != "Date.new_P75pct") {
           warning("\nExpected columns missing from results:\n   ", paste(missing.exp.cols, collapse = ", "))
         }
       } else {

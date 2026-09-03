@@ -28,9 +28,15 @@ compute.rotations.Cfactor(
 )
 }
 \arguments{
-\item{df.Cfactor}{List of field-level C-factor tables, one per year: a
-data.frame, a CSV file path, or the complete result list of
-\code{\link{compute.fields.Cfactor}}.}
+\item{df.Cfactor}{The field-level C-factor tables, one per year. Either a
+list whose elements are each a data.frame, a CSV file path, or the
+complete result list of \code{\link{compute.fields.Cfactor}} /
+\code{\link{compute.fields.Cfactor.rotation}}; or, as a shorthand, a plain
+character vector of CSV file paths (e.g. straight from
+\code{list.files(..., full.names = TRUE)}). The year of each element is
+taken from \code{years} if given, else from the list names, else from the
+CSV file name, and finally from the annual C-factor column - see
+\code{years}.}
 
 \item{col.df.crops.type}{Character vector. Column name(s) identifying the
 crop, as passed to \code{\link{compute.fields.Cfactor}}. Resolved against
@@ -43,8 +49,14 @@ common to every element of \code{df.Cfactor} (default \code{"field.id"}).}
 column, without its year suffix (default \code{"rel.Cfac.annual"}).}
 
 \item{years}{Numeric or character vector, or \code{NULL}. The year of each
-element of \code{df.Cfactor}, in the same order. If \code{NULL}
-(default), read from the suffix of the annual C-factor columns.}
+element of \code{df.Cfactor}, in the same order. Years are coerced to
+character (they label the successions and name the period). If \code{NULL}
+(default), each element's year is resolved on its own, in this order: the
+list name it was given, then a four-digit year read from its CSV file name
+(the \code{"Cfactor_[year]_merged_fields_[note].csv"} produced by
+\code{\link{compute.fields.Cfactor.rotation.parallel}} is recognised, as
+is any four-digit run), and finally the suffix of its annual C-factor
+column.}
 
 \item{col.long.term}{Character or \code{NULL}. Name of the long-term
 C-factor column. If \code{NULL} (default), built from

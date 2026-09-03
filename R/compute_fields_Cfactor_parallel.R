@@ -112,9 +112,9 @@ compute.fields.Cfactor.parallel <- function(
     # Phenological stages
     stage.start              = "SB",
     stage.end                = "H",
-    all.stages               = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    crop.stages              = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    cover.stages              = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+    all.stages               = c("F", "SB", "P10pct", "P50pct", "P75pct", "H"),
+    crop.stages              = c("SB", "P10pct", "P50pct", "P75pct", "H"),
+    cover.stages              = c("SB", "P10pct", "P50pct", "P75pct"),
     prep.stages              = c("F"),
     pheno.skip.format        = "n.r.",
     round.digits              = 2,

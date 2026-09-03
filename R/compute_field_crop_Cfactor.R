@@ -113,7 +113,7 @@
 #' @param stage.start,stage.end Character. Identifiers of the first and last
 #'   phenological stages (default \code{"SB"} and \code{"H"}).
 #' @param all.stages Character vector of all phenological stage identifiers
-#'   (default \code{c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")}).
+#'   (default \code{c("F", "SB", "P10pct", "P50pct", "P75pct", "H")}).
 #' @param crop.stages Character vector of stage identifiers for active crop
 #'   growth.
 #' @param cover.stages Character vector of stage identifiers for cover-crop
@@ -233,9 +233,9 @@ compute.field.crop.Cfactor <- function(
     # Phenological stages
     stage.start              = "SB",
     stage.end                = "H",
-    all.stages               = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    crop.stages              = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    cover.stages             = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+    all.stages               = c("F", "SB", "P10pct", "P50pct", "P75pct", "H"),
+    crop.stages              = c("SB", "P10pct", "P50pct", "P75pct", "H"),
+    cover.stages             = c("SB", "P10pct", "P50pct", "P75pct"),
     prep.stages              = c("F"),
     final.stage.duration     = 1L,
     pheno.skip.format        = "n.r.",

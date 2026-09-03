@@ -7,9 +7,9 @@ test_that("adapt.pheno.dates()", {
     "Crop"     = c("Wheat",       "Spelt",       "Field pea", "Wheat 2"),
     "F"        = c("01-Oct",      "15-Oct",      "20-Oct",    "01/10"),
     "SB"       = c("09-Oct",      "05-Apr",      "01-Apr",    "09/10"),
-    "P10PrC"   = c("15-Nov",      "29-Apr",      "01-May",    "15/11"),
-    "P50PrC"   = c("20-Mar",      "09-May",      "01-Jun",    "20/03"),
-    "P75PrC"   = c("08-Apr",      "14-May",      "n.r.",      "08/04"),
+    "P10pct"   = c("15-Nov",      "29-Apr",      "01-May",    "15/11"),
+    "P50pct"   = c("20-Mar",      "09-May",      "01-Jun",    "20/03"),
+    "P75pct"   = c("08-Apr",      "14-May",      "n.r.",      "08/04"),
     "H"        = c("04-Aug",      "21-Aug",      "01-Aug",    "04/08")
   )
 
@@ -39,8 +39,8 @@ test_that("adapt.pheno.dates()", {
   date.format.1 <- "%d-%b"
   date.format.4 <- "%d/%m"
 
-  all.stages <- c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")
-  crop.stages <- c("SB", "P10PrC", "P50PrC", "P75PrC", "H")
+  all.stages <- c("F", "SB", "P10pct", "P50pct", "P75pct", "H")
+  crop.stages <- c("SB", "P10pct", "P50pct", "P75pct", "H")
   prep.stages <- c("F")
   skip.format <- "n.r."
   final.stage.duration <- 1L
@@ -48,9 +48,9 @@ test_that("adapt.pheno.dates()", {
 
   # Expected results
   resu.labels <- c("Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
-                   "Date.ref_P10PrC", "Date.ref_P50PrC", "Date.ref_P75PrC", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10PrC", "Rel.dur_P50PrC",
-                   "Rel.dur_P75PrC", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10PrC_days", "Dur.obs_P50PrC_days", "Dur.obs_P75PrC_days",
-                   "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10PrC", "Date.obs_P50PrC", "Date.obs_P75PrC", "Date.obs_H")
+                   "Date.ref_P10pct", "Date.ref_P50pct", "Date.ref_P75pct", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10pct", "Rel.dur_P50pct",
+                   "Rel.dur_P75pct", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10pct_days", "Dur.obs_P50pct_days", "Dur.obs_P75pct_days",
+                   "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10pct", "Date.obs_P50pct", "Date.obs_P75pct", "Date.obs_H")
 
   expected.resu.1 <- c("Winter crop", "Small grain", "Wheat", "2025", "2024-10-05", "2025-07-26", "295", "TRUE", "01-Oct", "09-Oct", "15-Nov",
                        "20-Mar", "08-Apr", "04-Aug", "0.0266", "0.1229", "0.4186", "0.0631", "0.392", "0", "7", "36", "123", "19", "116", "1",

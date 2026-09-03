@@ -68,8 +68,8 @@
 #' @param na.rp Logical. Whether missing values are replaced (with \code{0})
 #'   during aggregation (default \code{TRUE}).
 #' @param all.stages Character vector of all phenological stage identifiers,
-#'   in chronological order (default \code{c("F", "SB", "P10PrC", "P50PrC",
-#'   "P75PrC", "H")}).
+#'   in chronological order (default \code{c("F", "SB", "P10pct", "P50pct",
+#'   "P75pct", "H")}).
 #' @param crop.stages Character vector of stage identifiers making up the
 #'   cropping period (used when adapting phenological dates).
 #' @param cover.stages Character vector of stage identifiers used for cover
@@ -152,9 +152,9 @@ compute.crop.Cfactor <- function(
     # Other arguments
     aggregate.FUN        = mean,
     na.rp                = TRUE,
-    all.stages           = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    crop.stages          = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-    cover.stages         = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+    all.stages           = c("F", "SB", "P10pct", "P50pct", "P75pct", "H"),
+    crop.stages          = c("SB", "P10pct", "P50pct", "P75pct", "H"),
+    cover.stages         = c("SB", "P10pct", "P50pct", "P75pct"),
     prep.stages          = c("F"),
     pheno.skip.format    = "n.r.",
     is.cover.crop        = FALSE,

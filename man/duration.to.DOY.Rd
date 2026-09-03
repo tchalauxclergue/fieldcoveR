@@ -11,8 +11,8 @@ duration.to.DOY(
   new.stage.end.date = NULL,
   stage.end = "H",
   year,
-  all.stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-  crop.stages = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
+  all.stages = c("F", "SB", "P10pct", "P50pct", "P75pct", "H"),
+  crop.stages = c("SB", "P10pct", "P50pct", "P75pct", "H"),
   prep.stages = c("F"),
   date.format = "\%d-\%b",
   is.overwintering = NULL

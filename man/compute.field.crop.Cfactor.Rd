@@ -43,9 +43,9 @@ compute.field.crop.Cfactor(
   SLR.values = NULL,
   stage.start = "SB",
   stage.end = "H",
-  all.stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-  crop.stages = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-  cover.stages = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+  all.stages = c("F", "SB", "P10pct", "P50pct", "P75pct", "H"),
+  crop.stages = c("SB", "P10pct", "P50pct", "P75pct", "H"),
+  cover.stages = c("SB", "P10pct", "P50pct", "P75pct"),
   prep.stages = c("F"),
   final.stage.duration = 1L,
   pheno.skip.format = "n.r.",
@@ -191,7 +191,7 @@ for crop/management matching.}
 phenological stages (default \code{"SB"} and \code{"H"}).}
 
 \item{all.stages}{Character vector of all phenological stage identifiers
-(default \code{c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")}).}
+(default \code{c("F", "SB", "P10pct", "P50pct", "P75pct", "H")}).}
 
 \item{crop.stages}{Character vector of stage identifiers for active crop
 growth.}

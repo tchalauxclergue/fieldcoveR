@@ -1,4 +1,4 @@
-﻿Category,Group,Crop,F,SB,P10PrC,P50PrC,P75PrC,H,Row_width_m,Remark
+﻿Category,Group,Crop,F,SB,P10pct,P50pct,P75pct,H,Row_width_m,Remark
 Winter crop,Small grain,Wheat,01-Oct,09-Oct,15-Nov,20-Mar,08-Apr,04-Aug,0.125,
 Winter crop,Small grain,Spelt,01-Oct,09-Oct,15-Nov,20-Mar,08-Apr,04-Aug,0.125,
 Winter crop,Small grain,Rye,15-Sep,03-Oct,01-Nov,01-Dec,01-Mar,03-Aug,0.125,

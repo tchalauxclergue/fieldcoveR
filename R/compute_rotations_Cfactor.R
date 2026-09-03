@@ -36,9 +36,15 @@
 #' value (reported as \code{n.year}); with \code{na.rm = FALSE} a field
 #' missing from any single year gets \code{NA}.
 #'
-#' @param df.Cfactor List of field-level C-factor tables, one per year: a
-#'   data.frame, a CSV file path, or the complete result list of
-#'   \code{\link{compute.fields.Cfactor}}.
+#' @param df.Cfactor The field-level C-factor tables, one per year. Either a
+#'   list whose elements are each a data.frame, a CSV file path, or the
+#'   complete result list of \code{\link{compute.fields.Cfactor}} /
+#'   \code{\link{compute.fields.Cfactor.rotation}}; or, as a shorthand, a plain
+#'   character vector of CSV file paths (e.g. straight from
+#'   \code{list.files(..., full.names = TRUE)}). The year of each element is
+#'   taken from \code{years} if given, else from the list names, else from the
+#'   CSV file name, and finally from the annual C-factor column - see
+#'   \code{years}.
 #' @param col.df.crops.type Character vector. Column name(s) identifying the
 #'   crop, as passed to \code{\link{compute.fields.Cfactor}}. Resolved against
 #'   \code{main.<name>} when the plain name is absent.
@@ -47,8 +53,14 @@
 #' @param pattern.Cfactor.annual Character. Prefix of the annual C-factor
 #'   column, without its year suffix (default \code{"rel.Cfac.annual"}).
 #' @param years Numeric or character vector, or \code{NULL}. The year of each
-#'   element of \code{df.Cfactor}, in the same order. If \code{NULL}
-#'   (default), read from the suffix of the annual C-factor columns.
+#'   element of \code{df.Cfactor}, in the same order. Years are coerced to
+#'   character (they label the successions and name the period). If \code{NULL}
+#'   (default), each element's year is resolved on its own, in this order: the
+#'   list name it was given, then a four-digit year read from its CSV file name
+#'   (the \code{"Cfactor_[year]_merged_fields_[note].csv"} produced by
+#'   \code{\link{compute.fields.Cfactor.rotation.parallel}} is recognised, as
+#'   is any four-digit run), and finally the suffix of its annual C-factor
+#'   column.
 #' @param col.long.term Character or \code{NULL}. Name of the long-term
 #'   C-factor column. If \code{NULL} (default), built from
 #'   \code{pattern.Cfactor.annual} and the period, e.g.
@@ -160,8 +172,17 @@ compute.rotations.Cfactor <- function(
 
   # ----- Input validation -----
 
+  # A bare character vector of CSV paths - typically straight from
+  # 'list.files(..., full.names = TRUE)' - is the common way to point at the
+  # yearly results saved on disk. Accept it by wrapping each path into its own
+  # element, so the rest of the function only ever sees a list.
+  if (is.character(df.Cfactor)) {
+    df.Cfactor <- as.list(df.Cfactor)
+  }
+
   if (missing(df.Cfactor) || !is.list(df.Cfactor) || is.data.frame(df.Cfactor)) {
-    stop("'df.Cfactor' must be a list of field-level C-factor tables, one per year.")
+    stop("'df.Cfactor' must be a list of field-level C-factor tables (one per year), ",
+         "or a character vector of CSV file paths.")
   }
   if (length(df.Cfactor) < 2) {
     stop("'df.Cfactor' must hold at least two years to describe a rotation (got ", length(df.Cfactor), ").")
@@ -178,6 +199,15 @@ compute.rotations.Cfactor <- function(
 
 
   # ----- Load each year -----
+
+  # Remember where each year came from, before the elements are replaced by the
+  # loaded tables: the list names (when the caller named its elements) and the
+  # source file path (when the element is a CSV path). Both are candidate
+  # sources for the year of the element - see 'Resolve the period' below.
+  list.names <- names(df.Cfactor)
+  src.paths  <- vapply(df.Cfactor, function(x) {
+    if (is.character(x) && length(x) == 1) { x } else { NA_character_ }
+  }, character(1))
 
   # Accept a data.frame, a CSV path, or the whole result list of
   # compute.fields.Cfactor() / compute.fields.Cfactor.rotation().
@@ -238,9 +268,41 @@ compute.rotations.Cfactor <- function(
 
   # ----- Resolve the period -----
 
+  # Pull a four-digit year out of a string. The results saved by
+  # 'compute.fields.Cfactor.rotation.parallel()' are named
+  # "Cfactor_[year]_merged_fields_[note].csv", so that pattern is tried first;
+  # otherwise the first four-digit run is taken (which also covers a bare year
+  # used as a list name, e.g. "2024").
+  extract.year <- function(s) {
+    if (is.na(s) || !nzchar(s)) { return(NA_character_) }
+    m <- regmatches(s, regexpr("Cfactor_[0-9]{4}_", s))
+    if (length(m) == 1) { return(regmatches(m, regexpr("[0-9]{4}", m))) }
+    m <- regmatches(s, regexpr("[0-9]{4}", s))
+    if (length(m) == 1) { return(m) }
+    return(NA_character_)
+  }
+
   if (is.null(years)) {
-    # e.g. "rel.Cfac.annual_2024" -> "2024"
-    years <- substring(annual.cols, nchar(prefix) + 1L)
+
+    # Each element resolves its own year, through a fallback chain: the list
+    # name it was given, then the name of the CSV file it was read from, then -
+    # as before - the suffix of its annual C-factor column. This lets an
+    # unnamed 'list.files()' vector work on the file names alone, while still
+    # honouring names when the caller supplied them.
+    years <- vapply(seq_along(df.list), function(i) {
+
+      from.name <- if (!is.null(list.names) && !is.na(list.names[[i]]) && nzchar(list.names[[i]])) {
+        y <- extract.year(list.names[[i]])
+        if (!is.na(y)) { y } else { list.names[[i]] }  # a non-year name is taken verbatim
+      } else { NA_character_ }
+      if (!is.na(from.name)) { return(from.name) }
+
+      from.file <- extract.year(basename(src.paths[[i]]))
+      if (!is.na(from.file)) { return(from.file) }
+
+      # e.g. "rel.Cfac.annual_2024" -> "2024"
+      substring(annual.cols[[i]], nchar(prefix) + 1L)
+    }, character(1))
 
   } else if (length(years) != length(df.list)) {
     stop("'years' must have one entry per element of 'df.Cfactor' (got ",

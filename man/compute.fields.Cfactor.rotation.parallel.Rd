@@ -109,7 +109,7 @@ only if \code{r.erosivity.data = NULL}.}
     \item{\code{stage.end}}{Character. Final phenological stage (default \code{"H"},
 harvest).}
     \item{\code{all.stages}}{Character vector of all phenological stages tracked
-(default \code{c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")}).}
+(default \code{c("F", "SB", "P10pct", "P50pct", "P75pct", "H")}).}
     \item{\code{crop.stages}}{Character vector of stages making up the crop cycle
 (default: sowing to harvest).}
     \item{\code{cover.stages}}{Character vector of stages used for cover crops without

@@ -40,9 +40,9 @@ compute.fields.Cfactor(
   resolution.erosivity = NULL,
   stage.start = "SB",
   stage.end = "H",
-  all.stages = c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-  crop.stages = c("SB", "P10PrC", "P50PrC", "P75PrC", "H"),
-  cover.stages = c("SB", "P10PrC", "P50PrC", "P75PrC"),
+  all.stages = c("F", "SB", "P10pct", "P50pct", "P75pct", "H"),
+  crop.stages = c("SB", "P10pct", "P50pct", "P75pct", "H"),
+  cover.stages = c("SB", "P10pct", "P50pct", "P75pct"),
   prep.stages = c("F"),
   pheno.skip.format = "n.r.",
   round.digits = 2,
@@ -189,7 +189,7 @@ only if \code{r.erosivity.data = NULL}.}
 harvest).}
 
 \item{all.stages}{Character vector of all phenological stages tracked
-(default \code{c("F", "SB", "P10PrC", "P50PrC", "P75PrC", "H")}).}
+(default \code{c("F", "SB", "P10pct", "P50pct", "P75pct", "H")}).}
 
 \item{crop.stages}{Character vector of stages making up the crop cycle
 (default: sowing to harvest).}

@@ -9,9 +9,9 @@ test_that("compute.crop.Cfactor()", {
     "Crop"     = c("Wheat",       "Spelt",       "Field pea", "Wheat 2"),
     "F"        = c("01-Oct",      "15-Oct",      "20-Oct",    "01/10"),
     "SB"       = c("09-Oct",      "05-Apr",      "01-Apr",    "09/10"),
-    "P10PrC"   = c("15-Nov",      "29-Apr",      "01-May",    "15/11"),
-    "P50PrC"   = c("20-Mar",      "09-May",      "01-Jun",    "20/03"),
-    "P75PrC"   = c("08-Apr",      "14-May",      "n.r.",      "08/04"),
+    "P10pct"   = c("15-Nov",      "29-Apr",      "01-May",    "15/11"),
+    "P50pct"   = c("20-Mar",      "09-May",      "01-Jun",    "20/03"),
+    "P75pct"   = c("08-Apr",      "14-May",      "n.r.",      "08/04"),
     "H"        = c("04-Aug",      "21-Aug",      "01-Aug",    "04/08")
   )
 
@@ -50,9 +50,9 @@ test_that("compute.crop.Cfactor()", {
     "Previous_crop"     = c("",             "root crops",   ""),
     "F"                 = c(32, 45, 32),
     "SB"                = c(46, 60, 65),
-    "P10PrC"            = c(38, 42, 45),
-    "P50PrC"            = c(3,  3,  5),
-    "P75PrC"            = c(1,  1,  2),
+    "P10pct"            = c(38, 42, 45),
+    "P50pct"            = c(3,  3,  5),
+    "P75pct"            = c(1,  1,  2),
     "H"                 = c(2,  3,  3)
   )
 
@@ -83,9 +83,9 @@ test_that("compute.crop.Cfactor()", {
       "0", "0", "0", "0.001", "0.002", "0.003", "0.001", "0.001", "0.003", "0.001", "0.003", "0.015"
     ), nm = c(
       "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
-      "Date.ref_P10PrC", "Date.ref_P50PrC", "Date.ref_P75PrC", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10PrC", "Rel.dur_P50PrC",
-      "Rel.dur_P75PrC", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10PrC_days", "Dur.obs_P50PrC_days", "Dur.obs_P75PrC_days",
-      "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10PrC", "Date.obs_P50PrC", "Date.obs_P75PrC", "Date.obs_H", "Crop_category",
+      "Date.ref_P10pct", "Date.ref_P50pct", "Date.ref_P75pct", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10pct", "Rel.dur_P50pct",
+      "Rel.dur_P75pct", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10pct_days", "Dur.obs_P50pct_days", "Dur.obs_P75pct_days",
+      "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10pct", "Date.obs_P50pct", "Date.obs_P75pct", "Date.obs_H", "Crop_category",
       "is.cover.crop", "SLR_2025-01", "SLR_2025-02", "SLR_2025-03", "SLR_2025-04", "SLR_2025-05", "SLR_2025-06", "SLR_2025-07", "SLR_2025-08", "SLR_2025-09",
       "SLR_2025-10", "SLR_2025-11", "SLR_2025-12", "Ero_2025-01", "Ero_2025-02", "Ero_2025-03", "Ero_2025-04", "Ero_2025-05", "Ero_2025-06", "Ero_2025-07",
       "Ero_2025-08", "Ero_2025-09", "Ero_2025-10", "Ero_2025-11", "Ero_2025-12", "REI_2025-01", "REI_2025-02", "REI_2025-03", "REI_2025-04", "REI_2025-05",
@@ -104,9 +104,9 @@ test_that("compute.crop.Cfactor()", {
       "0", "0", "0", "0", "0", "0", "0", "0.001", "0.061", "0", "0.035", "0.097"
     ), nm = c(
       "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_H", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
-      "Date.ref_P10PrC", "Date.ref_P50PrC", "Date.ref_P75PrC", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10PrC", "Rel.dur_P50PrC",
-      "Rel.dur_P75PrC", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10PrC_days", "Dur.obs_P50PrC_days", "Dur.obs_P75PrC_days",
-      "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10PrC", "Date.obs_P50PrC", "Date.obs_P75PrC", "Date.obs_H", "Crop_category",
+      "Date.ref_P10pct", "Date.ref_P50pct", "Date.ref_P75pct", "Date.ref_H", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10pct", "Rel.dur_P50pct",
+      "Rel.dur_P75pct", "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10pct_days", "Dur.obs_P50pct_days", "Dur.obs_P75pct_days",
+      "Dur.obs_H_days", "Date.obs_F", "Date.obs_SB", "Date.obs_P10pct", "Date.obs_P50pct", "Date.obs_P75pct", "Date.obs_H", "Crop_category",
       "is.cover.crop", "SLR_2024-01", "SLR_2024-02", "SLR_2024-03", "SLR_2024-04", "SLR_2024-05", "SLR_2024-06", "SLR_2024-07", "SLR_2024-08", "SLR_2024-09",
       "SLR_2024-10", "SLR_2024-11", "SLR_2024-12", "Ero_2024-01", "Ero_2024-02", "Ero_2024-03", "Ero_2024-04", "Ero_2024-05", "Ero_2024-06", "Ero_2024-07",
       "Ero_2024-08", "Ero_2024-09", "Ero_2024-10", "Ero_2024-11", "Ero_2024-12", "REI_2024-01", "REI_2024-02", "REI_2024-03", "REI_2024-04", "REI_2024-05",
@@ -124,10 +124,10 @@ test_that("compute.crop.Cfactor()", {
       "12", "0", "0", "0", "0", "0.1398", "0.1613", "0.2796", "0.0645", "0.0323", "0.1613", "0.0323", "0.129", "0", "0", "0", "0", "0.001", "0.002", "0.003",
       "0.001", "0", "0.002", "0", "0.001", "0.01"
     ), nm = c(
-      "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_P75PrC", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
-      "Date.ref_P10PrC", "Date.ref_P50PrC", "Date.ref_P75PrC", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10PrC", "Rel.dur_P50PrC", "Rel.dur_P75PrC",
-      "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10PrC_days", "Dur.obs_P50PrC_days", "Dur.obs_P75PrC_days", "Dur.obs_H_days",
-      "Date.obs_F", "Date.obs_SB", "Date.obs_P10PrC", "Date.obs_P50PrC", "Date.obs_P75PrC", "Crop_category", "is.cover.crop", "SLR_2025-01",
+      "Category", "Group", "Crop", "Cultiv.year", "Date.new_SB", "Date.new_P75pct", "Cultiv.dur.obs_days", "is.overwintering", "Date.ref_F", "Date.ref_SB",
+      "Date.ref_P10pct", "Date.ref_P50pct", "Date.ref_P75pct", "Rel.dur_F", "Rel.dur_SB", "Rel.dur_P10pct", "Rel.dur_P50pct", "Rel.dur_P75pct",
+      "Rel.dur_H", "Dur.obs_F_days", "Dur.obs_SB_days", "Dur.obs_P10pct_days", "Dur.obs_P50pct_days", "Dur.obs_P75pct_days", "Dur.obs_H_days",
+      "Date.obs_F", "Date.obs_SB", "Date.obs_P10pct", "Date.obs_P50pct", "Date.obs_P75pct", "Crop_category", "is.cover.crop", "SLR_2025-01",
       "SLR_2025-02", "SLR_2025-03", "SLR_2025-04", "SLR_2025-05", "SLR_2025-06", "SLR_2025-07", "SLR_2025-08", "SLR_2025-09", "SLR_2025-10", "SLR_2025-11",
       "SLR_2025-12", "Ero_2025-01", "Ero_2025-02", "Ero_2025-03", "Ero_2025-04", "Ero_2025-05", "Ero_2025-06", "Ero_2025-07", "Ero_2025-08", "Ero_2025-09",
       "Ero_2025-10", "Ero_2025-11", "Ero_2025-12", "REI_2025-01", "REI_2025-02", "REI_2025-03", "REI_2025-04", "REI_2025-05", "REI_2025-06", "REI_2025-07",
