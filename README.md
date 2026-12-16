@@ -9,12 +9,12 @@
 version](https://img.shields.io/github/r-package/v/tchalauxclergue/fieldcoveR?logo=github)
 ![GitHub Release
 Date](https://img.shields.io/github/release-date/tchalauxclergue/fieldcoveR?color=blue)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20555208.svg)](https://doi.org/10.5281/zenodo.20555208)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20555208.svg)](https://doi.org/10.5281/zenodo.25197353)
 ![License](https://img.shields.io/badge/license-CeCILL--2.1-blue.svg)
 [![GitHub
 Downloads](https://img.shields.io/github/downloads/tchalauxclergue/fieldcoveR/total?label=GitHub%20downloads&style=flat)](https://github.com/tchalauxclergue/fieldcoveR/releases)
 [![Zenodo
-Downloads](https://img.shields.io/badge/Zenodo%20downloads-0-blue)](https://zenodo.org/records/25197354)
+Downloads](https://img.shields.io/badge/Zenodo%20downloads-0-blue)](https://zenodo.org/records/25197353)
 ![Project Status: Active – The project has reached a stable, usable
 state and is being actively
 developed.](http://www.repostatus.org/badges/latest/active.svg)
