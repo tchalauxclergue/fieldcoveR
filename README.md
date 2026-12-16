@@ -14,7 +14,7 @@ Date](https://img.shields.io/github/release-date/tchalauxclergue/fieldcoveR?colo
 [![GitHub
 Downloads](https://img.shields.io/github/downloads/tchalauxclergue/fieldcoveR/total?label=GitHub%20downloads&style=flat)](https://github.com/tchalauxclergue/fieldcoveR/releases)
 [![Zenodo
-Downloads](https://img.shields.io/badge/Zenodo%20downloads-0-blue)](https://zenodo.org/records/20555208)
+Downloads](https://img.shields.io/badge/Zenodo%20downloads-0-blue)](https://zenodo.org/records/25197354)
 ![Project Status: Active – The project has reached a stable, usable
 state and is being actively
 developed.](http://www.repostatus.org/badges/latest/active.svg)
